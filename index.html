@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIAL FT config</title>
+<style>
+:root{--bg:#fff;--fg:#1c1f24;--mut:#5b6470;--line:#cfd5dc;--card:#f5f7f9;--acc:#0b63ce;--accfg:#fff;--ok:#12703a;--err:#b3261e;--hit:#ffe9a8}
+@media (prefers-color-scheme:dark){:root{--bg:#14171b;--fg:#e4e7eb;--mut:#9aa4b0;--line:#38404a;--card:#1d2228;--acc:#5aa2ff;--accfg:#08111f;--ok:#5fd18a;--err:#ff8a80;--hit:#5a4a10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;color-scheme:light dark}
+header,main{padding:8px 12px}
+h1{font-size:16px;margin:0 12px 0 0}
+h2{font-size:14px;margin:0 0 6px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:3px 9px;cursor:pointer}
+button.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:2px 4px;min-width:0}
+input[type=number]{width:5.5em}
+input[type=color]{padding:0;width:2.5em;height:1.9em}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+fieldset{border:1px solid var(--line);border-radius:6px;margin:0 0 10px;padding:8px}
+legend{font-weight:600;padding:0 4px}
+label{display:inline-flex;gap:4px;align-items:center;margin:2px 10px 2px 0}
+.grid{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:12px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+#msg{min-height:1.4em;margin:2px 0 6px;white-space:pre-wrap}
+#msg.ok{color:var(--ok)}#msg.err{color:var(--err)}
+.mut{color:var(--mut)}
+#plist{list-style:none;margin:0 0 6px;padding:0}
+#plist button{width:100%;text-align:left;display:flex;gap:6px;align-items:center;margin-bottom:2px}
+#plist button[aria-current=true]{border-color:var(--acc);font-weight:600}
+.sw{width:12px;height:12px;border-radius:50%;border:1px solid var(--line);flex:none}
+table{border-collapse:collapse;width:100%}
+th,td{border-top:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top}
+th[scope=row]{font-weight:500;white-space:nowrap;width:1%}
+th.grp{background:var(--card);font-size:12px;color:var(--mut)}
+tr.hit>*{background:var(--hit)}
+fieldset.hit{background:var(--hit)}
+.act{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.act label{margin:0}
+.steps{display:block;margin:2px 0 0 12px;border-left:2px solid var(--line);padding-left:6px}
+.step{display:flex;gap:4px;align-items:flex-start;margin:2px 0}
+#log{height:180px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:4px;margin:4px 0 0;padding:4px;font:12px ui-monospace,monospace;list-style:none}
+.errs{margin:0 0 6px;padding-left:18px;color:var(--err)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>DIAL FT config</h1>
+    <button id="bConnect" class="pri">Connect</button>
+    <button id="bDisc">Disconnect</button>
+    <button id="bDemo">Demo (no device)</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+  <div class="bar">
+    <button id="bSave" class="pri">Save to dial</button>
+    <button id="bReload">Reload from dial</button>
+    <button id="bReset">Factory reset</button>
+    <button id="bExport">Export JSON</button>
+    <button id="bImport">Import JSON</button>
+    <input id="fImport" type="file" accept=".json,application/json" hidden aria-label="Import JSON file">
+    <button id="bDfu">Enter firmware update mode</button>
+    <span id="size" class="mut"></span>
+  </div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <ul id="errs" class="errs" hidden></ul>
+</header>
+<main>
+ <div class="grid">
+  <div>
+    <fieldset><legend>Global settings</legend><div id="globals"></div></fieldset>
+    <fieldset><legend>Profiles (max 8)</legend>
+      <ul id="plist"></ul>
+      <div class="bar">
+        <button id="pAdd">Add</button><button id="pDup">Duplicate</button><button id="pDel">Delete</button>
+        <button id="pUp" aria-label="Move profile up">&uarr;</button><button id="pDn" aria-label="Move profile down">&darr;</button>
+      </div>
+    </fieldset>
+    <fieldset><legend>Live monitor</legend>
+      <label><input id="mon" type="checkbox"> Stream events from dial</label>
+      <ul id="log" tabindex="0" aria-label="Event log"></ul>
+      <button id="logClear">Clear</button>
+    </fieldset>
+  </div>
+  <div id="editor"></div>
+ </div>
+</main>
+<script>
+"use strict";
+// ---- constants (from SPEC.md) ----
+const EVENT_GROUPS = [
+  ['Encoder (button up, no touch)', [['turn_l','Turn left'],['turn_r','Turn right']]],
+  ['Encoder while button held', [['press_turn_l','Press + turn left'],['press_turn_r','Press + turn right']]],
+  ['Encoder while finger on screen', [['touch_turn_l','Touch + turn left'],['touch_turn_r','Touch + turn right']]],
+  ['Knob button', [['click','Click'],['double_click','Double click'],['triple_click','Triple click'],['quad_click','Quad click'],
+    ['click_hold','Click, then hold'],['hold','Hold']]],
+  ['Screen, center zone', [['tap','Tap'],['double_tap','Double tap'],['triple_tap','Triple tap'],['tap_hold','Tap, then hold'],
+    ['long_press','Long press'],['swipe_l','Swipe left'],['swipe_r','Swipe right'],['swipe_u','Swipe up'],['swipe_d','Swipe down']]],
+  ['Knob + screen combos', [['press_tap','Tap while button held'],['touch_click','Click while finger on screen']]]
+];
+const SECTOR_TITLE = 'Ring sectors (tap on the ring, clockwise, sector 1 at 12 o\'clock)';
+const RING_EVENTS = [['ring_l','Ring step left'],['ring_r','Ring step right']];
+const MODS = ['ctrl','shift','alt','gui','primary'];
+const CONSUMER = ['vol_up','vol_down','mute','play_pause','next','prev'];
+const ATYPES = ['none','key','consumer','wheel','mouse','switcher','macro','home','profile'];
+const FHI = Array.from({length:12},(_,i)=>'F'+(i+13));
+const FLO = Array.from({length:12},(_,i)=>'F'+(i+1));
+const NAV = ['Tab','Enter','Esc','Space','Up','Down','Left','Right','PageUp','PageDown','Home','End','Backspace','Delete'];
+const PUNCT = ['[',']',';',"'",',','.','/','\\','-','=','`'];
+const KEYSET = new Set([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',...FHI,...FLO,...NAV,...PUNCT]);
+const CODE_MAP = {Escape:'Esc',ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',
+  Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',
+  Slash:'/',Backslash:'\\',Backquote:'`'};
+for (const k of ['Tab','Enter','Space','PageUp','PageDown','Home','End','Backspace','Delete']) CODE_MAP[k]=k;
+const MAX_PROFILES = 8, MAX_STEPS = 8, MAX_BYTES = 16*1024;
+
+const DEFAULT_CONFIG = {
+  v:1, host:"win", brightness:80, led_brightness:40,
+  hold_ms:450, tap_window_ms:250, switcher_idle_ms:700, ring_inner:80,
+  profiles:[
+    {name:"Rads", color:"#3fa9f5", bind:{
+      turn_l:{t:"key",key:"F13"}, turn_r:{t:"key",key:"F15"}, tap:{t:"key",key:"F14"}, click:{t:"home"},
+      double_click:{t:"key",key:"F16"}, hold:{t:"key",key:"F21"},
+      press_turn_l:{t:"key",key:"F17"}, press_turn_r:{t:"key",key:"F18"},
+      touch_turn_l:{t:"key",key:"F19"}, touch_turn_r:{t:"key",key:"F20"},
+      long_press:{t:"key",key:"F22"}, swipe_l:{t:"key",key:"F23"}, swipe_r:{t:"key",key:"F24"}},
+     ring:{mode:"scroll_v",sensitivity:1.0,inertia:2,direction:1,adaptive:true}},
+    {name:"Scroll", color:"#7ed957", bind:{
+      turn_l:{t:"switcher",dir:-1,kind:"app"}, turn_r:{t:"switcher",dir:1,kind:"app"},
+      touch_turn_l:{t:"switcher",dir:-1,kind:"window"}, touch_turn_r:{t:"switcher",dir:1,kind:"window"},
+      click:{t:"home"}},
+     ring:{mode:"scroll_v",sensitivity:1.0,inertia:2,direction:1,adaptive:true}}
+  ]
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+
+// ---- pure logic ----
+function newAction(t){
+  switch(t){
+    case 'key': return {t, mods:[], key:'F13'};
+    case 'consumer': return {t, key:'vol_up'};
+    case 'wheel': return {t, v:-3, h:0};
+    case 'mouse': return {t, button:'left', action:'click'};
+    case 'switcher': return {t, dir:1, kind:'app'};
+    case 'macro': return {t, steps:[]};
+    case 'profile': return {t, dir:1};
+    case 'delay': return {t, ms:50};
+    default: return {t};
+  }
+}
+function keyFromEvent(e){
+  const c=e.code;
+  if(/^Key[A-Z]$/.test(c)) return c[3];
+  if(/^Digit\d$/.test(c)) return c[5];
+  if(/^F\d{1,2}$/.test(c)&&KEYSET.has(c)) return c;
+  return CODE_MAP[c]||null;
+}
+function modsFromEvent(e){
+  return MODS.filter(m=>({ctrl:e.ctrlKey,shift:e.shiftKey,alt:e.altKey,gui:e.metaKey})[m]);
+}
+function validateAction(a,path,inMacro,errs){
+  if(!a||typeof a!=='object'){errs.push(path+': not an action');return;}
+  const bad=m=>errs.push(path+': '+m);
+  if(a.label!==undefined&&!(typeof a.label==='string'&&a.label.length<=12)) bad('label must be text of at most 12 characters');
+  switch(a.t){
+    case 'key':
+      if(!a.key||!(KEYSET.has(a.key)||KEYSET.has(String(a.key).toUpperCase()))) bad('key "'+(a.key||'')+'" is not a known key');
+      if(a.mods!==undefined&&(!Array.isArray(a.mods)||a.mods.some(m=>!MODS.includes(m)))) bad('bad modifiers');
+      break;
+    case 'consumer': if(!CONSUMER.includes(a.key)) bad('unknown consumer key'); break;
+    case 'wheel':
+      if(!Number.isInteger(a.v)||!Number.isInteger(a.h)) bad('wheel v/h must be whole numbers');
+      else if(a.v===0&&a.h===0) bad('wheel v and h are both 0');
+      break;
+    case 'mouse':
+      if(!['left','right','middle'].includes(a.button)||!['click','double'].includes(a.action)) bad('bad mouse button/action'); break;
+    case 'switcher':
+      if(![1,-1].includes(a.dir)||!['app','window'].includes(a.kind)) bad('bad switcher dir/kind'); break;
+    case 'profile': if(![1,-1].includes(a.dir)) bad('bad profile dir'); break;
+    case 'home': case 'none': break;
+    case 'delay':
+      if(!inMacro) bad('delay only allowed inside a macro');
+      else if(!Number.isInteger(a.ms)||a.ms<0||a.ms>1000) bad('delay must be 0-1000 ms'); break;
+    case 'macro':
+      if(inMacro){bad('macros cannot be nested');break;}
+      if(!Array.isArray(a.steps)) {bad('macro has no steps');break;}
+      if(a.steps.length>MAX_STEPS) bad('macro has '+a.steps.length+' steps, max '+MAX_STEPS);
+      a.steps.forEach((s,i)=>validateAction(s,path+' step '+(i+1),true,errs));
+      break;
+    default: bad('unknown action type "'+a.t+'"');
+  }
+}
+const HEX=/^#[0-9a-fA-F]{6}$/;
+function inRange(v,lo,hi){return typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi;}
+function cleanConfig(cfg){
+  const c=clone(cfg);
+  for(const p of c.profiles) for(const k of Object.keys(p.bind||{})) if(p.bind[k].t==='none') delete p.bind[k];
+  return c;
+}
+function validateConfig(cfg){
+  const errs=[];
+  if(!cfg||typeof cfg!=='object'||!Array.isArray(cfg.profiles)) return ['config has no profiles list'];
+  if(!['win','mac'].includes(cfg.host)) errs.push('host must be win or mac');
+  if(cfg.led_offset_deg!==undefined&&!(Number.isInteger(cfg.led_offset_deg)&&inRange(cfg.led_offset_deg,0,359))) errs.push('led_offset_deg must be a whole number from 0 to 359');
+  [['brightness',1,100],['led_brightness',0,100],['hold_ms',100,1900],['tap_window_ms',50,1000],
+   ['switcher_idle_ms',100,5000],['ring_inner',30,119]].forEach(([k,lo,hi])=>{
+    if(!inRange(cfg[k],lo,hi)) errs.push(k+' must be a number from '+lo+' to '+hi);});
+  if(cfg.profiles.length<1) errs.push('need at least 1 profile');
+  if(cfg.profiles.length>MAX_PROFILES) errs.push('too many profiles: '+cfg.profiles.length+', max '+MAX_PROFILES);
+  cfg.profiles.forEach((p,i)=>{
+    const pre='Profile '+(i+1)+(p.name?' ('+p.name+')':'');
+    if(!p.name||!p.name.trim()) errs.push(pre+': name is empty');
+    if(!/^#[0-9a-fA-F]{6}$/.test(p.color||'')) errs.push(pre+': color must look like #3fa9f5');
+    const r=p.ring||{};
+    if(!['scroll_v','scroll_h','keys','none'].includes(r.mode)) errs.push(pre+': bad ring mode');
+    if(!inRange(r.sensitivity,0.25,4)) errs.push(pre+': ring sensitivity must be 0.25 to 4');
+    if(![0,1,2,3].includes(r.inertia)) errs.push(pre+': ring inertia must be 0 to 3');
+    if(![1,-1].includes(r.direction)) errs.push(pre+': ring direction must be 1 or -1');
+    if(p.sectors!==undefined&&![0,4,8].includes(p.sectors)) errs.push(pre+': sectors must be 0, 4 or 8');
+    if(p.center!==undefined&&!['gestures','trackpad'].includes(p.center)) errs.push(pre+': center must be gestures or trackpad');
+    if(p.pointer_speed!==undefined&&!inRange(p.pointer_speed,0.25,4)) errs.push(pre+': pointer speed must be 0.25 to 4');
+    const L=p.lighting;
+    if(L){
+      if(L.speed!==undefined&&!inRange(L.speed,0.25,4)) errs.push(pre+': lighting speed must be 0.25 to 4');
+      if(L.lock_color!==undefined&&!HEX.test(L.lock_color)) errs.push(pre+': lock color must look like #ff8000');
+      if(L.effect==='custom'&&!(Array.isArray(L.colors)&&L.colors.length===5&&L.colors.every(c=>HEX.test(c)))) errs.push(pre+': custom lighting needs 5 colors');
+    }
+    if(r.mode==='keys'&&!inRange(r.step_deg??15,1,90)) errs.push(pre+': ring step_deg must be 1 to 90');
+    for(const [ev,a] of Object.entries(p.bind||{})) validateAction(a,pre+' / '+ev,false,errs);
+  });
+  const bytes=new TextEncoder().encode(JSON.stringify({cmd:'set',config:cleanConfig(cfg)})).length+1;
+  if(bytes>=MAX_BYTES) errs.push('payload is '+bytes+' bytes, limit is '+MAX_BYTES+' (16 KB)');
+  return errs;
+}
+
+// ---- tiny DOM helpers ----
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const k in attrs||{}){const v=attrs[k];
+    if(k==='class') e.className=v;
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2),v);
+    else if(v===true) e.setAttribute(k,'');
+    else if(v!==false&&v!=null) e.setAttribute(k,v);}
+  for(const c of kids.flat()) if(c!=null) e.append(c);
+  return e;
+}
+const $ = id => document.getElementById(id);
+function sel(label,opts,value,onchange){ // opts: [[value,text],...] or strings
+  const s=h('select',{'aria-label':label},opts.map(o=>{o=Array.isArray(o)?o:[o,o];return h('option',{value:o[0]},o[1]);}));
+  s.value=String(value); s.addEventListener('change',()=>onchange(s.value)); return s;
+}
+function num(label,value,min,max,step,onchange){
+  const i=h('input',{type:'number','aria-label':label,min,max,step,value});
+  i.addEventListener('input',()=>{const v=parseFloat(i.value); if(!isNaN(v)) onchange(v);}); return i;
+}
+function chk(text,value,onchange){
+  const c=h('input',{type:'checkbox'});c.checked=!!value;c.addEventListener('change',()=>onchange(c.checked));
+  return h('label',null,c,text);
+}
+function lab(text,control){return h('label',null,text,control);}
+
+// ---- app state ----
+let cfg=clone(DEFAULT_CONFIG), cur=0, dirty=false, conn=null /* null|'serial'|'demo' */, fw='';
+let port=null, reader=null, queue=Promise.resolve(), waiter=null, demoStored=clone(DEFAULT_CONFIG), demoTimer=null;
+
+function say(text,cls){const m=$('msg');m.textContent=text;m.className=cls||'';}
+function showErrors(list){const u=$('errs');u.replaceChildren(...list.map(t=>h('li',null,t)));u.hidden=!list.length;}
+function touch(){dirty=true;updateUI();}
+function updateUI(){
+  $('status').textContent=conn==='serial'?'Connected'+(fw?' (fw '+fw+')':''):conn==='demo'?'Demo mode (nothing is sent anywhere)':'Not connected';
+  const dev=!!conn;
+  $('bConnect').disabled=!!conn; $('bDisc').disabled=!conn; $('bDemo').disabled=!!conn;
+  for(const id of ['bSave','bReload','bReset','mon']) $(id).disabled=!dev;
+  $('bDfu').disabled=conn!=='serial';
+  $('pAdd').disabled=$('pDup').disabled=cfg.profiles.length>=MAX_PROFILES;
+  $('pDel').disabled=cfg.profiles.length<=1;
+  $('pUp').disabled=cur<=0; $('pDn').disabled=cur>=cfg.profiles.length-1;
+  const bytes=new TextEncoder().encode(JSON.stringify({cmd:'set',config:cleanConfig(cfg)})).length+1;
+  $('size').textContent=(dirty?'Unsaved changes. ':'')+'Payload '+bytes+' / '+MAX_BYTES+' bytes';
+}
+
+// ---- serial ----
+function onLine(line){
+  line=line.trim(); if(!line||line[0]==='#') return;
+  let o; try{o=JSON.parse(line);}catch{return;}
+  if(o&&typeof o==='object'&&'ev' in o){onEvent(o);return;}
+  if(waiter){clearTimeout(waiter.t);const w=waiter;waiter=null;w.res(o);}
+}
+function request(obj,ms){
+  return new Promise((res,rej)=>{
+    waiter={res,t:setTimeout(()=>{waiter=null;rej(new Error('no reply from dial for "'+obj.cmd+'"'));},ms||4000)};
+    send(obj).catch(e=>{clearTimeout(waiter&&waiter.t);waiter=null;rej(e);});
+  });
+}
+// Writes are chained: a chunked write takes ~100 ms, and a second getWriter() while one is open throws
+// "Cannot create writer when WritableStream is locked".
+let writeChain=Promise.resolve();
+function send(o){const p=writeChain.then(()=>sendNow(o));writeChain=p.catch(()=>{});return p;}
+async function sendNow(o){
+  const w=port.writable.getWriter();
+  // ponytail: 32-byte chunks with a short gap. Full 64-byte USB packets arrive duplicated or dropped on the
+  // dial (ESP32-S3 TinyUSB CDC, seen from macOS 2026-11-30); 32-byte chunks were byte-exact. Fix the stack to drop this.
+  const b=new TextEncoder().encode(JSON.stringify(o)+'\n');
+  try{for(let i=0;i<b.length;i+=32){await w.write(b.subarray(i,i+32));await new Promise(r=>setTimeout(r,3));}}
+  finally{w.releaseLock();}
+}
+function call(obj){ // serialised; routes to demo when in demo mode
+  if(conn==='demo') return Promise.resolve(demoCall(obj));
+  if(!port) return Promise.reject(new Error('not connected'));
+  const p=queue.then(()=>request(obj)); queue=p.catch(()=>{}); return p;
+}
+async function readLoop(p){
+  const dec=new TextDecoder(); let buf='';
+  reader=p.readable.getReader();
+  try{
+    for(;;){
+      const {value,done}=await reader.read(); if(done) break;
+      buf+=dec.decode(value,{stream:true});
+      let i; while((i=buf.indexOf('\n'))>=0){onLine(buf.slice(0,i));buf=buf.slice(i+1);}
+      if(buf.length>20000) buf='';
+    }
+  }catch(e){}
+  finally{reader.releaseLock();reader=null;}
+  try{await p.close();}catch(e){}
+  if(port===p){port=null;conn=null;fw='';$('mon').checked=false;updateUI();say('Disconnected.');}
+}
+async function connect(){
+  if(!('serial' in navigator)){say('Web Serial is not available. Use desktop Chrome or Edge.','err');return;}
+  let p;
+  try{p=await navigator.serial.requestPort();await p.open({baudRate:115200});}
+  catch(e){say('Connect failed: '+e.message,'err');return;}
+  try{await p.setSignals({dataTerminalReady:true});}catch(e){}
+  port=p; conn='serial'; readLoop(p); updateUI(); say('Connected, reading config...');
+  try{
+    const hi=await call({cmd:'hello'}); fw=hi.fw||'?';
+    await reloadFromDial(true);
+  }catch(e){say('Connected but handshake failed: '+e.message,'err');}
+  updateUI();
+}
+async function disconnect(){
+  if(conn==='demo'){stopDemoTimer();conn=null;$('mon').checked=false;updateUI();say('Left demo mode.');return;}
+  if(reader){try{await reader.cancel();}catch(e){}}
+}
+if('serial' in navigator) navigator.serial.addEventListener('disconnect',()=>say('USB device unplugged.','err'));
+
+// ---- demo ----
+function demoCall(o){
+  switch(o.cmd){
+    case 'hello': return {ok:true,fw:'demo',host:demoStored.host,profiles:demoStored.profiles.length};
+    case 'get': return {ok:true,config:clone(demoStored)};
+    case 'set': { const e=validateConfig(o.config); if(e.length) return {ok:false,error:e[0]}; demoStored=clone(o.config); return {ok:true}; }
+    case 'reset': demoStored=clone(DEFAULT_CONFIG); return {ok:true};
+    case 'led_test': return o.i>=0&&o.i<=4?{ok:true}:{ok:false,error:'i 0-4'};
+    case 'events': o.on?startDemoTimer():stopDemoTimer(); return {ok:true};
+    default: return {ok:false,error:'unknown cmd'};
+  }
+}
+function stopDemoTimer(){clearInterval(demoTimer);demoTimer=null;}
+function startDemoTimer(){
+  stopDemoTimer();
+  demoTimer=setInterval(()=>{
+    const p=cfg.profiles[cur]; if(!p) return;
+    const evs=[...Object.keys(p.bind),'turn_r','click','ring'];
+    const ev=evs[Math.floor(Math.random()*evs.length)];
+    onEvent(ev==='ring'?{ev,deg:+(Math.random()*10-3).toFixed(1)}:{ev,profile:p.name});
+  },900);
+}
+async function startDemo(){
+  demoStored=clone(DEFAULT_CONFIG); conn='demo'; fw='';
+  loadConfig(clone(demoStored)); updateUI(); say('Demo mode: factory default loaded. Save validates only.');
+}
+
+// ---- device commands ----
+function loadConfig(c){
+  cfg=c; cur=0; dirty=false; showErrors([]); renderAll(); updateUI();
+}
+async function reloadFromDial(skipConfirm){
+  if(!skipConfirm&&dirty&&!confirm('Discard unsaved changes and reload from the dial?')) return;
+  try{
+    const r=await call({cmd:'get'});
+    if(!r.ok||!r.config) throw new Error(r.error||'bad reply');
+    loadConfig(r.config); say('Loaded config from dial ('+cfg.profiles.length+' profiles).','ok');
+  }catch(e){say('Reload failed: '+e.message,'err');}
+}
+async function save(){
+  const errs=validateConfig(cfg); showErrors(errs);
+  if(errs.length){say('Not sent: fix '+errs.length+' problem'+(errs.length>1?'s':'')+' below.','err');return;}
+  try{
+    const r=await call({cmd:'set',config:cleanConfig(cfg)});
+    if(r.ok){dirty=false;say('Dial accepted the config'+(conn==='demo'?' (demo, not sent)':'')+'.','ok');}
+    else say('Dial rejected the config: '+(r.error||'unknown error'),'err');
+  }catch(e){say('Save failed: '+e.message,'err');}
+  updateUI();
+}
+async function factoryReset(){
+  if(!confirm('Factory reset: replace the dial\'s config with the built-in default? This cannot be undone.')) return;
+  try{
+    const r=await call({cmd:'reset'});
+    if(!r.ok) throw new Error(r.error||'dial refused');
+    await reloadFromDial(true); say('Factory default restored.','ok');
+  }catch(e){say('Reset failed: '+e.message,'err');}
+}
+async function dfu(){
+  if(!confirm('Reboot the dial into firmware update mode? It stops working as a dial until re-flashed or power-cycled.')) return;
+  try{await send({cmd:'dfu'});say('Sent. The dial is rebooting into download mode.','ok');}
+  catch(e){say('DFU failed: '+e.message,'err');}
+  setTimeout(disconnect,500);
+}
+function exportJson(){
+  const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(cleanConfig(cfg),null,2)],{type:'application/json'})),download:'dial-ft-config.json'});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+async function importJson(file){
+  try{
+    let c=JSON.parse(await file.text()); if(c&&c.config) c=c.config;
+    const errs=validateConfig(c); if(errs.length){showErrors(errs);say('Import rejected: '+errs[0],'err');return;}
+    loadConfig(c); dirty=true; updateUI(); say('Imported '+file.name+'. Not saved to the dial yet.','ok');
+  }catch(e){say('Import failed: '+e.message,'err');}
+}
+async function toggleMonitor(){
+  const on=$('mon').checked;
+  try{const r=await call({cmd:'events',on});if(!r.ok)throw new Error(r.error||'dial refused');}
+  catch(e){$('mon').checked=!on;say('Monitor: '+e.message,'err');}
+}
+
+// ---- live monitor ----
+function onEvent(o){
+  const log=$('log');
+  const li=h('li',null,o.ev+(o.deg!=null?'  '+o.deg+'°':'')+(o.profile?'  ['+o.profile+']':''));
+  log.append(li); while(log.children.length>200) log.firstChild.remove(); log.scrollTop=log.scrollHeight;
+  const p=cfg.profiles[cur];
+  if(o.profile&&p&&o.profile!==p.name) return;
+  const target=o.ev==='ring'?$('ringBox'):document.querySelector('[data-ev="'+o.ev+'"]');
+  if(!target) return;
+  target.classList.add('hit'); clearTimeout(target._t); target._t=setTimeout(()=>target.classList.remove('hit'),700);
+  target.scrollIntoView({block:'nearest'});
+}
+
+// ---- editors ----
+function keyEditor(a){
+  a.mods=a.mods||[];
+  const box=h('span',{class:'act'});
+  const modBoxes=MODS.map(m=>{
+    const c=h('input',{type:'checkbox','aria-label':'Modifier '+m});c.checked=a.mods.includes(m);
+    c.addEventListener('change',()=>{a.mods=MODS.filter(x=>x===m?c.checked:a.mods.includes(x));touch();});
+    return h('label',null,c,m);
+  });
+  const field=h('input',{type:'text',readonly:true,size:7,'aria-label':'Key (click, then press the shortcut)',value:a.key});
+  const cap=h('button',{type:'button'},'Capture');
+  let capturing=false;
+  const stop=()=>{capturing=false;cap.textContent='Capture';field.value=a.key;};
+  const start=()=>{capturing=true;cap.textContent='Press keys...';field.value='press keys';field.focus();};
+  field.addEventListener('click',start); cap.addEventListener('click',start);
+  field.addEventListener('blur',()=>{if(capturing)stop();});
+  field.addEventListener('keydown',e=>{
+    if(!capturing) return;                       // plain focus: Tab etc. keep working
+    e.preventDefault(); e.stopPropagation();
+    if(['Control','Shift','Alt','Meta'].includes(e.key)) return;
+    const k=keyFromEvent(e);
+    if(!k){field.value='unsupported key';return;}
+    a.key=k; a.mods=(a.mods.includes('primary')?['primary']:[]).concat(modsFromEvent(e).filter(m=>m!=='primary'));
+    a.mods=MODS.filter(m=>a.mods.includes(m));
+    modBoxes.forEach((l,i)=>l.firstChild.checked=a.mods.includes(MODS[i]));
+    stop(); touch();
+  });
+  const pick=h('select',{'aria-label':'Pick a key from the list'},
+    h('option',{value:''},'Pick...'),
+    h('optgroup',{label:'F13-F24'},FHI.map(k=>h('option',null,k))),
+    h('optgroup',{label:'F1-F12'},FLO.map(k=>h('option',null,k))),
+    h('optgroup',{label:'Navigation'},NAV.map(k=>h('option',null,k))),
+    h('optgroup',{label:'Punctuation'},PUNCT.map(k=>h('option',null,k))));
+  pick.addEventListener('change',()=>{if(pick.value){a.key=pick.value;field.value=a.key;pick.value='';touch();}});
+  box.append(...modBoxes,field,cap,pick); return box;
+}
+function actionEditor(a,set,inMacro){
+  const types=inMacro?[...ATYPES.filter(t=>t!=='macro'),'delay']:ATYPES;
+  const box=h('span',{class:'act'});
+  box.append(sel('Action type',types,a.t,t=>{const n=newAction(t);if(a.label)n.label=a.label;set(n);}));
+  switch(a.t){
+    case 'key': box.append(keyEditor(a)); break;
+    case 'consumer': box.append(sel('Consumer key',CONSUMER,a.key,v=>{a.key=v;touch();})); break;
+    case 'wheel': box.append(lab('vertical',num('Wheel vertical ticks',a.v,-20,20,1,v=>{a.v=Math.round(v);touch();})),
+                             lab('horizontal',num('Wheel horizontal ticks',a.h,-20,20,1,v=>{a.h=Math.round(v);touch();}))); break;
+    case 'mouse': box.append(sel('Mouse button',['left','right','middle'],a.button,v=>{a.button=v;touch();}),
+                             sel('Mouse action',['click','double'],a.action,v=>{a.action=v;touch();})); break;
+    case 'switcher': box.append(sel('Switcher direction',[['1','forward'],['-1','backward']],a.dir,v=>{a.dir=+v;touch();}),
+                                sel('Switcher kind',['app','window'],a.kind,v=>{a.kind=v;touch();})); break;
+    case 'profile': box.append(sel('Profile direction',[['1','next'],['-1','previous']],a.dir,v=>{a.dir=+v;touch();})); break;
+    case 'delay': box.append(lab('ms',num('Delay in milliseconds',a.ms,0,1000,10,v=>{a.ms=Math.round(v);touch();}))); break;
+    case 'macro': {
+      const steps=h('span',{class:'steps'});
+      a.steps.forEach((s,i)=>steps.append(h('span',{class:'step'},
+        h('span',{class:'mut'},(i+1)+'.'),
+        actionEditor(s,n=>{a.steps[i]=n;touch();renderEditor();},true),
+        h('button',{type:'button','aria-label':'Remove step '+(i+1),onclick:()=>{a.steps.splice(i,1);touch();renderEditor();}},'×'))));
+      const add=h('button',{type:'button',onclick:()=>{a.steps.push(newAction('key'));touch();renderEditor();}},'Add step');
+      if(a.steps.length>=MAX_STEPS) add.disabled=true;
+      steps.append(add,h('span',{class:'mut'},' '+a.steps.length+'/'+MAX_STEPS)); box.append(steps); break; }
+  }
+  if(!inMacro&&a.t!=='none'){
+    const l=h('input',{type:'text',maxlength:12,size:12,'aria-label':'Label shown on the dial (max 12 characters)',placeholder:'label',value:a.label||''});
+    l.addEventListener('input',()=>{if(l.value)a.label=l.value;else delete a.label;touch();});
+    box.append(l);
+  }
+  return box;
+}
+async function ledTest(i){
+  try{const r=await call({cmd:'led_test',i});say(r.ok?'LED '+i+' is white for 3 s.':'LED test failed: '+(r.error||'unknown'),r.ok?'ok':'err');}
+  catch(e){say('LED test failed: '+e.message,'err');}
+}
+function renderGlobals(){
+  const g=$('globals'),f=(k,l,lo,hi,st)=>lab(l,num(l,cfg[k],lo,hi,st||1,v=>{cfg[k]=v;touch();}));
+  g.replaceChildren(
+    lab('Host',sel('Host',[['win','Windows (primary = Ctrl)'],['mac','macOS (primary = Cmd)']],cfg.host,v=>{cfg.host=v;touch();})),
+    h('br'),f('brightness','Brightness (1-100)',1,100),f('led_brightness','LED brightness (0-100)',0,100),h('br'),
+    f('hold_ms','Hold ms',100,1900,10),f('tap_window_ms','Tap window ms',50,1000,10),h('br'),
+    f('switcher_idle_ms','Switcher idle ms',100,5000,10),f('ring_inner','Ring inner radius px',30,119),h('br'),
+    lab('LED offset deg',num('LED offset degrees',cfg.led_offset_deg??0,0,359,1,v=>{cfg.led_offset_deg=Math.round(v);touch();})),
+    chk('LED order reversed',cfg.led_reverse,v=>{cfg.led_reverse=v;touch();}),h('br'),
+    h('span',{class:'mut'},'LED test: '),...[0,1,2,3,4].map(i=>h('button',{type:'button',onclick:()=>ledTest(i)},String(i))));
+}
+function renderProfileList(){
+  $('plist').replaceChildren(...cfg.profiles.map((p,i)=>h('li',null,
+    h('button',{type:'button','aria-current':i===cur?'true':'false',onclick:()=>{cur=i;renderProfileList();renderEditor();updateUI();}},
+      h('span',{class:'sw',style:'background:'+p.color}),p.name||'(unnamed)'))));
+}
+function renderEditor(){
+  const p=cfg.profiles[cur], ed=$('editor');
+  const scrollY=ed.scrollTop;
+  const r=p.ring;
+  const ring=h('fieldset',{id:'ringBox'},h('legend',null,'Ring (finger sliding around the edge)'),
+    lab('Mode',sel('Ring mode',[['scroll_v','scroll vertical'],['scroll_h','scroll horizontal'],['keys','keys'],['none','none']],r.mode,v=>{r.mode=v;if(v==='keys'&&r.step_deg==null)r.step_deg=15;touch();renderEditor();})),
+    lab('Sensitivity',num('Ring sensitivity',r.sensitivity,0.25,4,0.05,v=>{r.sensitivity=v;touch();})),
+    lab('Inertia',sel('Ring inertia',[['0','off'],['1','low'],['2','medium'],['3','high']],r.inertia,v=>{r.inertia=+v;touch();})),
+    lab('Direction',sel('Ring direction',[['1','normal'],['-1','reversed']],r.direction,v=>{r.direction=+v;touch();})),
+    (()=>{const c=h('input',{type:'checkbox','aria-label':'Ring adaptive speed'});c.checked=!!r.adaptive;c.addEventListener('change',()=>{r.adaptive=c.checked;touch();});return h('label',null,c,'Adaptive');})(),
+    r.mode==='keys'?lab('Step degrees',num('Ring step degrees',r.step_deg??15,1,90,1,v=>{r.step_deg=v;touch();})):null);
+  const trackpad=p.center==='trackpad';
+  const ps=p.pointer_speed??1;
+  const out=h('span',{class:'mut'},ps.toFixed(2));
+  const slider=h('input',{type:'range',min:0.25,max:4,step:0.05,value:ps,'aria-label':'Pointer speed'});
+  slider.addEventListener('input',()=>{p.pointer_speed=+slider.value;out.textContent=(+slider.value).toFixed(2);touch();});
+  const setP=(k,v)=>{p[k]=v;touch();renderEditor();};
+  const prof=h('fieldset',null,h('legend',null,'Screen and labels'),
+    lab('Ring sectors',sel('Ring sectors',[['0','Off'],['4','4'],['8','8']],p.sectors??0,v=>setP('sectors',+v))),
+    lab('Center zone',sel('Center zone',[['gestures','Gestures'],['trackpad','Trackpad']],p.center??'gestures',v=>setP('center',v))),
+    trackpad?lab('Pointer speed',h('span',null,slider,' ',out)):null,
+    chk('Show labels on dial',p.labels??true,v=>{p.labels=v;touch();}),
+    trackpad?h('div',{class:'mut'},'Trackpad: swipes are disabled. Bind tap to a mouse left click to click.'):null);
+  const L=p.lighting||{}, fx=L.effect??'solid';
+  const setL=(k,v)=>{(p.lighting=p.lighting||{})[k]=v;touch();};
+  const colors=L.colors||Array(5).fill(p.color);
+  const light=h('fieldset',null,h('legend',null,'Lighting (5 LEDs)'),
+    lab('Effect',sel('Lighting effect',['solid','breathe','rainbow','chase','custom'],fx,v=>{
+      setL('effect',v); if(v==='custom'&&!p.lighting.colors) p.lighting.colors=Array(5).fill(p.color); renderEditor();})),
+    lab('Speed',num('Lighting speed',L.speed??1,0.25,4,0.05,v=>setL('speed',v))),
+    fx==='custom'?h('span',null,...colors.map((c,i)=>{
+      const ci=h('input',{type:'color','aria-label':'LED '+i+' color',value:c});
+      ci.addEventListener('input',()=>{setL('colors',colors.map((x,j)=>j===i?ci.value:x));colors[i]=ci.value;});
+      return ci;})):null,
+    h('br'),
+    chk('Ring follow',L.ring_follow,v=>setL('ring_follow',v)),chk('Ring speed',L.ring_speed,v=>setL('ring_speed',v)),
+    chk('Click flash',L.click_flash??true,v=>setL('click_flash',v)),chk('Turn sweep',L.turn_sweep,v=>setL('turn_sweep',v)),
+    chk('Caps Lock on LED 0',L.host_locks,v=>setL('host_locks',v)),
+    lab('Lock color',(()=>{const c=h('input',{type:'color','aria-label':'Lock color',value:L.lock_color??'#ff8000'});c.addEventListener('input',()=>setL('lock_color',c.value));return c;})()),
+    p.lighting?h('button',{type:'button',onclick:()=>{delete p.lighting;touch();renderEditor();}},'Remove lighting settings'):null);
+  const rows=[];
+  const addRows=(title,list)=>{
+    rows.push(h('tr',null,h('th',{class:'grp',colspan:2},title)));
+    for(const [ev,label] of list){
+      const get=()=>p.bind[ev]||{t:'none'};
+      const cell=h('td');
+      const draw=()=>cell.replaceChildren(actionEditor(get(),n=>{p.bind[ev]=n;touch();draw();}));
+      draw();
+      rows.push(h('tr',{'data-ev':ev},h('th',{scope:'row'},label+' ',h('span',{class:'mut'},ev)),cell));
+    }
+  };
+  for(const [title,list] of EVENT_GROUPS) addRows(title,list);
+  if(p.sectors>0) addRows(SECTOR_TITLE,Array.from({length:p.sectors},(_,i)=>['sector_'+(i+1),'Sector '+(i+1)]));
+  if(r.mode==='keys') addRows('Ring steps (mode keys)',RING_EVENTS);
+  const name=h('input',{type:'text','aria-label':'Profile name',value:p.name,maxlength:24});
+  name.addEventListener('input',()=>{p.name=name.value;touch();renderProfileList();});
+  const color=h('input',{type:'color','aria-label':'Profile color',value:p.color});
+  color.addEventListener('input',()=>{p.color=color.value;touch();renderProfileList();});
+  ed.replaceChildren(h('fieldset',null,h('legend',null,'Profile '+(cur+1)),
+    h('div',{class:'bar'},lab('Name',name),lab('Color',color)),prof,ring,light,
+    h('table',null,h('caption',{class:'mut',style:'text-align:left'},'Events and their actions. "none" = unbound (does nothing).'),
+      h('thead',null,h('tr',null,h('th',null,'Event'),h('th',null,'Action'))),h('tbody',null,rows))));
+  ed.scrollTop=scrollY;
+}
+function renderAll(){renderGlobals();renderProfileList();renderEditor();}
+
+// ---- profile list buttons ----
+function newProfile(){return {name:'Profile '+(cfg.profiles.length+1),color:'#c0c0c0',bind:{click:{t:'home'}},
+  ring:{mode:'scroll_v',sensitivity:1,inertia:2,direction:1,adaptive:true}};}
+function profAct(fn){fn();touch();renderProfileList();renderEditor();}
+$('pAdd').onclick=()=>profAct(()=>{cfg.profiles.push(newProfile());cur=cfg.profiles.length-1;});
+$('pDup').onclick=()=>profAct(()=>{const c=clone(cfg.profiles[cur]);c.name=(c.name+' copy').slice(0,24);cfg.profiles.splice(cur+1,0,c);cur++;});
+$('pDel').onclick=()=>{if(confirm('Delete profile "'+cfg.profiles[cur].name+'"?')) profAct(()=>{cfg.profiles.splice(cur,1);cur=Math.min(cur,cfg.profiles.length-1);});};
+$('pUp').onclick=()=>profAct(()=>{const[p]=cfg.profiles.splice(cur,1);cfg.profiles.splice(--cur,0,p);});
+$('pDn').onclick=()=>profAct(()=>{const[p]=cfg.profiles.splice(cur,1);cfg.profiles.splice(++cur,0,p);});
+
+// ---- wiring ----
+$('bConnect').onclick=connect; $('bDisc').onclick=disconnect; $('bDemo').onclick=startDemo;
+$('bSave').onclick=save; $('bReload').onclick=()=>reloadFromDial(false); $('bReset').onclick=factoryReset;
+$('bExport').onclick=exportJson; $('bDfu').onclick=dfu;
+$('bImport').onclick=()=>$('fImport').click();
+$('fImport').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importJson(f);};
+$('mon').onchange=toggleMonitor;
+$('logClear').onclick=()=>$('log').replaceChildren();
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+renderAll(); updateUI();
+if(!('serial' in navigator)) say('This browser has no Web Serial. Demo mode and import/export still work; use Chrome or Edge to talk to the dial.');
+</script>
+</body>
+</html>

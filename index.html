@@ -82,6 +82,8 @@ details.all summary{cursor:pointer;font-weight:600;font-size:12px;text-transform
 .dial .knob.hit .shape{stroke:#6d8a1a;fill:none}
 .dial text{pointer-events:none;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;text-anchor:middle;dominant-baseline:middle}
 .dial .sub{font-family:ui-monospace,"JetBrains Mono",monospace;font-weight:500;fill:#8a8a90}
+.dial .icon{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.dial .icon.k-key{stroke:var(--k-key)}.dial .icon.k-consumer{stroke:var(--k-consumer)}.dial .icon.k-pointer{stroke:var(--k-pointer)}.dial .icon.k-os{stroke:var(--k-os)}.dial .icon.k-macro{stroke:var(--k-macro)}.dial .icon.k-nav{stroke:var(--k-nav)}
 .dial .divider{stroke:#3a3a40;stroke-dasharray:3 3;pointer-events:none}
 .k-key{fill:var(--k-key)}.k-consumer{fill:var(--k-consumer)}.k-pointer{fill:var(--k-pointer)}.k-os{fill:var(--k-os)}
 .k-macro{fill:var(--k-macro)}.k-nav{fill:var(--k-nav)}.k-none{fill:var(--k-none)}
@@ -163,16 +165,19 @@ const SECTOR_TITLE = 'Ring sectors (tap on the ring, clockwise, sector 1 at 12 o
 const RING_EVENTS = [['ring_l','Ring step left'],['ring_r','Ring step right']];
 const MODS = ['ctrl','shift','alt','gui','primary'];
 const CONSUMER = ['vol_up','vol_down','mute','play_pause','next','prev'];
-const ATYPES = ['none','key','consumer','wheel','shuttle','mouse','switcher','macro','os','home','profile'];
+const ATYPES = ['none','key','consumer','wheel','shuttle','mouse','switcher','macro','os','numpad','home','profile'];
 const FHI = Array.from({length:12},(_,i)=>'F'+(i+13));
 const FLO = Array.from({length:12},(_,i)=>'F'+(i+1));
 const NAV = ['Tab','Enter','Esc','Space','Up','Down','Left','Right','PageUp','PageDown','Home','End','Backspace','Delete'];
 const PUNCT = ['[',']',';',"'",',','.','/','\\','-','=','`'];
-const KEYSET = new Set([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',...FHI,...FLO,...NAV,...PUNCT]);
+const KEYPAD = ['KP0','KP1','KP2','KP3','KP4','KP5','KP6','KP7','KP8','KP9','KP.','KPEnter','KP+','KP-','KP*','KP/','NumLock','Insert'];
+const KEYSET = new Set([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',...FHI,...FLO,...NAV,...PUNCT,...KEYPAD]);
 const CODE_MAP = {Escape:'Esc',ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',
   Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',
   Slash:'/',Backslash:'\\',Backquote:'`'};
-for (const k of ['Tab','Enter','Space','PageUp','PageDown','Home','End','Backspace','Delete']) CODE_MAP[k]=k;
+for (const k of ['Tab','Enter','Space','PageUp','PageDown','Home','End','Backspace','Delete','NumLock','Insert']) CODE_MAP[k]=k;
+Object.assign(CODE_MAP,{NumpadDecimal:'KP.',NumpadEnter:'KPEnter',NumpadAdd:'KP+',NumpadSubtract:'KP-',NumpadMultiply:'KP*',NumpadDivide:'KP/'});
+for (let i=0;i<10;i++) CODE_MAP['Numpad'+i]='KP'+i;
 // [key, label, default, min, max]: optional globals that decide when a ring tap fires its slice
 const FILTERS = [['slice_min_ms','Shortest tap ms',40,0,200],['slice_max_ms','Longest tap ms',300,100,2000],
   ['slice_edge_px','Ignore outer edge px',8,0,40],['slice_edge_bottom_px','Ignore outer edge px, bottom slice',8,0,60],
@@ -180,7 +185,7 @@ const FILTERS = [['slice_min_ms','Shortest tap ms',40,0,200],['slice_max_ms','Lo
   ['touch_release_ms','Lift debounce ms',60,0,200],['center_tap_max_ms','Longest center tap ms',250,100,1000]];
 const MAX_PROFILES = 8, MAX_STEPS = 8, MAX_BYTES = 16*1024;
 
-const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":250,"switcher_idle_ms":700,"ring_inner":80,"profiles":[{"name":"RaDial","color":"#3fa9f5","sectors":4,"center":"gestures","swipe_scroll":true,"bind":{"turn_l":{"t":"key","key":"F13"},"turn_r":{"t":"key","key":"F15"},"tap":{"t":"key","key":"F14"},"click":{"t":"key","key":"F16"},"touch_turn_l":{"t":"shuttle","label":"Scroll"},"touch_turn_r":{"t":"shuttle","label":"Scroll"},"press_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom-"},"press_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom+"},"sector_1":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},"sector_2":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},"sector_3":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},"sector_4":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs"},"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs"},"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields"},"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields"},"sector_3_turn_r":{"t":"consumer","key":"vol_up","label":"Vol"},"sector_3_turn_l":{"t":"consumer","key":"vol_down","label":"Vol"},"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps"},"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps"}},"ring":{"mode":"none","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true}}]};  // = configs/radial-single.json and the firmware factory default
+const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":200,"switcher_idle_ms":700,"ring_inner":80,"profiles":[{"name":"RaDial","color":"#3fa9f5","sectors":4,"center":"gestures","swipe_scroll":true,"bind":{"turn_l":{"t":"key","key":"F13"},"turn_r":{"t":"key","key":"F15"},"tap":{"t":"key","key":"F14"},"click":{"t":"key","key":"F16"},"touch_turn_l":{"t":"shuttle","label":"Scroll"},"touch_turn_r":{"t":"shuttle","label":"Scroll"},"press_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom-"},"press_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom+"},"sector_1":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},"sector_2":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},"sector_3":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},"sector_4":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs"},"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs"},"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields"},"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields"},"sector_3_turn_r":{"t":"consumer","key":"vol_up","label":"Vol"},"sector_3_turn_l":{"t":"consumer","key":"vol_down","label":"Vol"},"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps"},"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps"},"double_tap":{"t":"numpad","label":"Numpad"},"swipe_l":{"t":"key","key":"F17"},"swipe_r":{"t":"key","key":"F18"}},"ring":{"mode":"none","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true},"lighting":{"effect":"solid","click_flash":true,"host_locks":true}}]};  // = configs/radial-single.json and the firmware factory default
 const clone = o => JSON.parse(JSON.stringify(o));
 
 // ---- pure logic ----
@@ -195,6 +200,7 @@ function newAction(t){
     case 'profile': return {t, dir:1};
     case 'delay': return {t, ms:50};
     case 'shuttle': return {t, label:'Scroll'};
+    case 'numpad': return {t, label:'Numpad'};
     case 'os': return {t, mac:{t:'key',mods:['gui'],key:'Z'}, win:{t:'key',mods:['ctrl'],key:'Z'}};
     default: return {t};
   }
@@ -234,6 +240,10 @@ function validateAction(a,path,inMacro,errs,inOs){
       if(![1,-1].includes(a.dir)||!['app','window'].includes(a.kind)) bad('bad switcher dir/kind'); break;
     case 'profile': if(![1,-1].includes(a.dir)) bad('bad profile dir'); break;
     case 'home': case 'none': break;
+    case 'numpad':
+      if(inMacro) bad('numpad cannot be in a macro');
+      else if(a.keypad!==undefined&&typeof a.keypad!=='boolean') bad('numpad keypad must be on or off');
+      break;
     case 'shuttle':
       if(inMacro) bad('shuttle cannot be in a macro');
       else if(a.invert!==undefined&&typeof a.invert!=='boolean') bad('shuttle invert must be on or off');
@@ -280,6 +290,7 @@ function validateConfig(cfg){
   cfg.profiles.forEach((p,i)=>{
     const pre='Profile '+(i+1)+(p.name?' ('+p.name+')':'');
     if(!p.name||!p.name.trim()) errs.push(pre+': name is empty');
+    else if(p.name.length>15||/["\\\n\r]/.test(p.name)) errs.push(pre+': name must be 15 characters or fewer, no quotes or backslashes');
     if(!/^#[0-9a-fA-F]{6}$/.test(p.color||'')) errs.push(pre+': color must look like #3fa9f5');
     const r=p.ring||{};
     if(!['scroll_v','scroll_h','keys','none'].includes(r.mode)) errs.push(pre+': bad ring mode');
@@ -570,12 +581,13 @@ function keyEditor(a){
     h('optgroup',{label:'F13-F24'},FHI.map(k=>h('option',null,k))),
     h('optgroup',{label:'F1-F12'},FLO.map(k=>h('option',null,k))),
     h('optgroup',{label:'Navigation'},NAV.map(k=>h('option',null,k))),
-    h('optgroup',{label:'Punctuation'},PUNCT.map(k=>h('option',null,k))));
+    h('optgroup',{label:'Punctuation'},PUNCT.map(k=>h('option',null,k))),
+    h('optgroup',{label:'Keypad (Windows: Num Lock on)'},KEYPAD.map(k=>h('option',null,k))));
   pick.addEventListener('change',()=>{if(pick.value){a.key=pick.value;field.value=a.key;pick.value='';touch();}});
   box.append(...modBoxes,field,cap,pick); return box;
 }
 function actionEditor(a,set,inMacro,inOs,ev){
-  const types=[...ATYPES.filter(t=>!(inMacro&&t==='macro')&&!(inOs&&t==='os')),...(inMacro?['delay']:[])];
+  const types=[...ATYPES.filter(t=>!(inMacro&&['macro','numpad','shuttle'].includes(t))&&!(inOs&&t==='os')),...(inMacro?['delay']:[])];
   const box=h('span',{class:'act'});
   box.append(sel('Action type',types,a.t,t=>{const n=newAction(t);if(a.label)n.label=a.label;set(n);}));
   switch(a.t){
@@ -602,6 +614,8 @@ function actionEditor(a,set,inMacro,inOs,ev){
                              sel('Mouse action',['click','double'],a.action,v=>{a.action=v;touch();})); break;
     case 'switcher': box.append(sel('Switcher direction',[['1','forward'],['-1','backward']],a.dir,v=>{a.dir=+v;touch();}),
                                 sel('Switcher kind',['app','window'],a.kind,v=>{a.kind=v;touch();})); break;
+    case 'numpad': box.append(chk('Keypad keys (KP0-KP9; on Windows they need Num Lock on)',a.keypad,v=>{if(v)a.keypad=true;else delete a.keypad;touch();}),
+      h('span',{class:'mut'},'Opens the numpad screen: tap a ring tile (0 at the top, then clockwise) or turn the knob and click. Swipe left = Backspace, right = Enter, down = one symbol (. , - / x : + % ( )). Double tap the center or hold the knob to go back.')); break;
     case 'profile': box.append(sel('Profile direction',[['1','next'],['-1','previous']],a.dir,v=>{a.dir=+v;touch();})); break;
     case 'delay': box.append(lab('ms',num('Delay in milliseconds',a.ms,0,1000,10,v=>{a.ms=Math.round(v);touch();}))); break;
     case 'macro': {
@@ -636,7 +650,7 @@ function renderGlobals(){
   g.replaceChildren(
     lab('Host',sel('Host',[['win','Windows (primary = Ctrl)'],['mac','macOS (primary = Cmd)']],cfg.host,v=>{cfg.host=v;touch();})),
     h('br'),f('brightness','Brightness (1-100)',1,100),f('led_brightness','LED brightness (0-100)',0,100),h('br'),
-    f('hold_ms','Hold ms',100,1900,10),f('tap_window_ms','Tap window ms',50,1000,10),h('br'),
+    f('hold_ms','Hold ms',100,1900,10),f('tap_window_ms','Tap dance window ms (double tap / click)',50,1000,10),h('br'),
     f('switcher_idle_ms','Switcher idle ms',100,5000,10),f('ring_inner','Ring inner radius px',30,119),h('br'),
     lab('LED offset deg',num('LED offset degrees',cfg.led_offset_deg??0,0,359,1,v=>{cfg.led_offset_deg=Math.round(v);touch();})),
     chk('LED order reversed',cfg.led_reverse,v=>{cfg.led_reverse=v;touch();}),h('br'),
@@ -657,11 +671,11 @@ const KNOB_EVENTS=['turn_l','turn_r','press_turn_l','press_turn_r','touch_turn_l
   'triple_click','quad_click','click_hold','hold','touch_click','press_tap'];
 const CENTER_EVENTS=['tap','double_tap','triple_tap','tap_hold','long_press'];
 const SWIPES=['swipe_u','swipe_ur','swipe_r','swipe_dr','swipe_d','swipe_dl','swipe_l','swipe_ul'];
-const KINDS=[['key','Key'],['consumer','Media'],['pointer','Wheel / mouse / switcher'],['os','Per OS'],['macro','Macro'],['nav','Home / profile'],['none','Unbound']];
+const KINDS=[['key','Key'],['consumer','Media'],['pointer','Wheel / mouse / switcher'],['os','Per OS'],['macro','Macro'],['nav','Home / profile / numpad'],['none','Unbound']];
 function kindOf(a){
   const t=(a&&a.t)||'none';
   return t==='key'?'key':t==='consumer'?'consumer':['wheel','mouse','switcher'].includes(t)?'pointer':
-    t==='os'?'os':t==='macro'?'macro':['home','profile'].includes(t)?'nav':'none';
+    t==='os'?'os':t==='macro'?'macro':['home','profile','numpad'].includes(t)?'nav':'none';
 }
 // Short label, same rules as the dial (actions.cpp actionShortLabel), host-aware for "os".
 function shortLabel(a){
@@ -670,6 +684,7 @@ function shortLabel(a){
   switch(a.t){
     case 'os': return shortLabel(a[cfg.host==='mac'?'mac':'win']);
     case 'home': return 'Home';
+    case 'numpad': return 'Numpad';
     case 'profile': return a.dir>0?'Prof >':'< Prof';
     case 'consumer': return {vol_up:'Vol+',vol_down:'Vol-',play_pause:'Play',mute:'Mute',next:'Next',prev:'Prev'}[a.key]||a.key;
     case 'switcher': return (a.kind==='window'?'Win ':'App ')+(a.dir>0?'>':'<');
@@ -753,17 +768,41 @@ function dialSvg(p){
   svg.append(sv('g',rgAttrs('center','Center: tap, hold, '+cm),
     sv('circle',{class:'shape',cx:C0,cy:C0,r:ri-1}),
     sv('text',{x:C0,y:C0-8,'font-size':16,class:'k-'+kindOf(b.tap)},fit(shortLabel(b.tap)||'tap',10)),
-    sv('text',{x:C0,y:C0+14,'font-size':10,class:'sub'},cm==='trackpad'?'trackpad':'hold + turn: '+(shortLabel(b.touch_turn_r)||'·'))));
+    sv('text',{x:C0,y:C0+14,'font-size':10,class:'sub'},cm==='trackpad'?'trackpad':'finger+turn: '+(turnName(b,'touch_turn')||'·')),
+    sv('text',{x:C0,y:C0+28,'font-size':10,class:'sub'},'push+turn: '+(turnName(b,'press_turn')||'·'))));
   return svg;
 }
+// One name for a turn pair, same rule as the dial (ui.cpp turnName): "Zoom-" / "Zoom+" -> "Zoom".
+function turnName(b,base){const st=a=>shortLabel(a).replace(/[+\-<> ]+$/,'');return fit(st(b[base+'_r'])||st(b[base+'_l']),10);}
 // Slice labels like the dial: tap label, double-tap label small below with a two-dot mark, ⟳ if it has a turn mode.
+// Slice icon, same choice as the dial (ui.cpp iconOf): 24x24 stroke paths, drawn at 14 px above the label.
+const ICONS={paste:'M8 4h8v3H8zM6 6h12v15H6z',copy:'M9 3h11v13H9zM4 8h4M4 8v13h11v-4',cut:'M6 18a2 2 0 1 0 0.1 0M18 18a2 2 0 1 0 0.1 0M7 16L17 4M17 16L7 4',
+  undo:'M5 14a7 7 0 0 1 14 0M5 14l-3-4M5 14l4-3',redo:'M19 14a7 7 0 0 0-14 0M19 14l3-4M19 14l-4-3',vol:'M4 10h4l5-4v12l-5-4H4zM16 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12',
+  mute:'M4 10h4l5-4v12l-5-4H4zM16 9l5 6M21 9l-5 6',apps:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',tab:'M3 12h14M13 8l4 4-4 4M20 6v12',
+  scroll:'M12 3l-4 5h8zM12 21l-4-5h8z',numpad:'M5 5h2v2H5zM11 5h2v2h-2zM17 5h2v2h-2zM5 11h2v2H5zM11 11h2v2h-2zM17 11h2v2h-2zM5 17h2v2H5zM11 17h2v2h-2zM17 17h2v2h-2z',
+  home:'M3 12l9-8 9 8M6 10v10h12V10',play:'M7 4l12 8-12 8z',enter:'M19 5v7H5M9 8l-4 4 4 4',mouse:'M8 3h8v18H8zM12 3v6'};
+function iconOf(a){
+  if(!a||!a.t) return null;
+  if(a.t==='os') return iconOf(a[cfg.host==='mac'?'mac':'win']);
+  if(a.t==='consumer') return a.key==='mute'?'mute':/^vol/.test(a.key)?'vol':'play';
+  const T={switcher:'apps',shuttle:'scroll',wheel:'scroll',numpad:'numpad',home:'home',mouse:'mouse'}; if(T[a.t]) return T[a.t];
+  if(a.t!=='key') return null;
+  const ms=a.mods||[], m=(ms.some(x=>['primary','ctrl','gui'].includes(x))?1:0)|(ms.includes('shift')?2:0)|(ms.includes('alt')?4:0), k=String(a.key).toUpperCase();
+  if(k==='TAB') return 'tab'; if(k==='ENTER'&&!m) return 'enter';
+  if(m===1) return {V:'paste',C:'copy',X:'cut',Z:'undo',Y:'redo'}[k]||null;
+  return m===3&&k==='Z'?'redo':null;
+}
+// Slice labels like the dial: icon (4 slices), tap label, double-tap label small below, slice mode name with ↻.
 function sliceText(b,n,x,y,ns){
   const s='sector_'+n, a=b[s], d=b[s+'_double'], turn=b[s+'_turn_l']||b[s+'_turn_r'], big=ns===4?13:11, cut=ns===4?8:6;
+  const ic=ns===4&&!d?iconOf(a):null;
   const lines=[[fit(shortLabel(a)||'·',cut),big,'k-'+kindOf(a),1]];
   if(d) lines.push(['•• '+fit(shortLabel(d),cut),8,'k-'+kindOf(d),.75]);
   if(turn) lines.push(['↻ '+fit(shortLabel(b[s+'_turn_r'])||shortLabel(b[s+'_turn_l']),cut),8,'k-nav',.9]);
-  const y0=y-(lines.length-1)*5.5;  // tap label, then the small lines 10 px apart below it
-  return lines.map(([t,fs,cls,op],i)=>sv('text',{x,y:i?y0+(big+fs)/2+1+(i-1)*10:y0,'font-size':fs,class:cls,opacity:op},t));
+  const y0=y-(lines.length-1)*5.5+(ic?8:0);  // tap label, then the small lines 10 px apart below it
+  const out=lines.map(([t,fs,cls,op],i)=>sv('text',{x,y:i?y0+(big+fs)/2+1+(i-1)*10:y0,'font-size':fs,class:cls,opacity:op},t));
+  if(ic) out.unshift(sv('path',{d:ICONS[ic],transform:`translate(${x-9} ${y0-28}) scale(${18/24})`,class:'icon k-'+kindOf(a)}));
+  return out;
 }
 function dialLegend(){
   return h('div',{class:'legend','aria-hidden':'true'},KINDS.map(([k,l])=>h('span',null,h('i',{style:'background:var(--k-'+k+')'}),l)));
@@ -864,7 +903,7 @@ function renderEditor(){
       h('thead',null,h('tr',null,h('th',null,'Event'),h('th',null,'Action'))),tbody));
   all.open=allOpen; if(allOpen) fillTable();
   all.addEventListener('toggle',()=>{allOpen=all.open;if(all.open)fillTable();});
-  const name=h('input',{type:'text','aria-label':'Profile name',value:p.name,maxlength:24});
+  const name=h('input',{type:'text','aria-label':'Profile name',value:p.name,maxlength:15});
   name.addEventListener('input',()=>{p.name=name.value;touch();renderProfileList();});
   const color=h('input',{type:'color','aria-label':'Profile color',value:p.color});
   color.addEventListener('input',()=>{p.color=color.value;touch();renderProfileList();});
@@ -883,7 +922,7 @@ function newProfile(){return {name:'Profile '+(cfg.profiles.length+1),color:'#c0
   ring:{mode:'scroll_v',sensitivity:1,inertia:2,direction:1,adaptive:true}};}
 function profAct(fn){fn();touch();renderProfileList();renderEditor();}
 $('pAdd').onclick=()=>profAct(()=>{cfg.profiles.push(newProfile());cur=cfg.profiles.length-1;});
-$('pDup').onclick=()=>profAct(()=>{const c=clone(cfg.profiles[cur]);c.name=(c.name+' copy').slice(0,24);cfg.profiles.splice(cur+1,0,c);cur++;});
+$('pDup').onclick=()=>profAct(()=>{const c=clone(cfg.profiles[cur]);c.name=(c.name.slice(0,10)+' copy').slice(0,15);cfg.profiles.splice(cur+1,0,c);cur++;});
 $('pDel').onclick=()=>{if(confirm('Delete profile "'+cfg.profiles[cur].name+'"?')) profAct(()=>{cfg.profiles.splice(cur,1);cur=Math.min(cur,cfg.profiles.length-1);});};
 $('pUp').onclick=()=>profAct(()=>{const[p]=cfg.profiles.splice(cur,1);cfg.profiles.splice(--cur,0,p);});
 $('pDn').onclick=()=>profAct(()=>{const[p]=cfg.profiles.splice(cur,1);cfg.profiles.splice(++cur,0,p);});

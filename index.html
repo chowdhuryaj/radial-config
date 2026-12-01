@@ -116,6 +116,7 @@ details.all summary{cursor:pointer;font-weight:600;font-size:12px;text-transform
     <button id="bImport">Import JSON</button>
     <input id="fImport" type="file" accept=".json,application/json" hidden aria-label="Import JSON file">
     <button id="bDfu">Enter firmware update mode</button>
+    <label title="Send each change to the dial about 0.4 s after you stop editing. Save to dial keeps it after a restart."><input id="live" type="checkbox" checked> Live apply</label>
     <span id="size" class="mut"></span>
   </div>
   <div id="msg" role="status" aria-live="polite"></div>
@@ -178,7 +179,7 @@ const FILTERS = [['slice_min_ms','Shortest tap ms',40,0,200],['slice_max_ms','Lo
   ['slice_lockout_ms','No slice after turn/scroll ms',400,0,2000],['click_guard_ms','No touch after click ms',150,0,1000]];
 const MAX_PROFILES = 8, MAX_STEPS = 8, MAX_BYTES = 16*1024;
 
-const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":250,"switcher_idle_ms":700,"ring_inner":80,"profiles":[{"name":"RaDial","color":"#3fa9f5","sectors":4,"center":"scroll","scroll_speed":1.0,"bind":{"turn_l":{"t":"key","key":"F13"},"turn_r":{"t":"key","key":"F15"},"tap":{"t":"key","key":"F14"},"click":{"t":"key","key":"F16"},"touch_turn_l":{"t":"consumer","key":"vol_down"},"touch_turn_r":{"t":"consumer","key":"vol_up"},"press_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom-"},"press_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom+"},"sector_1":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},"sector_2":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},"sector_3":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},"sector_4":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"}},"ring":{"mode":"scroll_v","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true}}]};  // = configs/radial-single.json and the firmware factory default
+const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":250,"switcher_idle_ms":700,"ring_inner":80,"profiles":[{"name":"RaDial","color":"#3fa9f5","sectors":4,"center":"scroll","scroll_speed":1.0,"bind":{"turn_l":{"t":"key","key":"F13"},"turn_r":{"t":"key","key":"F15"},"tap":{"t":"key","key":"F14"},"click":{"t":"key","key":"F16"},"touch_turn_l":{"t":"consumer","key":"vol_down"},"touch_turn_r":{"t":"consumer","key":"vol_up"},"press_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom-"},"press_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom+"},"sector_1":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},"sector_2":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},"sector_3":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},"sector_4":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs"},"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs"},"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields"},"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields"},"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps"},"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps"}},"ring":{"mode":"none","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true}}]};  // = configs/radial-single.json and the firmware factory default
 const clone = o => JSON.parse(JSON.stringify(o));
 
 // ---- pure logic ----
@@ -326,7 +327,23 @@ let port=null, reader=null, queue=Promise.resolve(), waiter=null, demoStored=clo
 
 function say(text,cls){const m=$('msg');m.textContent=text;m.className=cls||'';}
 function showErrors(list){const u=$('errs');u.replaceChildren(...list.map(t=>h('li',null,t)));u.hidden=!list.length;}
-function touch(){dirty=true;updateUI();refreshDial();}
+function touch(){dirty=true;updateUI();refreshDial();scheduleLive();}
+// Live apply: push the edited config to the dial without saving it to flash (set with persist:false).
+let liveTimer=null, liveOnDial=false;
+function scheduleLive(){
+  if(!conn||!$('live').checked) return;
+  clearTimeout(liveTimer);
+  liveTimer=setTimeout(async()=>{
+    const errs=validateConfig(cfg); showErrors(errs);
+    if(errs.length){say('Live apply paused: fix '+errs.length+' problem'+(errs.length>1?'s':'')+' below.','err');return;}
+    try{
+      const r=await call({cmd:'set',config:cleanConfig(cfg),persist:false});
+      if(r.ok){liveOnDial=true;say('Live on the dial. Save to dial to keep it after a restart.','ok');}
+      else say('Dial rejected the change: '+(r.error||'unknown error'),'err');
+    }catch(e){say('Live apply failed: '+e.message,'err');}
+    updateUI();
+  },400);
+}
 function updateUI(){
   $('status').textContent=conn==='serial'?'Connected'+(fw?' (fw '+fw+')':''):conn==='demo'?'Demo mode (nothing is sent anywhere)':'Not connected';
   const dev=!!conn;
@@ -337,7 +354,7 @@ function updateUI(){
   $('pDel').disabled=cfg.profiles.length<=1;
   $('pUp').disabled=cur<=0; $('pDn').disabled=cur>=cfg.profiles.length-1;
   const bytes=new TextEncoder().encode(JSON.stringify({cmd:'set',config:cleanConfig(cfg)})).length+1;
-  $('size').textContent=(dirty?'Unsaved changes. ':'')+'Payload '+bytes+' / '+MAX_BYTES+' bytes';
+  $('size').textContent=(dirty?(liveOnDial&&conn?'Unsaved on dial. ':'Unsaved changes. '):'')+'Payload '+bytes+' / '+MAX_BYTES+' bytes';
 }
 
 // ---- serial ----
@@ -447,8 +464,9 @@ async function save(){
   const errs=validateConfig(cfg); showErrors(errs);
   if(errs.length){say('Not sent: fix '+errs.length+' problem'+(errs.length>1?'s':'')+' below.','err');return;}
   try{
-    const r=await call({cmd:'set',config:cleanConfig(cfg)});
-    if(r.ok){dirty=false;say('Dial accepted the config'+(conn==='demo'?' (demo, not sent)':'')+'.','ok');}
+    clearTimeout(liveTimer);
+    const r=await call({cmd:'set',config:cleanConfig(cfg),persist:true});
+    if(r.ok){dirty=false;liveOnDial=false;say('Dial accepted the config'+(conn==='demo'?' (demo, not sent)':'')+'.','ok');}
     else say('Dial rejected the config: '+(r.error||'unknown error'),'err');
   }catch(e){say('Save failed: '+e.message,'err');}
   updateUI();
@@ -637,6 +655,11 @@ function sv(tag,attrs,...kids){
   for(const c of kids.flat()) if(c!=null) e.append(c);
   return e;
 }
+function evLabel(ev){
+  const m=/^sector_(\d)(_double|_turn_l|_turn_r)?$/.exec(ev);
+  if(m) return ({'':'Tap','_double':'Double tap','_turn_l':'Hold + turn left','_turn_r':'Hold + turn right'})[m[2]||''];
+  return LABELS[ev]||ev;
+}
 function regionValid(p,rg){
   if(rg==='center'||rg==='knob') return true;
   if(rg==='ring') return !(p.sectors>0);
@@ -644,7 +667,7 @@ function regionValid(p,rg){
 }
 // Which region an event belongs to (for the live monitor flash).
 function regionOfEvent(ev,p){
-  if(/^sector_/.test(ev)) return ev;
+  const sm=/^sector_\d/.exec(ev); if(sm) return sm[0];
   if(ev==='ring'||ev==='ring_l'||ev==='ring_r') return p.sectors>0?null:'ring';
   if(CENTER_EVENTS.includes(ev)||SWIPES.includes(ev)) return 'center';
   if(KNOB_EVENTS.includes(ev)) return 'knob';
@@ -682,7 +705,7 @@ function dialSvg(p){
       const rg='sector_'+(k+1), a=b[rg], [x,y]=pt((ri+R_SCREEN)/2,k*w);
       svg.append(sv('g',rgAttrs(rg,'Slice '+(k+1)+': '+(shortLabel(a)||'unbound')),
         sv('path',{class:'shape',d:wedge(ri,R_SCREEN,k*w-w/2,k*w+w/2)}),
-        sv('text',{x,y,'font-size':ns===4?13:11,class:'k-'+kindOf(a)},fit(shortLabel(a)||'·',ns===4?8:6))));
+        ...sliceText(b,k+1,x,y,ns)));
     }
   } else {
     const r=p.ring||{}, [x,y]=pt((ri+R_SCREEN)/2,0);
@@ -697,6 +720,15 @@ function dialSvg(p){
     sv('text',{x:C0,y:C0-8,'font-size':16,class:'k-'+kindOf(b.tap)},fit(shortLabel(b.tap)||'tap',10)),
     sv('text',{x:C0,y:C0+14,'font-size':10,class:'sub'},cm==='scroll'?'drag to scroll':cm==='trackpad'?'trackpad':'gestures')));
   return svg;
+}
+// Slice labels like the dial: tap label, double-tap label small below with a two-dot mark, ⟳ if it has a turn mode.
+function sliceText(b,n,x,y,ns){
+  const s='sector_'+n, a=b[s], d=b[s+'_double'], turn=b[s+'_turn_l']||b[s+'_turn_r'], big=ns===4?13:11, cut=ns===4?8:6;
+  const lines=[[fit(shortLabel(a)||'·',cut),big,'k-'+kindOf(a),1]];
+  if(d) lines.push(['•• '+fit(shortLabel(d),cut),8,'k-'+kindOf(d),.75]);
+  if(turn) lines.push(['↻ '+fit(shortLabel(b[s+'_turn_r'])||shortLabel(b[s+'_turn_l']),cut),8,'k-nav',.9]);
+  const y0=y-(lines.length-1)*5.5;  // tap label, then the small lines 10 px apart below it
+  return lines.map(([t,fs,cls,op],i)=>sv('text',{x,y:i?y0+(big+fs)/2+1+(i-1)*10:y0,'font-size':fs,class:cls,opacity:op},t));
 }
 function dialLegend(){
   return h('div',{class:'legend','aria-hidden':'true'},KINDS.map(([k,l])=>h('span',null,h('i',{style:'background:var(--k-'+k+')'}),l)));
@@ -714,10 +746,12 @@ function regionPanel(p,centerSet,ringBox){
     title='Center';hint='Touch inside the inner circle.'+(g?' Swipes start here.':'');
     evs=g?[...CENTER_EVENTS,...SWIPES]:CENTER_EVENTS; extra=centerSet;
   } else if(region==='ring'){title='Ring';hint='Slide around the edge. Set Ring sectors to 4 or 8 to tap slices.';evs=(p.ring||{}).mode==='keys'?['ring_l','ring_r']:[];
-    extra=h('div',{class:'mut psub'},'Ring scroll settings are in the Ring box below.');}
-  else {const n=region.split('_')[1];title='Slice '+n;hint='A short tap on this part of the ring. Filters: Touch filters box.';evs=[region];}
+    extra=h('div',{class:'mut psub'},'Ring slide settings are under "Advanced: ring slide" below.');}
+  else {const n=region.split('_')[1];title='Slice '+n;
+    hint='Tap or double tap this part of the ring (filters: Touch filters box). Rest a finger on it and turn the knob for its turn mode, e.g. Tabs or Apps; unbound turns fall back to Touch + turn.';
+    evs=[region,region+'_double',region+'_turn_l',region+'_turn_r'];}
   const rows=evs.map(ev=>h('div',{class:'erow','data-ev':ev},
-    h('div',{class:'en'},h('span',{class:'pill',style:'background:var(--k-'+kindOf(p.bind[ev])+')'}),LABELS[ev]||ev.replace('sector_','Tap slice '),h('small',null,ev)),
+    h('div',{class:'en'},h('span',{class:'pill',style:'background:var(--k-'+kindOf(p.bind[ev])+')'}),evLabel(ev),h('small',null,ev)),
     bindEditor(p,ev)));
   return h('div',{class:'panel',id:'panel','aria-live':'polite'},h('h3',null,title),h('p',{class:'hint'},hint),rows,extra);
 }
@@ -729,7 +763,8 @@ function renderEditor(){
   const p=cfg.profiles[cur], ed=$('editor');
   const scrollY=ed.scrollTop;
   const r=p.ring;
-  const ring=h('fieldset',{id:'ringBox'},h('legend',null,'Ring (finger sliding around the edge)'),
+  const ring=h('details',{id:'ringBox',class:'all'},h('summary',null,'Advanced: ring slide ('+(r.mode==='none'?'off':'on')+')'),
+    h('p',{class:'mut'},'Sliding a finger around the edge. Off by default so it never fights slice taps and slice modes. Inertia is shared with center scroll.'),
     lab('Mode',sel('Ring mode',[['scroll_v','scroll vertical'],['scroll_h','scroll horizontal'],['keys','keys'],['none','none']],r.mode,v=>{r.mode=v;if(v==='keys'&&r.step_deg==null)r.step_deg=15;touch();renderEditor();})),
     lab('Sensitivity',num('Ring sensitivity',r.sensitivity,0.25,4,0.05,v=>{r.sensitivity=v;touch();})),
     lab('Inertia',sel('Ring inertia',[['0','off'],['1','low'],['2','medium'],['3','high']],r.inertia,v=>{r.inertia=+v;touch();})),
@@ -750,6 +785,7 @@ function renderEditor(){
     lab('Center zone',sel('Center zone',[['gestures','Gestures'],['trackpad','Trackpad'],['scroll','Scroll']],p.center??'gestures',v=>setP('center',v))),
     trackpad?lab('Pointer speed',h('span',null,slider,' ',out)):null,
     cscroll?lab('Scroll speed',h('span',null,sslider,' ',sout)):null,
+    cscroll?lab('Inertia',sel('Center scroll inertia',[['0','off'],['1','low'],['2','medium'],['3','high']],r.inertia,v=>{r.inertia=+v;touch();})):null,
     cscroll?h('br'):null,
     cscroll?chk('Phone-style direction (finger up = scroll down)',p.scroll_invert??false,v=>{if(v)p.scroll_invert=true;else delete p.scroll_invert;touch();}):null,
     cscroll?chk('Hold to scroll',p.shuttle??true,v=>setP('shuttle',v)):null,
@@ -787,7 +823,7 @@ function renderEditor(){
       for(const [ev,label] of list) rows.push(h('tr',{'data-ev':ev},h('th',{scope:'row'},label+' ',h('span',{class:'mut'},ev)),h('td',null,bindEditor(p,ev))));
     };
     for(const [title,list] of EVENT_GROUPS) addRows(title,list);
-    if(p.sectors>0) addRows(SECTOR_TITLE,Array.from({length:p.sectors},(_,i)=>['sector_'+(i+1),'Sector '+(i+1)]));
+    if(p.sectors>0) addRows(SECTOR_TITLE,Array.from({length:p.sectors},(_,i)=>['','_double','_turn_l','_turn_r'].map(x=>['sector_'+(i+1)+x,'Slice '+(i+1)+' '+evLabel('sector_1'+x).toLowerCase()])).flat());
     if(r.mode==='keys') addRows('Ring steps (mode keys)',RING_EVENTS);
     tbody.replaceChildren(...rows);
   };

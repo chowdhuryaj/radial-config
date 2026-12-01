@@ -233,7 +233,10 @@ function validateAction(a,path,inMacro,errs,inOs){
     case 'home': case 'none': break;
     case 'shuttle':
       if(inMacro) bad('shuttle cannot be in a macro');
-      else if(a.invert!==undefined&&typeof a.invert!=='boolean') bad('shuttle invert must be on or off'); break;
+      else if(a.invert!==undefined&&typeof a.invert!=='boolean') bad('shuttle invert must be on or off');
+      else if(a.steps!==undefined&&!(Array.isArray(a.steps)&&a.steps.length>=1&&a.steps.length<=10&&
+        a.steps.every((v,i)=>inRange(v,0.5,200)&&(i===0||v>a.steps[i-1])))) bad('shuttle steps: 1-10 increasing speeds from 0.5 to 200');
+      break;
     case 'delay':
       if(!inMacro) bad('delay only allowed inside a macro');
       else if(!Number.isInteger(a.ms)||a.ms<0||a.ms>1000) bad('delay must be 0-1000 ms'); break;
@@ -565,19 +568,25 @@ function keyEditor(a){
   pick.addEventListener('change',()=>{if(pick.value){a.key=pick.value;field.value=a.key;pick.value='';touch();}});
   box.append(...modBoxes,field,cap,pick); return box;
 }
-function actionEditor(a,set,inMacro,inOs){
+function actionEditor(a,set,inMacro,inOs,ev){
   const types=[...ATYPES.filter(t=>!(inMacro&&t==='macro')&&!(inOs&&t==='os')),...(inMacro?['delay']:[])];
   const box=h('span',{class:'act'});
   box.append(sel('Action type',types,a.t,t=>{const n=newAction(t);if(a.label)n.label=a.label;set(n);}));
   switch(a.t){
     case 'key': box.append(keyEditor(a)); break;
     case 'consumer': box.append(sel('Consumer key',CONSUMER,a.key,v=>{a.key=v;touch();})); break;
-    case 'wheel': box.append(lab('vertical',num('Wheel vertical ticks',a.v,-20,20,1,v=>{a.v=Math.round(v);touch();})),
+    case 'wheel': box.append(lab(/^swipe_/.test(ev||'')&&!a.flick?'Notches per swipe':'vertical',num('Wheel vertical ticks',a.v,-20,20,1,v=>{a.v=Math.round(v);touch();})),
                              lab('horizontal',num('Wheel horizontal ticks',a.h,-20,20,1,v=>{a.h=Math.round(v);touch();})),
                              chk('Accel (faster turn, more ticks)',a.accel,v=>{if(v)a.accel=true;else delete a.accel;touch();}),
-                             chk('Flick (for swipes: coasts, speed from the swipe)',a.flick,v=>{if(v)a.flick=true;else delete a.flick;touch();})); break;
-    case 'shuttle': box.append(chk('Invert',a.invert,v=>{if(v)a.invert=true;else delete a.invert;touch();}),
-                               h('span',{class:'mut'},'For Touch + turn (and slice turns): each detent sets the scroll speed one step (clockwise = down, 10 steps to top speed); scrolling runs until you lift.')); break;
+                             chk('Coast (swipe scroll keeps going, longer for a faster flick)',a.flick,v=>{if(v)a.flick=true;else delete a.flick;touch();renderEditor();})); break;
+    case 'shuttle': {
+      const curve=Array.from({length:10},(_,i)=>+(((cfg.profiles[cur]||{}).shuttle_max??60)*Math.pow((i+1)/10,1.6)).toFixed(1));
+      const vals=a.steps||curve;
+      const steps=h('span',{class:'steps'},h('span',{class:'mut'},'Lines/s after each knob step ('+(a.steps?'custom':'curve')+'):'),h('br'),
+        ...vals.map((v,i)=>{const n=num('Shuttle step '+(i+1)+' speed',v,0.5,200,0.5,x=>{a.steps=(a.steps||curve.slice()).slice();a.steps[i]=x;touch();});n.style.width='4.2em';return n;}),
+        h('br'),h('button',{type:'button',onclick:()=>{delete a.steps;touch();renderEditor();}},'Reset to curve'));
+      box.append(chk('Invert',a.invert,v=>{if(v)a.invert=true;else delete a.invert;touch();}),
+        h('span',{class:'mut'},'Touch + turn (and slice turns): each detent moves one step (clockwise = scroll down); scrolling runs until you lift. Speeds set on either direction apply to both.'),steps); break; }
     case 'mouse': box.append(sel('Mouse button',['left','right','middle'],a.button,v=>{a.button=v;touch();}),
                              sel('Mouse action',['click','double'],a.action,v=>{a.action=v;touch();})); break;
     case 'switcher': box.append(sel('Switcher direction',[['1','forward'],['-1','backward']],a.dir,v=>{a.dir=+v;touch();}),
@@ -750,7 +759,7 @@ function dialLegend(){
 }
 function bindEditor(p,ev){
   const box=h('span');
-  const draw=()=>box.replaceChildren(actionEditor(p.bind[ev]||{t:'none'},n=>{p.bind[ev]=n;touch();renderEditor();}));
+  const draw=()=>box.replaceChildren(actionEditor(p.bind[ev]||{t:'none'},n=>{p.bind[ev]=n;touch();renderEditor();},false,false,ev));
   draw(); return box;
 }
 function regionPanel(p,centerSet,ringBox){

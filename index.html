@@ -222,7 +222,10 @@ function validateAction(a,path,inMacro,errs,inOs){
     case 'wheel':
       if(!Number.isInteger(a.v)||!Number.isInteger(a.h)) bad('wheel v/h must be whole numbers');
       else if(a.accel!==undefined&&typeof a.accel!=='boolean') bad('wheel accel must be on or off');
-      else if(a.flick!==undefined&&typeof a.flick!=='boolean') bad('wheel flick must be on or off');
+      else if(a.flick!==undefined&&typeof a.flick!=='boolean') bad('wheel coast must be on or off');
+      else if(a.gain!==undefined&&!inRange(a.gain,10,500)) bad('coast gain must be 10 to 500');
+      else if(a.max!==undefined&&!inRange(a.max,20,1000)) bad('coast max must be 20 to 1000');
+      else if(a.decay_ms!==undefined&&!(Number.isInteger(a.decay_ms)&&inRange(a.decay_ms,100,3000))) bad('coast decay must be 100 to 3000 ms');
       else if(a.v===0&&a.h===0) bad('wheel v and h are both 0');
       break;
     case 'mouse':
@@ -578,7 +581,12 @@ function actionEditor(a,set,inMacro,inOs,ev){
     case 'wheel': box.append(lab(/^swipe_/.test(ev||'')&&!a.flick?'Notches per swipe':'vertical',num('Wheel vertical ticks',a.v,-20,20,1,v=>{a.v=Math.round(v);touch();})),
                              lab('horizontal',num('Wheel horizontal ticks',a.h,-20,20,1,v=>{a.h=Math.round(v);touch();})),
                              chk('Accel (faster turn, more ticks)',a.accel,v=>{if(v)a.accel=true;else delete a.accel;touch();}),
-                             chk('Coast (swipe scroll keeps going, longer for a faster flick)',a.flick,v=>{if(v)a.flick=true;else delete a.flick;touch();renderEditor();})); break;
+                             chk('Coast (swipe scroll keeps going, longer for a faster flick)',a.flick,v=>{if(v)a.flick=true;else delete a.flick;touch();renderEditor();}),
+                             a.flick?h('span',{class:'steps'},
+                               lab('Gain',num('Coast gain: starting speed per finger speed',a.gain??120,10,500,10,v=>{a.gain=v;touch();})),
+                               lab('Max lines/s',num('Coast top starting speed',a.max??250,20,1000,10,v=>{a.max=v;touch();})),
+                               lab('Decay ms',num('Coast decay time',a.decay_ms??600,100,3000,50,v=>{a.decay_ms=Math.round(v);touch();})),
+                               h('br'),h('span',{class:'mut'},'"vertical" notches go out at once; then it coasts. Higher gain = faster start, longer decay = coasts farther. Swiping again the same way while it coasts adds speed.')):null); break;
     case 'shuttle': {
       const curve=Array.from({length:10},(_,i)=>+(((cfg.profiles[cur]||{}).shuttle_max??60)*Math.pow((i+1)/10,1.6)).toFixed(1));
       const vals=a.steps||curve;

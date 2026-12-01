@@ -73,6 +73,7 @@ fieldset.hit{background:var(--hit)}
  <div class="grid">
   <div>
     <fieldset><legend>Global settings</legend><div id="globals"></div></fieldset>
+    <fieldset><legend>Touch filters (ring slices)</legend><div id="filters"></div></fieldset>
     <fieldset><legend>Profiles (max 8)</legend>
       <ul id="plist"></ul>
       <div class="bar">
@@ -99,14 +100,17 @@ const EVENT_GROUPS = [
   ['Knob button', [['click','Click'],['double_click','Double click'],['triple_click','Triple click'],['quad_click','Quad click'],
     ['click_hold','Click, then hold'],['hold','Hold']]],
   ['Screen, center zone', [['tap','Tap'],['double_tap','Double tap'],['triple_tap','Triple tap'],['tap_hold','Tap, then hold'],
-    ['long_press','Long press'],['swipe_l','Swipe left'],['swipe_r','Swipe right'],['swipe_u','Swipe up'],['swipe_d','Swipe down']]],
+    ['long_press','Long press']]],
+  ['Swipes (start in the center; binding any diagonal switches from 4 to 8 directions)', [
+    ['swipe_u','Swipe up'],['swipe_ur','Swipe up-right'],['swipe_r','Swipe right'],['swipe_dr','Swipe down-right'],
+    ['swipe_d','Swipe down'],['swipe_dl','Swipe down-left'],['swipe_l','Swipe left'],['swipe_ul','Swipe up-left']]],
   ['Knob + screen combos', [['press_tap','Tap while button held'],['touch_click','Click while finger on screen']]]
 ];
 const SECTOR_TITLE = 'Ring sectors (tap on the ring, clockwise, sector 1 at 12 o\'clock)';
 const RING_EVENTS = [['ring_l','Ring step left'],['ring_r','Ring step right']];
 const MODS = ['ctrl','shift','alt','gui','primary'];
 const CONSUMER = ['vol_up','vol_down','mute','play_pause','next','prev'];
-const ATYPES = ['none','key','consumer','wheel','mouse','switcher','macro','home','profile'];
+const ATYPES = ['none','key','consumer','wheel','mouse','switcher','macro','os','home','profile'];
 const FHI = Array.from({length:12},(_,i)=>'F'+(i+13));
 const FLO = Array.from({length:12},(_,i)=>'F'+(i+1));
 const NAV = ['Tab','Enter','Esc','Space','Up','Down','Left','Right','PageUp','PageDown','Home','End','Backspace','Delete'];
@@ -116,26 +120,13 @@ const CODE_MAP = {Escape:'Esc',ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',Ar
   Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',
   Slash:'/',Backslash:'\\',Backquote:'`'};
 for (const k of ['Tab','Enter','Space','PageUp','PageDown','Home','End','Backspace','Delete']) CODE_MAP[k]=k;
+// [key, label, default, min, max]: optional globals that decide when a ring tap fires its slice
+const FILTERS = [['slice_min_ms','Shortest tap ms',40,0,200],['slice_max_ms','Longest tap ms',300,100,2000],
+  ['slice_edge_px','Ignore outer edge px',8,0,40],['slice_edge_bottom_px','Ignore outer edge px, bottom slice',8,0,60],
+  ['slice_lockout_ms','No slice after turn/scroll ms',400,0,2000],['click_guard_ms','No touch after click ms',150,0,1000]];
 const MAX_PROFILES = 8, MAX_STEPS = 8, MAX_BYTES = 16*1024;
 
-const DEFAULT_CONFIG = {
-  v:1, host:"win", brightness:80, led_brightness:40,
-  hold_ms:450, tap_window_ms:250, switcher_idle_ms:700, ring_inner:80,
-  profiles:[
-    {name:"Rads", color:"#3fa9f5", bind:{
-      turn_l:{t:"key",key:"F13"}, turn_r:{t:"key",key:"F15"}, tap:{t:"key",key:"F14"}, click:{t:"home"},
-      double_click:{t:"key",key:"F16"}, hold:{t:"key",key:"F21"},
-      press_turn_l:{t:"key",key:"F17"}, press_turn_r:{t:"key",key:"F18"},
-      touch_turn_l:{t:"key",key:"F19"}, touch_turn_r:{t:"key",key:"F20"},
-      long_press:{t:"key",key:"F22"}, swipe_l:{t:"key",key:"F23"}, swipe_r:{t:"key",key:"F24"}},
-     ring:{mode:"scroll_v",sensitivity:1.0,inertia:2,direction:1,adaptive:true}},
-    {name:"Scroll", color:"#7ed957", bind:{
-      turn_l:{t:"switcher",dir:-1,kind:"app"}, turn_r:{t:"switcher",dir:1,kind:"app"},
-      touch_turn_l:{t:"switcher",dir:-1,kind:"window"}, touch_turn_r:{t:"switcher",dir:1,kind:"window"},
-      click:{t:"home"}},
-     ring:{mode:"scroll_v",sensitivity:1.0,inertia:2,direction:1,adaptive:true}}
-  ]
-};
+const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":250,"switcher_idle_ms":700,"ring_inner":80,"profiles":[{"name":"RaDial","color":"#3fa9f5","sectors":4,"center":"scroll","scroll_speed":1.0,"bind":{"turn_l":{"t":"key","key":"F13"},"turn_r":{"t":"key","key":"F15"},"tap":{"t":"key","key":"F14"},"click":{"t":"key","key":"F16"},"touch_turn_l":{"t":"consumer","key":"vol_down"},"touch_turn_r":{"t":"consumer","key":"vol_up"},"press_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom-"},"press_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom+"},"sector_1":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},"sector_2":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},"sector_3":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},"sector_4":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"}},"ring":{"mode":"scroll_v","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true}}]};  // = configs/radial-single.json and the firmware factory default
 const clone = o => JSON.parse(JSON.stringify(o));
 
 // ---- pure logic ----
@@ -149,6 +140,7 @@ function newAction(t){
     case 'macro': return {t, steps:[]};
     case 'profile': return {t, dir:1};
     case 'delay': return {t, ms:50};
+    case 'os': return {t, mac:{t:'key',mods:['gui'],key:'Z'}, win:{t:'key',mods:['ctrl'],key:'Z'}};
     default: return {t};
   }
 }
@@ -162,7 +154,7 @@ function keyFromEvent(e){
 function modsFromEvent(e){
   return MODS.filter(m=>({ctrl:e.ctrlKey,shift:e.shiftKey,alt:e.altKey,gui:e.metaKey})[m]);
 }
-function validateAction(a,path,inMacro,errs){
+function validateAction(a,path,inMacro,errs,inOs){
   if(!a||typeof a!=='object'){errs.push(path+': not an action');return;}
   const bad=m=>errs.push(path+': '+m);
   if(a.label!==undefined&&!(typeof a.label==='string'&&a.label.length<=12)) bad('label must be text of at most 12 characters');
@@ -189,7 +181,13 @@ function validateAction(a,path,inMacro,errs){
       if(inMacro){bad('macros cannot be nested');break;}
       if(!Array.isArray(a.steps)) {bad('macro has no steps');break;}
       if(a.steps.length>MAX_STEPS) bad('macro has '+a.steps.length+' steps, max '+MAX_STEPS);
-      a.steps.forEach((s,i)=>validateAction(s,path+' step '+(i+1),true,errs));
+      a.steps.forEach((s,i)=>validateAction(s,path+' step '+(i+1),true,errs,inOs));
+      break;
+    case 'os':
+      if(inOs){bad('per-OS actions cannot be nested');break;}
+      if(!a.mac||!a.win){bad('per-OS action needs both a Mac and a Windows action');break;}
+      validateAction(a.mac,path+' / Mac',inMacro,errs,true);
+      validateAction(a.win,path+' / Windows',inMacro,errs,true);
       break;
     default: bad('unknown action type "'+a.t+'"');
   }
@@ -209,6 +207,8 @@ function validateConfig(cfg){
   [['brightness',1,100],['led_brightness',0,100],['hold_ms',100,1900],['tap_window_ms',50,1000],
    ['switcher_idle_ms',100,5000],['ring_inner',30,119]].forEach(([k,lo,hi])=>{
     if(!inRange(cfg[k],lo,hi)) errs.push(k+' must be a number from '+lo+' to '+hi);});
+  for(const [k,l,d,lo,hi] of FILTERS) if(cfg[k]!==undefined&&!(Number.isInteger(cfg[k])&&inRange(cfg[k],lo,hi))) errs.push(l+' ('+k+') must be a whole number from '+lo+' to '+hi);
+  if((cfg.slice_min_ms??40)>=(cfg.slice_max_ms??300)) errs.push('Shortest tap ms must be below Longest tap ms');
   if(cfg.profiles.length<1) errs.push('need at least 1 profile');
   if(cfg.profiles.length>MAX_PROFILES) errs.push('too many profiles: '+cfg.profiles.length+', max '+MAX_PROFILES);
   cfg.profiles.forEach((p,i)=>{
@@ -221,7 +221,11 @@ function validateConfig(cfg){
     if(![0,1,2,3].includes(r.inertia)) errs.push(pre+': ring inertia must be 0 to 3');
     if(![1,-1].includes(r.direction)) errs.push(pre+': ring direction must be 1 or -1');
     if(p.sectors!==undefined&&![0,4,8].includes(p.sectors)) errs.push(pre+': sectors must be 0, 4 or 8');
-    if(p.center!==undefined&&!['gestures','trackpad'].includes(p.center)) errs.push(pre+': center must be gestures or trackpad');
+    if(p.center!==undefined&&!['gestures','trackpad','scroll'].includes(p.center)) errs.push(pre+': center must be gestures, trackpad or scroll');
+    if(p.scroll_speed!==undefined&&!inRange(p.scroll_speed,0.25,4)) errs.push(pre+': scroll speed must be 0.25 to 4');
+    if(p.shuttle!==undefined&&typeof p.shuttle!=='boolean') errs.push(pre+': hold-to-scroll must be on or off');
+    if(p.shuttle_max!==undefined&&!inRange(p.shuttle_max,5,200)) errs.push(pre+': hold-to-scroll top speed must be 5 to 200');
+    if(p.shuttle_range!==undefined&&!inRange(p.shuttle_range,30,110)) errs.push(pre+': hold-to-scroll range must be 30 to 110');
     if(p.pointer_speed!==undefined&&!inRange(p.pointer_speed,0.25,4)) errs.push(pre+': pointer speed must be 0.25 to 4');
     const L=p.lighting;
     if(L){
@@ -430,7 +434,7 @@ async function toggleMonitor(){
 // ---- live monitor ----
 function onEvent(o){
   const log=$('log');
-  const li=h('li',null,o.ev+(o.deg!=null?'  '+o.deg+'°':'')+(o.profile?'  ['+o.profile+']':''));
+  const li=h('li',null,o.ev+(o.sector!=null?' '+o.sector:'')+(o.why?'  '+o.why:'')+(o.ms!=null?'  '+o.ms+' ms':'')+(o.r!=null?'  r '+o.r:'')+(o.deg!=null?'  '+o.deg+'°':'')+(o.profile?'  ['+o.profile+']':''));
   log.append(li); while(log.children.length>200) log.firstChild.remove(); log.scrollTop=log.scrollHeight;
   const p=cfg.profiles[cur];
   if(o.profile&&p&&o.profile!==p.name) return;
@@ -476,8 +480,8 @@ function keyEditor(a){
   pick.addEventListener('change',()=>{if(pick.value){a.key=pick.value;field.value=a.key;pick.value='';touch();}});
   box.append(...modBoxes,field,cap,pick); return box;
 }
-function actionEditor(a,set,inMacro){
-  const types=inMacro?[...ATYPES.filter(t=>t!=='macro'),'delay']:ATYPES;
+function actionEditor(a,set,inMacro,inOs){
+  const types=[...ATYPES.filter(t=>!(inMacro&&t==='macro')&&!(inOs&&t==='os')),...(inMacro?['delay']:[])];
   const box=h('span',{class:'act'});
   box.append(sel('Action type',types,a.t,t=>{const n=newAction(t);if(a.label)n.label=a.label;set(n);}));
   switch(a.t){
@@ -495,13 +499,19 @@ function actionEditor(a,set,inMacro){
       const steps=h('span',{class:'steps'});
       a.steps.forEach((s,i)=>steps.append(h('span',{class:'step'},
         h('span',{class:'mut'},(i+1)+'.'),
-        actionEditor(s,n=>{a.steps[i]=n;touch();renderEditor();},true),
+        actionEditor(s,n=>{a.steps[i]=n;touch();renderEditor();},true,inOs),
         h('button',{type:'button','aria-label':'Remove step '+(i+1),onclick:()=>{a.steps.splice(i,1);touch();renderEditor();}},'×'))));
       const add=h('button',{type:'button',onclick:()=>{a.steps.push(newAction('key'));touch();renderEditor();}},'Add step');
       if(a.steps.length>=MAX_STEPS) add.disabled=true;
       steps.append(add,h('span',{class:'mut'},' '+a.steps.length+'/'+MAX_STEPS)); box.append(steps); break; }
+    case 'os': {
+      const subs=h('span',{class:'steps'});
+      for(const [k,name] of [['mac','Mac'],['win','Windows']])
+        subs.append(h('span',{class:'step'},h('span',{class:'mut'},name+':'),
+          actionEditor(a[k],n=>{a[k]=n;touch();renderEditor();},inMacro,true)));
+      box.append(subs); break; }
   }
-  if(!inMacro&&a.t!=='none'){
+  if(!inMacro&&!inOs&&a.t!=='none'){
     const l=h('input',{type:'text',maxlength:12,size:12,'aria-label':'Label shown on the dial (max 12 characters)',placeholder:'label',value:a.label||''});
     l.addEventListener('input',()=>{if(l.value)a.label=l.value;else delete a.label;touch();});
     box.append(l);
@@ -522,6 +532,8 @@ function renderGlobals(){
     lab('LED offset deg',num('LED offset degrees',cfg.led_offset_deg??0,0,359,1,v=>{cfg.led_offset_deg=Math.round(v);touch();})),
     chk('LED order reversed',cfg.led_reverse,v=>{cfg.led_reverse=v;touch();}),h('br'),
     h('span',{class:'mut'},'LED test: '),...[0,1,2,3,4].map(i=>h('button',{type:'button',onclick:()=>ledTest(i)},String(i))));
+  $('filters').replaceChildren(...FILTERS.map(([k,l,d,lo,hi])=>lab(l,num(l,cfg[k]??d,lo,hi,1,v=>{cfg[k]=Math.round(v);touch();}))),
+    h('div',{class:'mut'},'A ring tap fires its slice only if it lasts between the shortest and longest tap, starts inside the edge band, lifts in the same slice, and is not right after a knob turn, a scroll or a click. Turn on the live monitor to see why a tap was rejected.'));
 }
 function renderProfileList(){
   $('plist').replaceChildren(...cfg.profiles.map((p,i)=>h('li',null,
@@ -539,7 +551,11 @@ function renderEditor(){
     lab('Direction',sel('Ring direction',[['1','normal'],['-1','reversed']],r.direction,v=>{r.direction=+v;touch();})),
     (()=>{const c=h('input',{type:'checkbox','aria-label':'Ring adaptive speed'});c.checked=!!r.adaptive;c.addEventListener('change',()=>{r.adaptive=c.checked;touch();});return h('label',null,c,'Adaptive');})(),
     r.mode==='keys'?lab('Step degrees',num('Ring step degrees',r.step_deg??15,1,90,1,v=>{r.step_deg=v;touch();})):null);
-  const trackpad=p.center==='trackpad';
+  const trackpad=p.center==='trackpad', cscroll=p.center==='scroll';
+  const ss=p.scroll_speed??1;
+  const sout=h('span',{class:'mut'},ss.toFixed(2));
+  const sslider=h('input',{type:'range',min:0.25,max:4,step:0.05,value:ss,'aria-label':'Scroll speed'});
+  sslider.addEventListener('input',()=>{p.scroll_speed=+sslider.value;sout.textContent=(+sslider.value).toFixed(2);touch();});
   const ps=p.pointer_speed??1;
   const out=h('span',{class:'mut'},ps.toFixed(2));
   const slider=h('input',{type:'range',min:0.25,max:4,step:0.05,value:ps,'aria-label':'Pointer speed'});
@@ -547,10 +563,16 @@ function renderEditor(){
   const setP=(k,v)=>{p[k]=v;touch();renderEditor();};
   const prof=h('fieldset',null,h('legend',null,'Screen and labels'),
     lab('Ring sectors',sel('Ring sectors',[['0','Off'],['4','4'],['8','8']],p.sectors??0,v=>setP('sectors',+v))),
-    lab('Center zone',sel('Center zone',[['gestures','Gestures'],['trackpad','Trackpad']],p.center??'gestures',v=>setP('center',v))),
+    lab('Center zone',sel('Center zone',[['gestures','Gestures'],['trackpad','Trackpad'],['scroll','Scroll']],p.center??'gestures',v=>setP('center',v))),
     trackpad?lab('Pointer speed',h('span',null,slider,' ',out)):null,
+    cscroll?lab('Scroll speed',h('span',null,sslider,' ',sout)):null,
+    cscroll?h('br'):null,
+    cscroll?chk('Hold to scroll',p.shuttle??true,v=>setP('shuttle',v)):null,
+    cscroll&&(p.shuttle??true)?lab('Top speed (ticks/s)',num('Hold-to-scroll top speed',p.shuttle_max??60,5,200,5,v=>{p.shuttle_max=v;touch();})):null,
+    cscroll&&(p.shuttle??true)?lab('Full speed at px',num('Hold-to-scroll range',p.shuttle_range??70,30,110,5,v=>{p.shuttle_range=v;touch();})):null,
     chk('Show labels on dial',p.labels??true,v=>{p.labels=v;touch();}),
-    trackpad?h('div',{class:'mut'},'Trackpad: swipes are disabled. Bind tap to a mouse left click to click.'):null);
+    trackpad?h('div',{class:'mut'},'Trackpad: swipes are disabled. Bind tap to a mouse left click to click.'):null,
+    cscroll?h('div',{class:'mut'},'Scroll: drag up or down in the center to scroll (phone direction, ring inertia applies). Hold to scroll: drag, then hold still; it keeps scrolling, faster the farther you are from where you touched down (15 px dead zone, full speed 15 px + range away). Swipes are disabled; taps and long press still work.'):null);
   const L=p.lighting||{}, fx=L.effect??'solid';
   const setL=(k,v)=>{(p.lighting=p.lighting||{})[k]=v;touch();};
   const colors=L.colors||Array(5).fill(p.color);

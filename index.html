@@ -223,6 +223,7 @@ function validateConfig(cfg){
     if(p.sectors!==undefined&&![0,4,8].includes(p.sectors)) errs.push(pre+': sectors must be 0, 4 or 8');
     if(p.center!==undefined&&!['gestures','trackpad','scroll'].includes(p.center)) errs.push(pre+': center must be gestures, trackpad or scroll');
     if(p.scroll_speed!==undefined&&!inRange(p.scroll_speed,0.25,4)) errs.push(pre+': scroll speed must be 0.25 to 4');
+    if(p.scroll_invert!==undefined&&typeof p.scroll_invert!=='boolean') errs.push(pre+': phone-style direction must be on or off');
     if(p.shuttle!==undefined&&typeof p.shuttle!=='boolean') errs.push(pre+': hold-to-scroll must be on or off');
     if(p.shuttle_max!==undefined&&!inRange(p.shuttle_max,5,200)) errs.push(pre+': hold-to-scroll top speed must be 5 to 200');
     if(p.shuttle_range!==undefined&&!inRange(p.shuttle_range,30,110)) errs.push(pre+': hold-to-scroll range must be 30 to 110');
@@ -567,12 +568,13 @@ function renderEditor(){
     trackpad?lab('Pointer speed',h('span',null,slider,' ',out)):null,
     cscroll?lab('Scroll speed',h('span',null,sslider,' ',sout)):null,
     cscroll?h('br'):null,
+    cscroll?chk('Phone-style direction (finger up = scroll down)',p.scroll_invert??false,v=>{if(v)p.scroll_invert=true;else delete p.scroll_invert;touch();}):null,
     cscroll?chk('Hold to scroll',p.shuttle??true,v=>setP('shuttle',v)):null,
     cscroll&&(p.shuttle??true)?lab('Top speed (ticks/s)',num('Hold-to-scroll top speed',p.shuttle_max??60,5,200,5,v=>{p.shuttle_max=v;touch();})):null,
     cscroll&&(p.shuttle??true)?lab('Full speed at px',num('Hold-to-scroll range',p.shuttle_range??70,30,110,5,v=>{p.shuttle_range=v;touch();})):null,
     chk('Show labels on dial',p.labels??true,v=>{p.labels=v;touch();}),
     trackpad?h('div',{class:'mut'},'Trackpad: swipes are disabled. Bind tap to a mouse left click to click.'):null,
-    cscroll?h('div',{class:'mut'},'Scroll: drag up or down in the center to scroll (phone direction, ring inertia applies). Hold to scroll: drag, then hold still; it keeps scrolling, faster the farther you are from where you touched down (15 px dead zone, full speed 15 px + range away). Swipes are disabled; taps and long press still work.'):null);
+    cscroll?h('div',{class:'mut'},'Scroll: drag up or down in the center to scroll (finger up = scroll up unless phone-style is ticked; ring inertia applies). Hold to scroll: drag, then hold still; it keeps scrolling, faster the farther you are from where you touched down (15 px dead zone, full speed 15 px + range away). Swipes are disabled; taps and long press still work.'):null);
   const L=p.lighting||{}, fx=L.effect??'solid';
   const setL=(k,v)=>{(p.lighting=p.lighting||{})[k]=v;touch();};
   const colors=L.colors||Array(5).fill(p.color);

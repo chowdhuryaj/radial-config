@@ -3,54 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DIAL FT config</title>
+<title>RaDial config</title>
 <style>
-:root{--bg:#fff;--fg:#1c1f24;--mut:#5b6470;--line:#cfd5dc;--card:#f5f7f9;--acc:#0b63ce;--accfg:#fff;--ok:#12703a;--err:#b3261e;--hit:#ffe9a8}
-@media (prefers-color-scheme:dark){:root{--bg:#14171b;--fg:#e4e7eb;--mut:#9aa4b0;--line:#38404a;--card:#1d2228;--acc:#5aa2ff;--accfg:#08111f;--ok:#5fd18a;--err:#ff8a80;--hit:#5a4a10}}
+:root{color-scheme:dark;
+  --bg:#121212;--surface:#1b1b1d;--surface2:#232326;--fg:#f1f1ee;--mut:#a9a9a3;--faint:#74747a;--line:#2b2b2f;--line2:#3a3a40;
+  --acc:#d7f46c;--accbg:#2b3314;--acctx:#e6f9a0;--accfg:#1a1f05;--ok:#7fd69a;--err:#f1857c;--hit:#5a4a10;
+  --screen:#070708;--cap:#2a2a2e;--capline:#3a3a40;
+  --k-key:#f1f1ee;--k-consumer:#5fd0c8;--k-pointer:#7aa7ff;--k-os:#f5b86b;--k-macro:#c792ea;--k-nav:#d7f46c;--k-none:#6a6a70;
+  --r-sm:8px;--r-md:12px;--r-lg:18px}
+@media (prefers-color-scheme:light){:root{color-scheme:light;
+  --bg:#f4f4f1;--surface:#fff;--surface2:#ececea;--fg:#1c1d1f;--mut:#5d5e63;--faint:#8a8b90;--line:#dcdcd7;--line2:#c8c8c2;
+  --acc:#5c7a00;--accbg:#eef6cf;--acctx:#3e5200;--accfg:#fff;--ok:#12703a;--err:#b3261e;--hit:#ffe9a8;
+  --screen:#18181b;--cap:#e6e6e2;--capline:#c2c2bc;
+  --k-key:#f1f1ee;--k-consumer:#5fd0c8;--k-pointer:#8db4ff;--k-os:#f5b86b;--k-macro:#d5a8f2;--k-nav:#d7f46c;--k-none:#6a6a70}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;color-scheme:light dark}
-header,main{padding:8px 12px}
-h1{font-size:16px;margin:0 12px 0 0}
-h2{font-size:14px;margin:0 0 6px}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "Plus Jakarta Sans",system-ui,sans-serif}
+header,main{padding:10px 16px}
+header{border-bottom:1px solid var(--line);background:var(--surface)}
+h1{font-size:16px;margin:0 12px 0 0;letter-spacing:.02em}
+h1 b{color:var(--acc)}
+h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
 button,select,input{font:inherit;color:inherit}
-button{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:3px 9px;cursor:pointer}
-button.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+button{background:var(--surface2);border:1px solid var(--line2);border-radius:var(--r-sm);padding:4px 11px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--faint)}
+button.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
 button:disabled{opacity:.45;cursor:default}
-input,select{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:2px 4px;min-width:0}
+input,select{background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:3px 6px;min-width:0}
 input[type=number]{width:5.5em}
 input[type=color]{padding:0;width:2.5em;height:1.9em}
-:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-fieldset{border:1px solid var(--line);border-radius:6px;margin:0 0 10px;padding:8px}
-legend{font-weight:600;padding:0 4px}
+input[type=checkbox],input[type=range]{accent-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+fieldset{border:1px solid var(--line);border-radius:var(--r-md);margin:0 0 12px;padding:10px 12px;background:var(--surface)}
+legend{font-weight:600;padding:0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 label{display:inline-flex;gap:4px;align-items:center;margin:2px 10px 2px 0}
-.grid{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:12px;align-items:start}
-@media(max-width:820px){.grid{grid-template-columns:1fr}}
-#msg{min-height:1.4em;margin:2px 0 6px;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}#editor{order:-1}}
+.grid>*,.dialview>*{min-width:0}
+fieldset{min-width:0}
+.act{max-width:100%}
+html,body{overflow-x:hidden}
+#msg{min-height:1.4em;margin:2px 0 4px;white-space:pre-wrap}
 #msg.ok{color:var(--ok)}#msg.err{color:var(--err)}
 .mut{color:var(--mut)}
 #plist{list-style:none;margin:0 0 6px;padding:0}
-#plist button{width:100%;text-align:left;display:flex;gap:6px;align-items:center;margin-bottom:2px}
-#plist button[aria-current=true]{border-color:var(--acc);font-weight:600}
-.sw{width:12px;height:12px;border-radius:50%;border:1px solid var(--line);flex:none}
+#plist button{width:100%;text-align:left;display:flex;gap:8px;align-items:center;margin-bottom:4px;border-radius:14px;padding:6px 10px}
+#plist button[aria-current=true]{border-color:var(--acc);background:var(--accbg);font-weight:600}
+.sw{width:12px;height:12px;border-radius:50%;border:1px solid var(--line2);flex:none}
 table{border-collapse:collapse;width:100%}
-th,td{border-top:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top}
+th,td{border-top:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
 th[scope=row]{font-weight:500;white-space:nowrap;width:1%}
-th.grp{background:var(--card);font-size:12px;color:var(--mut)}
+th.grp{background:var(--surface2);font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 tr.hit>*{background:var(--hit)}
 fieldset.hit{background:var(--hit)}
 .act{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .act label{margin:0}
-.steps{display:block;margin:2px 0 0 12px;border-left:2px solid var(--line);padding-left:6px}
+.steps{display:block;margin:2px 0 0 12px;border-left:2px solid var(--line2);padding-left:6px}
 .step{display:flex;gap:4px;align-items:flex-start;margin:2px 0}
-#log{height:180px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:4px;margin:4px 0 0;padding:4px;font:12px ui-monospace,monospace;list-style:none}
+#log{height:180px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);margin:4px 0 6px;padding:6px;font:12px ui-monospace,"JetBrains Mono",monospace;list-style:none}
 .errs{margin:0 0 6px;padding-left:18px;color:var(--err)}
+details.all{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);padding:8px 12px;margin:0 0 12px}
+details.all summary{cursor:pointer;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+/* dial view: a drawing of the dial; click a region to edit it in the side panel */
+.dialview{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:16px;align-items:start}
+@media(max-width:1100px){.dialview{grid-template-columns:1fr}}
+.dial{width:100%;max-width:360px;display:block;margin:auto;user-select:none}
+.dial .rg{cursor:pointer;outline:none}
+.dial .rg .shape{fill:var(--screen);stroke:#2c2c31;stroke-width:1;transition:fill .12s,stroke .12s}
+.dial .knob .shape{fill:none;stroke:var(--cap);stroke-width:22}
+.dial .knob .rim{fill:none;stroke:var(--capline);stroke-width:1}
+.dial .rg:hover .shape{stroke:var(--faint)}
+.dial .knob:hover .shape{stroke:var(--capline)}
+.dial .rg.sel .shape{fill:#1f2610;stroke:var(--acc);stroke-width:2}
+.dial .knob.sel .shape{stroke:#3c4a14;stroke-width:22}
+.dial .knob.sel .rim{stroke:var(--acc);stroke-width:2}
+.dial .rg:focus-visible .shape{stroke:var(--acc);stroke-width:2}
+.dial .rg.hit .shape{fill:#4a5c12}
+.dial .knob.hit .shape{stroke:#6d8a1a;fill:none}
+.dial text{pointer-events:none;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;text-anchor:middle;dominant-baseline:middle}
+.dial .sub{font-family:ui-monospace,"JetBrains Mono",monospace;font-weight:500;fill:#8a8a90}
+.dial .divider{stroke:#3a3a40;stroke-dasharray:3 3;pointer-events:none}
+.k-key{fill:var(--k-key)}.k-consumer{fill:var(--k-consumer)}.k-pointer{fill:var(--k-pointer)}.k-os{fill:var(--k-os)}
+.k-macro{fill:var(--k-macro)}.k-nav{fill:var(--k-nav)}.k-none{fill:var(--k-none)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:12px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px;box-shadow:0 0 0 1px var(--line2)}
+.panel{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:12px 14px;min-width:0}
+.panel h3{margin:0 0 2px;font-size:16px}
+.panel .hint{margin:0 0 8px;font-size:12px;color:var(--mut)}
+.erow{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:6px 10px;align-items:start;padding:7px 0;border-top:1px solid var(--line)}
+.erow.hit{background:var(--hit)}
+.erow .en{font-weight:600}
+.erow .en small{display:block;font:11px ui-monospace,"JetBrains Mono",monospace;color:var(--faint);font-weight:400}
+.erow .pill{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;box-shadow:0 0 0 1px var(--line2)}
+@media(max-width:560px){.erow{grid-template-columns:1fr}}
+.psub{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
 <header>
   <div class="bar">
-    <h1>DIAL FT config</h1>
+    <h1><b>Ra</b>Dial config</h1>
     <button id="bConnect" class="pri">Connect</button>
     <button id="bDisc">Disconnect</button>
     <button id="bDemo">Demo (no device)</button>
@@ -274,7 +326,7 @@ let port=null, reader=null, queue=Promise.resolve(), waiter=null, demoStored=clo
 
 function say(text,cls){const m=$('msg');m.textContent=text;m.className=cls||'';}
 function showErrors(list){const u=$('errs');u.replaceChildren(...list.map(t=>h('li',null,t)));u.hidden=!list.length;}
-function touch(){dirty=true;updateUI();}
+function touch(){dirty=true;updateUI();refreshDial();}
 function updateUI(){
   $('status').textContent=conn==='serial'?'Connected'+(fw?' (fw '+fw+')':''):conn==='demo'?'Demo mode (nothing is sent anywhere)':'Not connected';
   const dev=!!conn;
@@ -439,10 +491,13 @@ function onEvent(o){
   log.append(li); while(log.children.length>200) log.firstChild.remove(); log.scrollTop=log.scrollHeight;
   const p=cfg.profiles[cur];
   if(o.profile&&p&&o.profile!==p.name) return;
-  const target=o.ev==='ring'?$('ringBox'):document.querySelector('[data-ev="'+o.ev+'"]');
+  const flash=el=>{if(!el)return;el.classList.add('hit');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('hit'),700);};
+  const rg=regionOfEvent(o.ev==='slice_reject'?'':o.ev,p);
+  if(rg) flash(document.querySelector('#editor [data-region="'+rg+'"]'));
+  const target=o.ev==='ring'?$('ringBox'):document.querySelector('#panel [data-ev="'+o.ev+'"]')||document.querySelector('[data-ev="'+o.ev+'"]');
   if(!target) return;
-  target.classList.add('hit'); clearTimeout(target._t); target._t=setTimeout(()=>target.classList.remove('hit'),700);
-  target.scrollIntoView({block:'nearest'});
+  flash(target);
+  if(!rg) target.scrollIntoView({block:'nearest'});
 }
 
 // ---- editors ----
@@ -541,6 +596,135 @@ function renderProfileList(){
     h('button',{type:'button','aria-current':i===cur?'true':'false',onclick:()=>{cur=i;renderProfileList();renderEditor();updateUI();}},
       h('span',{class:'sw',style:'background:'+p.color}),p.name||'(unnamed)'))));
 }
+
+// ---- dial view (drawing of the dial, click a region to edit it) ----
+let region='center', allOpen=false;
+const LABELS=Object.fromEntries([...EVENT_GROUPS.flatMap(g=>g[1]),...RING_EVENTS]);
+const KNOB_EVENTS=['turn_l','turn_r','press_turn_l','press_turn_r','touch_turn_l','touch_turn_r','click','double_click',
+  'triple_click','quad_click','click_hold','hold','touch_click','press_tap'];
+const CENTER_EVENTS=['tap','double_tap','triple_tap','tap_hold','long_press'];
+const SWIPES=['swipe_u','swipe_ur','swipe_r','swipe_dr','swipe_d','swipe_dl','swipe_l','swipe_ul'];
+const KINDS=[['key','Key'],['consumer','Media'],['pointer','Wheel / mouse / switcher'],['os','Per OS'],['macro','Macro'],['nav','Home / profile'],['none','Unbound']];
+function kindOf(a){
+  const t=(a&&a.t)||'none';
+  return t==='key'?'key':t==='consumer'?'consumer':['wheel','mouse','switcher'].includes(t)?'pointer':
+    t==='os'?'os':t==='macro'?'macro':['home','profile'].includes(t)?'nav':'none';
+}
+// Short label, same rules as the dial (actions.cpp actionShortLabel), host-aware for "os".
+function shortLabel(a){
+  if(!a||!a.t||a.t==='none') return '';
+  if(a.label) return a.label;
+  switch(a.t){
+    case 'os': return shortLabel(a[cfg.host==='mac'?'mac':'win']);
+    case 'home': return 'Home';
+    case 'profile': return a.dir>0?'Prof >':'< Prof';
+    case 'consumer': return {vol_up:'Vol+',vol_down:'Vol-',play_pause:'Play',mute:'Mute',next:'Next',prev:'Prev'}[a.key]||a.key;
+    case 'switcher': return (a.kind==='window'?'Win ':'App ')+(a.dir>0?'>':'<');
+    case 'wheel': return a.v?(a.v>0?'Wheel ↑':'Wheel ↓'):(a.h>0?'Pan →':'Pan ←');
+    case 'mouse': return a.button[0].toUpperCase()+' '+a.action;
+    case 'macro': return 'Macro';
+    case 'key': {
+      const m={primary:cfg.host==='mac'?'⌘':'Ctrl',gui:cfg.host==='mac'?'⌘':'Win',ctrl:'Ctrl',shift:'⇧',alt:cfg.host==='mac'?'⌥':'Alt'};
+      return (a.mods||[]).map(x=>m[x]+'+').join('')+a.key;
+    }
+  }
+  return a.t;
+}
+const SVGNS='http://www.w3.org/2000/svg';
+function sv(tag,attrs,...kids){
+  const e=document.createElementNS(SVGNS,tag);
+  for(const k in attrs||{}){const v=attrs[k]; if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!=null&&v!==false) e.setAttribute(k,v);}
+  for(const c of kids.flat()) if(c!=null) e.append(c);
+  return e;
+}
+function regionValid(p,rg){
+  if(rg==='center'||rg==='knob') return true;
+  if(rg==='ring') return !(p.sectors>0);
+  const m=/^sector_(\d)$/.exec(rg); return !!m&&p.sectors>0&&+m[1]<=p.sectors;
+}
+// Which region an event belongs to (for the live monitor flash).
+function regionOfEvent(ev,p){
+  if(/^sector_/.test(ev)) return ev;
+  if(ev==='ring'||ev==='ring_l'||ev==='ring_r') return p.sectors>0?null:'ring';
+  if(CENTER_EVENTS.includes(ev)||SWIPES.includes(ev)) return 'center';
+  if(KNOB_EVENTS.includes(ev)) return 'knob';
+  return null;
+}
+const C0=160, R_SCREEN=130, R_KNOB=148;
+const pt=(r,deg)=>{const a=deg*Math.PI/180;return [C0+r*Math.sin(a),C0-r*Math.cos(a)];};  // 0 = top, clockwise
+function wedge(r1,r2,a0,a1){
+  const [x1,y1]=pt(r2,a0),[x2,y2]=pt(r2,a1),[x3,y3]=pt(r1,a1),[x4,y4]=pt(r1,a0),lg=a1-a0>180?1:0;
+  return `M${x1},${y1}A${r2},${r2} 0 ${lg} 1 ${x2},${y2}L${x3},${y3}A${r1},${r1} 0 ${lg} 0 ${x4},${y4}Z`;
+}
+function fit(s,n){return s.length>n?s.slice(0,n-1)+'…':s;}
+function dialSvg(p){
+  const ri=R_SCREEN*(cfg.ring_inner??80)/120, ns=p.sectors>0?p.sectors:0, b=p.bind||{};
+  const pick=rg=>{region=rg;renderEditor();const e=document.querySelector('#editor [data-region="'+rg+'"]');if(e)e.focus({preventScroll:true});};
+  const rgAttrs=(rg,label)=>({class:'rg'+(rg==='knob'?' knob':'')+(region===rg?' sel':''),'data-region':rg,tabindex:0,role:'button',
+    'aria-label':label,'aria-pressed':region===rg?'true':'false',onclick:()=>pick(rg),
+    onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(rg);}}});
+  const txt=(x,y,a,size,extra)=>sv('text',{x,y,'font-size':size,class:(extra||'')+' k-'+kindOf(a)},fit(shortLabel(a)||'·',size>12?9:8));
+  const svg=sv('svg',{class:'dial',viewBox:'0 0 320 320',role:'group','aria-label':'Dial: click a part to edit it'});
+  // knob ring
+  const kb=sv('g',rgAttrs('knob','Knob: turn, press, click'),
+    sv('circle',{class:'shape',cx:C0,cy:C0,r:R_KNOB}),
+    sv('circle',{class:'rim',cx:C0,cy:C0,r:R_KNOB+11}),sv('circle',{class:'rim',cx:C0,cy:C0,r:R_KNOB-11}));
+  const [lx,ly]=pt(R_KNOB,-62),[rx,ry]=pt(R_KNOB,62),[bx,by]=pt(R_KNOB,180);
+  kb.append(sv('text',{x:lx,y:ly,'font-size':9,class:'k-'+kindOf(b.turn_l),transform:`rotate(-62 ${lx} ${ly})`},'↺ '+fit(shortLabel(b.turn_l)||'·',9)),
+    sv('text',{x:rx,y:ry,'font-size':9,class:'k-'+kindOf(b.turn_r),transform:`rotate(62 ${rx} ${ry})`},fit(shortLabel(b.turn_r)||'·',9)+' ↻'),
+    sv('text',{x:bx,y:by,'font-size':9,class:'k-'+kindOf(b.click)},'click '+fit(shortLabel(b.click)||'·',9)));
+  svg.append(kb);
+  svg.append(sv('circle',{cx:C0,cy:C0,r:R_SCREEN+1,fill:'var(--screen)',stroke:'#000'}));
+  // ring: slices or one band
+  if(ns){
+    const w=360/ns;
+    for(let k=0;k<ns;k++){
+      const rg='sector_'+(k+1), a=b[rg], [x,y]=pt((ri+R_SCREEN)/2,k*w);
+      svg.append(sv('g',rgAttrs(rg,'Slice '+(k+1)+': '+(shortLabel(a)||'unbound')),
+        sv('path',{class:'shape',d:wedge(ri,R_SCREEN,k*w-w/2,k*w+w/2)}),
+        sv('text',{x,y,'font-size':ns===4?13:11,class:'k-'+kindOf(a)},fit(shortLabel(a)||'·',ns===4?8:6))));
+    }
+  } else {
+    const r=p.ring||{}, [x,y]=pt((ri+R_SCREEN)/2,0);
+    svg.append(sv('g',rgAttrs('ring','Ring: slide around the edge'),
+      sv('path',{class:'shape','fill-rule':'evenodd',d:`M${C0-R_SCREEN},${C0}a${R_SCREEN},${R_SCREEN} 0 1 0 ${2*R_SCREEN},0a${R_SCREEN},${R_SCREEN} 0 1 0 ${-2*R_SCREEN},0ZM${C0-ri},${C0}a${ri},${ri} 0 1 0 ${2*ri},0a${ri},${ri} 0 1 0 ${-2*ri},0Z`}),
+      sv('text',{x,y,'font-size':11,class:'sub'},({scroll_v:'ring: scroll',scroll_h:'ring: pan',keys:'ring: keys',none:'ring: off'})[r.mode]||'ring')));
+  }
+  // center
+  const cm=p.center??'gestures';
+  svg.append(sv('g',rgAttrs('center','Center: tap, hold, '+cm),
+    sv('circle',{class:'shape',cx:C0,cy:C0,r:ri-1}),
+    sv('text',{x:C0,y:C0-8,'font-size':16,class:'k-'+kindOf(b.tap)},fit(shortLabel(b.tap)||'tap',10)),
+    sv('text',{x:C0,y:C0+14,'font-size':10,class:'sub'},cm==='scroll'?'drag to scroll':cm==='trackpad'?'trackpad':'gestures')));
+  return svg;
+}
+function dialLegend(){
+  return h('div',{class:'legend','aria-hidden':'true'},KINDS.map(([k,l])=>h('span',null,h('i',{style:'background:var(--k-'+k+')'}),l)));
+}
+function bindEditor(p,ev){
+  const box=h('span');
+  const draw=()=>box.replaceChildren(actionEditor(p.bind[ev]||{t:'none'},n=>{p.bind[ev]=n;touch();renderEditor();}));
+  draw(); return box;
+}
+function regionPanel(p,centerSet,ringBox){
+  let title,hint,evs,extra=null;
+  if(region==='knob'){title='Knob';hint='Turn, press and click the outer ring.';evs=KNOB_EVENTS;}
+  else if(region==='center'){
+    const g=(p.center??'gestures')==='gestures';
+    title='Center';hint='Touch inside the inner circle.'+(g?' Swipes start here.':'');
+    evs=g?[...CENTER_EVENTS,...SWIPES]:CENTER_EVENTS; extra=centerSet;
+  } else if(region==='ring'){title='Ring';hint='Slide around the edge. Set Ring sectors to 4 or 8 to tap slices.';evs=(p.ring||{}).mode==='keys'?['ring_l','ring_r']:[];
+    extra=h('div',{class:'mut psub'},'Ring scroll settings are in the Ring box below.');}
+  else {const n=region.split('_')[1];title='Slice '+n;hint='A short tap on this part of the ring. Filters: Touch filters box.';evs=[region];}
+  const rows=evs.map(ev=>h('div',{class:'erow','data-ev':ev},
+    h('div',{class:'en'},h('span',{class:'pill',style:'background:var(--k-'+kindOf(p.bind[ev])+')'}),LABELS[ev]||ev.replace('sector_','Tap slice '),h('small',null,ev)),
+    bindEditor(p,ev)));
+  return h('div',{class:'panel',id:'panel','aria-live':'polite'},h('h3',null,title),h('p',{class:'hint'},hint),rows,extra);
+}
+function refreshDial(){
+  const old=document.querySelector('#editor svg.dial'); if(!old) return;
+  const p=cfg.profiles[cur]; if(p) old.replaceWith(dialSvg(p));
+}
 function renderEditor(){
   const p=cfg.profiles[cur], ed=$('editor');
   const scrollY=ed.scrollTop;
@@ -562,8 +746,7 @@ function renderEditor(){
   const slider=h('input',{type:'range',min:0.25,max:4,step:0.05,value:ps,'aria-label':'Pointer speed'});
   slider.addEventListener('input',()=>{p.pointer_speed=+slider.value;out.textContent=(+slider.value).toFixed(2);touch();});
   const setP=(k,v)=>{p[k]=v;touch();renderEditor();};
-  const prof=h('fieldset',null,h('legend',null,'Screen and labels'),
-    lab('Ring sectors',sel('Ring sectors',[['0','Off'],['4','4'],['8','8']],p.sectors??0,v=>setP('sectors',+v))),
+  const centerSet=h('div',{class:'psub'},
     lab('Center zone',sel('Center zone',[['gestures','Gestures'],['trackpad','Trackpad'],['scroll','Scroll']],p.center??'gestures',v=>setP('center',v))),
     trackpad?lab('Pointer speed',h('span',null,slider,' ',out)):null,
     cscroll?lab('Scroll speed',h('span',null,sslider,' ',sout)):null,
@@ -572,9 +755,12 @@ function renderEditor(){
     cscroll?chk('Hold to scroll',p.shuttle??true,v=>setP('shuttle',v)):null,
     cscroll&&(p.shuttle??true)?lab('Top speed (ticks/s)',num('Hold-to-scroll top speed',p.shuttle_max??60,5,200,5,v=>{p.shuttle_max=v;touch();})):null,
     cscroll&&(p.shuttle??true)?lab('Full speed at px',num('Hold-to-scroll range',p.shuttle_range??70,30,110,5,v=>{p.shuttle_range=v;touch();})):null,
-    chk('Show labels on dial',p.labels??true,v=>{p.labels=v;touch();}),
     trackpad?h('div',{class:'mut'},'Trackpad: swipes are disabled. Bind tap to a mouse left click to click.'):null,
     cscroll?h('div',{class:'mut'},'Scroll: drag up or down in the center to scroll (finger up = scroll up unless phone-style is ticked; ring inertia applies). Hold to scroll: drag, then hold still; it keeps scrolling, faster the farther you are from where you touched down (15 px dead zone, full speed 15 px + range away). Swipes are disabled; taps and long press still work.'):null);
+  const prof=h('fieldset',null,h('legend',null,'Screen and labels'),
+    lab('Ring sectors',sel('Ring sectors',[['0','Off'],['4','4'],['8','8']],p.sectors??0,v=>setP('sectors',+v))),
+    chk('Show labels on dial',p.labels??true,v=>{p.labels=v;touch();}),
+    h('span',{class:'mut'},'Center zone settings: click the center of the dial above.'));
   const L=p.lighting||{}, fx=L.effect??'solid';
   const setL=(k,v)=>{(p.lighting=p.lighting||{})[k]=v;touch();};
   const colors=L.colors||Array(5).fill(p.color);
@@ -592,28 +778,34 @@ function renderEditor(){
     chk('Caps Lock on LED 0',L.host_locks,v=>setL('host_locks',v)),
     lab('Lock color',(()=>{const c=h('input',{type:'color','aria-label':'Lock color',value:L.lock_color??'#ff8000'});c.addEventListener('input',()=>setL('lock_color',c.value));return c;})()),
     p.lighting?h('button',{type:'button',onclick:()=>{delete p.lighting;touch();renderEditor();}},'Remove lighting settings'):null);
-  const rows=[];
-  const addRows=(title,list)=>{
-    rows.push(h('tr',null,h('th',{class:'grp',colspan:2},title)));
-    for(const [ev,label] of list){
-      const get=()=>p.bind[ev]||{t:'none'};
-      const cell=h('td');
-      const draw=()=>cell.replaceChildren(actionEditor(get(),n=>{p.bind[ev]=n;touch();draw();}));
-      draw();
-      rows.push(h('tr',{'data-ev':ev},h('th',{scope:'row'},label+' ',h('span',{class:'mut'},ev)),cell));
-    }
+  // full events table, collapsed; built when opened so it never shows stale editors
+  const tbody=h('tbody');
+  const fillTable=()=>{
+    const rows=[];
+    const addRows=(title,list)=>{
+      rows.push(h('tr',null,h('th',{class:'grp',colspan:2},title)));
+      for(const [ev,label] of list) rows.push(h('tr',{'data-ev':ev},h('th',{scope:'row'},label+' ',h('span',{class:'mut'},ev)),h('td',null,bindEditor(p,ev))));
+    };
+    for(const [title,list] of EVENT_GROUPS) addRows(title,list);
+    if(p.sectors>0) addRows(SECTOR_TITLE,Array.from({length:p.sectors},(_,i)=>['sector_'+(i+1),'Sector '+(i+1)]));
+    if(r.mode==='keys') addRows('Ring steps (mode keys)',RING_EVENTS);
+    tbody.replaceChildren(...rows);
   };
-  for(const [title,list] of EVENT_GROUPS) addRows(title,list);
-  if(p.sectors>0) addRows(SECTOR_TITLE,Array.from({length:p.sectors},(_,i)=>['sector_'+(i+1),'Sector '+(i+1)]));
-  if(r.mode==='keys') addRows('Ring steps (mode keys)',RING_EVENTS);
+  const all=h('details',{class:'all'},h('summary',null,'All events (table)'),
+    h('table',null,h('caption',{class:'mut',style:'text-align:left'},'Events and their actions. "none" = unbound (does nothing).'),
+      h('thead',null,h('tr',null,h('th',null,'Event'),h('th',null,'Action'))),tbody));
+  all.open=allOpen; if(allOpen) fillTable();
+  all.addEventListener('toggle',()=>{allOpen=all.open;if(all.open)fillTable();});
   const name=h('input',{type:'text','aria-label':'Profile name',value:p.name,maxlength:24});
   name.addEventListener('input',()=>{p.name=name.value;touch();renderProfileList();});
   const color=h('input',{type:'color','aria-label':'Profile color',value:p.color});
   color.addEventListener('input',()=>{p.color=color.value;touch();renderProfileList();});
+  if(!regionValid(p,region)) region='center';
+  const dialBox=h('div',null,dialSvg(p),dialLegend());
   ed.replaceChildren(h('fieldset',null,h('legend',null,'Profile '+(cur+1)),
-    h('div',{class:'bar'},lab('Name',name),lab('Color',color)),prof,ring,light,
-    h('table',null,h('caption',{class:'mut',style:'text-align:left'},'Events and their actions. "none" = unbound (does nothing).'),
-      h('thead',null,h('tr',null,h('th',null,'Event'),h('th',null,'Action'))),h('tbody',null,rows))));
+    h('div',{class:'bar'},lab('Name',name),lab('Color',color)),
+    h('div',{class:'dialview'},dialBox,regionPanel(p,centerSet,ring))),
+    prof,ring,light,all);
   ed.scrollTop=scrollY;
 }
 function renderAll(){renderGlobals();renderProfileList();renderEditor();}

@@ -180,7 +180,7 @@ const FILTERS = [['slice_min_ms','Shortest tap ms',40,0,200],['slice_max_ms','Lo
   ['touch_release_ms','Lift debounce ms',60,0,200],['center_tap_max_ms','Longest center tap ms',250,100,1000]];
 const MAX_PROFILES = 8, MAX_STEPS = 8, MAX_BYTES = 16*1024;
 
-const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":250,"switcher_idle_ms":700,"ring_inner":80,"profiles":[{"name":"RaDial","color":"#3fa9f5","sectors":4,"center":"gestures","bind":{"turn_l":{"t":"key","key":"F13"},"turn_r":{"t":"key","key":"F15"},"tap":{"t":"key","key":"F14"},"click":{"t":"key","key":"F16"},"touch_turn_l":{"t":"shuttle","label":"Scroll"},"touch_turn_r":{"t":"shuttle","label":"Scroll"},"swipe_u":{"t":"wheel","v":3,"h":0,"flick":true,"label":"Up"},"swipe_d":{"t":"wheel","v":-3,"h":0,"flick":true,"label":"Down"},"press_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom-"},"press_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom+"},"sector_1":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},"sector_2":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},"sector_3":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},"sector_4":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs"},"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs"},"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields"},"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields"},"sector_3_turn_r":{"t":"consumer","key":"vol_up","label":"Vol"},"sector_3_turn_l":{"t":"consumer","key":"vol_down","label":"Vol"},"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps"},"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps"}},"ring":{"mode":"none","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true}}]};  // = configs/radial-single.json and the firmware factory default
+const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":250,"switcher_idle_ms":700,"ring_inner":80,"profiles":[{"name":"RaDial","color":"#3fa9f5","sectors":4,"center":"gestures","swipe_scroll":true,"bind":{"turn_l":{"t":"key","key":"F13"},"turn_r":{"t":"key","key":"F15"},"tap":{"t":"key","key":"F14"},"click":{"t":"key","key":"F16"},"touch_turn_l":{"t":"shuttle","label":"Scroll"},"touch_turn_r":{"t":"shuttle","label":"Scroll"},"press_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom-"},"press_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom+"},"sector_1":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},"sector_2":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},"sector_3":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},"sector_4":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs"},"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs"},"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields"},"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields"},"sector_3_turn_r":{"t":"consumer","key":"vol_up","label":"Vol"},"sector_3_turn_l":{"t":"consumer","key":"vol_down","label":"Vol"},"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps"},"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps"}},"ring":{"mode":"none","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true}}]};  // = configs/radial-single.json and the firmware factory default
 const clone = o => JSON.parse(JSON.stringify(o));
 
 // ---- pure logic ----
@@ -296,6 +296,9 @@ function validateConfig(cfg){
     if(p.scroll_invert!==undefined&&typeof p.scroll_invert!=='boolean') errs.push(pre+': phone-style direction must be on or off');
     if(p.shuttle!==undefined&&typeof p.shuttle!=='boolean') errs.push(pre+': hold-to-scroll must be on or off');
     if(p.shuttle_max!==undefined&&!inRange(p.shuttle_max,5,200)) errs.push(pre+': shuttle top speed must be 5 to 200');
+    if(p.swipe_scroll!==undefined&&typeof p.swipe_scroll!=='boolean') errs.push(pre+': swipe to scroll must be on or off');
+    [['swipe_px',0.02,1,'lines per px'],['coast_gain',10,500,'coast gain'],['coast_max',20,1000,'coast max'],['coast_ms',100,3000,'coast decay']]
+      .forEach(([k,lo,hi,l])=>{if(p[k]!==undefined&&!inRange(p[k],lo,hi)) errs.push(pre+': '+l+' must be '+lo+' to '+hi);});
     if(p.shuttle_range!==undefined&&!inRange(p.shuttle_range,30,110)) errs.push(pre+': hold-to-scroll range must be 30 to 110');
     if(p.pointer_speed!==undefined&&!inRange(p.pointer_speed,0.25,4)) errs.push(pre+': pointer speed must be 0.25 to 4');
     const L=p.lighting;
@@ -814,7 +817,14 @@ function renderEditor(){
     trackpad?lab('Pointer speed',h('span',null,slider,' ',out)):null,
     trackpad?h('div',{class:'mut'},'Trackpad: swipes are disabled. Bind tap to a mouse left click to click.'):null,
     lab('Shuttle top speed (lines/s)',num('Shuttle top speed',p.shuttle_max??60,5,200,5,v=>{p.shuttle_max=v;touch();})),
-    h('div',{class:'mut'},'Scrolling: rest a finger on the center and turn the knob (Touch + turn = shuttle): each detent sets the speed one step, and it keeps scrolling until you lift. Swipe up/down = a flick that coasts.'));
+    h('br'),
+    chk('Swipe to scroll',p.swipe_scroll??true,v=>{p.swipe_scroll=v;touch();renderEditor();}),
+    (p.swipe_scroll??true)?h('span',null,
+      lab('Lines per px',num('Swipe scroll lines per pixel',p.swipe_px??0.1,0.02,1,0.01,v=>{p.swipe_px=v;touch();})),
+      lab('Coast gain',num('Coast gain',p.coast_gain??120,10,500,10,v=>{p.coast_gain=v;touch();})),
+      lab('Coast max lines/s',num('Coast top speed',p.coast_max??250,20,1000,10,v=>{p.coast_max=v;touch();})),
+      lab('Coast decay ms',num('Coast decay time',p.coast_ms??600,100,3000,50,v=>{p.coast_ms=Math.round(v);touch();}))):null,
+    h('div',{class:'mut'},'Scrolling: swipe up or down anywhere (also on slices): the page follows your finger and coasts after a quick flick; swiping again the same way adds speed. Taps and slice holds still work. Knob: rest a finger on the center and turn (shuttle): each detent sets the speed one step until you lift. With swipe to scroll on, swipe up/down events do not fire (left/right still do).'));
   const prof=h('fieldset',null,h('legend',null,'Screen and labels'),
     lab('Ring sectors',sel('Ring sectors',[['0','Off'],['4','4'],['8','8']],p.sectors??0,v=>setP('sectors',+v))),
     chk('Show labels on dial',p.labels??true,v=>{p.labels=v;touch();}),

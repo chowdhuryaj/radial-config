@@ -163,7 +163,7 @@ const SECTOR_TITLE = 'Ring sectors (tap on the ring, clockwise, sector 1 at 12 o
 const RING_EVENTS = [['ring_l','Ring step left'],['ring_r','Ring step right']];
 const MODS = ['ctrl','shift','alt','gui','primary'];
 const CONSUMER = ['vol_up','vol_down','mute','play_pause','next','prev'];
-const ATYPES = ['none','key','consumer','wheel','mouse','switcher','macro','os','home','profile'];
+const ATYPES = ['none','key','consumer','wheel','shuttle','mouse','switcher','macro','os','home','profile'];
 const FHI = Array.from({length:12},(_,i)=>'F'+(i+13));
 const FLO = Array.from({length:12},(_,i)=>'F'+(i+1));
 const NAV = ['Tab','Enter','Esc','Space','Up','Down','Left','Right','PageUp','PageDown','Home','End','Backspace','Delete'];
@@ -176,10 +176,11 @@ for (const k of ['Tab','Enter','Space','PageUp','PageDown','Home','End','Backspa
 // [key, label, default, min, max]: optional globals that decide when a ring tap fires its slice
 const FILTERS = [['slice_min_ms','Shortest tap ms',40,0,200],['slice_max_ms','Longest tap ms',300,100,2000],
   ['slice_edge_px','Ignore outer edge px',8,0,40],['slice_edge_bottom_px','Ignore outer edge px, bottom slice',8,0,60],
-  ['slice_lockout_ms','No slice after turn/scroll ms',400,0,2000],['click_guard_ms','No touch after click ms',150,0,1000]];
+  ['slice_lockout_ms','No slice after turn/scroll ms',400,0,2000],['click_guard_ms','No touch after click ms',150,0,1000],
+  ['touch_release_ms','Lift debounce ms',60,0,200],['center_tap_max_ms','Longest center tap ms',250,100,1000]];
 const MAX_PROFILES = 8, MAX_STEPS = 8, MAX_BYTES = 16*1024;
 
-const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":250,"switcher_idle_ms":700,"ring_inner":80,"profiles":[{"name":"RaDial","color":"#3fa9f5","sectors":4,"center":"gestures","bind":{"turn_l":{"t":"key","key":"F13"},"turn_r":{"t":"key","key":"F15"},"tap":{"t":"key","key":"F14"},"click":{"t":"key","key":"F16"},"touch_turn_l":{"t":"wheel","v":1,"h":0,"accel":true,"label":"Scroll"},"touch_turn_r":{"t":"wheel","v":-1,"h":0,"accel":true,"label":"Scroll"},"press_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom-"},"press_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom+"},"sector_1":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},"sector_2":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},"sector_3":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},"sector_4":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs"},"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs"},"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields"},"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields"},"sector_3_turn_r":{"t":"consumer","key":"vol_up","label":"Vol"},"sector_3_turn_l":{"t":"consumer","key":"vol_down","label":"Vol"},"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps"},"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps"}},"ring":{"mode":"none","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true}}]};  // = configs/radial-single.json and the firmware factory default
+const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":250,"switcher_idle_ms":700,"ring_inner":80,"profiles":[{"name":"RaDial","color":"#3fa9f5","sectors":4,"center":"gestures","bind":{"turn_l":{"t":"key","key":"F13"},"turn_r":{"t":"key","key":"F15"},"tap":{"t":"key","key":"F14"},"click":{"t":"key","key":"F16"},"touch_turn_l":{"t":"shuttle","label":"Scroll"},"touch_turn_r":{"t":"shuttle","label":"Scroll"},"swipe_u":{"t":"wheel","v":3,"h":0,"flick":true,"label":"Up"},"swipe_d":{"t":"wheel","v":-3,"h":0,"flick":true,"label":"Down"},"press_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom-"},"press_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom+"},"sector_1":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},"sector_2":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},"sector_3":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},"sector_4":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs"},"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs"},"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields"},"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields"},"sector_3_turn_r":{"t":"consumer","key":"vol_up","label":"Vol"},"sector_3_turn_l":{"t":"consumer","key":"vol_down","label":"Vol"},"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps"},"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps"}},"ring":{"mode":"none","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true}}]};  // = configs/radial-single.json and the firmware factory default
 const clone = o => JSON.parse(JSON.stringify(o));
 
 // ---- pure logic ----
@@ -193,6 +194,7 @@ function newAction(t){
     case 'macro': return {t, steps:[]};
     case 'profile': return {t, dir:1};
     case 'delay': return {t, ms:50};
+    case 'shuttle': return {t, label:'Scroll'};
     case 'os': return {t, mac:{t:'key',mods:['gui'],key:'Z'}, win:{t:'key',mods:['ctrl'],key:'Z'}};
     default: return {t};
   }
@@ -220,6 +222,7 @@ function validateAction(a,path,inMacro,errs,inOs){
     case 'wheel':
       if(!Number.isInteger(a.v)||!Number.isInteger(a.h)) bad('wheel v/h must be whole numbers');
       else if(a.accel!==undefined&&typeof a.accel!=='boolean') bad('wheel accel must be on or off');
+      else if(a.flick!==undefined&&typeof a.flick!=='boolean') bad('wheel flick must be on or off');
       else if(a.v===0&&a.h===0) bad('wheel v and h are both 0');
       break;
     case 'mouse':
@@ -228,6 +231,9 @@ function validateAction(a,path,inMacro,errs,inOs){
       if(![1,-1].includes(a.dir)||!['app','window'].includes(a.kind)) bad('bad switcher dir/kind'); break;
     case 'profile': if(![1,-1].includes(a.dir)) bad('bad profile dir'); break;
     case 'home': case 'none': break;
+    case 'shuttle':
+      if(inMacro) bad('shuttle cannot be in a macro');
+      else if(a.invert!==undefined&&typeof a.invert!=='boolean') bad('shuttle invert must be on or off'); break;
     case 'delay':
       if(!inMacro) bad('delay only allowed inside a macro');
       else if(!Number.isInteger(a.ms)||a.ms<0||a.ms>1000) bad('delay must be 0-1000 ms'); break;
@@ -283,7 +289,7 @@ function validateConfig(cfg){
     if(p.jog_range!==undefined&&!inRange(p.jog_range,20,100)) errs.push(pre+': jog range must be 20 to 100');
     if(p.scroll_invert!==undefined&&typeof p.scroll_invert!=='boolean') errs.push(pre+': phone-style direction must be on or off');
     if(p.shuttle!==undefined&&typeof p.shuttle!=='boolean') errs.push(pre+': hold-to-scroll must be on or off');
-    if(p.shuttle_max!==undefined&&!inRange(p.shuttle_max,5,200)) errs.push(pre+': hold-to-scroll top speed must be 5 to 200');
+    if(p.shuttle_max!==undefined&&!inRange(p.shuttle_max,5,200)) errs.push(pre+': shuttle top speed must be 5 to 200');
     if(p.shuttle_range!==undefined&&!inRange(p.shuttle_range,30,110)) errs.push(pre+': hold-to-scroll range must be 30 to 110');
     if(p.pointer_speed!==undefined&&!inRange(p.pointer_speed,0.25,4)) errs.push(pre+': pointer speed must be 0.25 to 4');
     const L=p.lighting;
@@ -568,7 +574,10 @@ function actionEditor(a,set,inMacro,inOs){
     case 'consumer': box.append(sel('Consumer key',CONSUMER,a.key,v=>{a.key=v;touch();})); break;
     case 'wheel': box.append(lab('vertical',num('Wheel vertical ticks',a.v,-20,20,1,v=>{a.v=Math.round(v);touch();})),
                              lab('horizontal',num('Wheel horizontal ticks',a.h,-20,20,1,v=>{a.h=Math.round(v);touch();})),
-                             chk('Accel (faster turn, more ticks)',a.accel,v=>{if(v)a.accel=true;else delete a.accel;touch();})); break;
+                             chk('Accel (faster turn, more ticks)',a.accel,v=>{if(v)a.accel=true;else delete a.accel;touch();}),
+                             chk('Flick (for swipes: coasts, speed from the swipe)',a.flick,v=>{if(v)a.flick=true;else delete a.flick;touch();})); break;
+    case 'shuttle': box.append(chk('Invert',a.invert,v=>{if(v)a.invert=true;else delete a.invert;touch();}),
+                               h('span',{class:'mut'},'For Touch + turn (and slice turns): each detent sets the scroll speed one step (clockwise = down, 10 steps to top speed); scrolling runs until you lift.')); break;
     case 'mouse': box.append(sel('Mouse button',['left','right','middle'],a.button,v=>{a.button=v;touch();}),
                              sel('Mouse action',['click','double'],a.action,v=>{a.action=v;touch();})); break;
     case 'switcher': box.append(sel('Switcher direction',[['1','forward'],['-1','backward']],a.dir,v=>{a.dir=+v;touch();}),
@@ -787,7 +796,8 @@ function renderEditor(){
     lab('Center zone',sel('Center zone',[['gestures','Gestures'],['trackpad','Trackpad']],trackpad?'trackpad':'gestures',v=>setP('center',v))),
     trackpad?lab('Pointer speed',h('span',null,slider,' ',out)):null,
     trackpad?h('div',{class:'mut'},'Trackpad: swipes are disabled. Bind tap to a mouse left click to click.'):null,
-    h('div',{class:'mut'},'Scrolling: rest a finger on the center and turn the knob (Touch + turn, a wheel action with Accel: turning faster scrolls more).'));
+    lab('Shuttle top speed (lines/s)',num('Shuttle top speed',p.shuttle_max??60,5,200,5,v=>{p.shuttle_max=v;touch();})),
+    h('div',{class:'mut'},'Scrolling: rest a finger on the center and turn the knob (Touch + turn = shuttle): each detent sets the speed one step, and it keeps scrolling until you lift. Swipe up/down = a flick that coasts.'));
   const prof=h('fieldset',null,h('legend',null,'Screen and labels'),
     lab('Ring sectors',sel('Ring sectors',[['0','Off'],['4','4'],['8','8']],p.sectors??0,v=>setP('sectors',+v))),
     chk('Show labels on dial',p.labels??true,v=>{p.labels=v;touch();}),

@@ -179,7 +179,7 @@ const FILTERS = [['slice_min_ms','Shortest tap ms',40,0,200],['slice_max_ms','Lo
   ['slice_lockout_ms','No slice after turn/scroll ms',400,0,2000],['click_guard_ms','No touch after click ms',150,0,1000]];
 const MAX_PROFILES = 8, MAX_STEPS = 8, MAX_BYTES = 16*1024;
 
-const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":250,"switcher_idle_ms":700,"ring_inner":80,"profiles":[{"name":"RaDial","color":"#3fa9f5","sectors":4,"center":"scroll","bind":{"turn_l":{"t":"key","key":"F13"},"turn_r":{"t":"key","key":"F15"},"tap":{"t":"key","key":"F14"},"click":{"t":"key","key":"F16"},"touch_turn_l":{"t":"consumer","key":"vol_down"},"touch_turn_r":{"t":"consumer","key":"vol_up"},"press_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom-"},"press_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom+"},"sector_1":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},"sector_2":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},"sector_3":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},"sector_4":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs"},"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs"},"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields"},"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields"},"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps"},"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps"}},"ring":{"mode":"none","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true}}]};  // = configs/radial-single.json and the firmware factory default
+const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":250,"switcher_idle_ms":700,"ring_inner":80,"profiles":[{"name":"RaDial","color":"#3fa9f5","sectors":4,"center":"gestures","bind":{"turn_l":{"t":"key","key":"F13"},"turn_r":{"t":"key","key":"F15"},"tap":{"t":"key","key":"F14"},"click":{"t":"key","key":"F16"},"touch_turn_l":{"t":"wheel","v":1,"h":0,"accel":true,"label":"Scroll"},"touch_turn_r":{"t":"wheel","v":-1,"h":0,"accel":true,"label":"Scroll"},"press_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom-"},"press_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom+"},"sector_1":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},"sector_2":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},"sector_3":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},"sector_4":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs"},"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs"},"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields"},"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields"},"sector_3_turn_r":{"t":"consumer","key":"vol_up","label":"Vol"},"sector_3_turn_l":{"t":"consumer","key":"vol_down","label":"Vol"},"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps"},"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps"}},"ring":{"mode":"none","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true}}]};  // = configs/radial-single.json and the firmware factory default
 const clone = o => JSON.parse(JSON.stringify(o));
 
 // ---- pure logic ----
@@ -219,6 +219,7 @@ function validateAction(a,path,inMacro,errs,inOs){
     case 'consumer': if(!CONSUMER.includes(a.key)) bad('unknown consumer key'); break;
     case 'wheel':
       if(!Number.isInteger(a.v)||!Number.isInteger(a.h)) bad('wheel v/h must be whole numbers');
+      else if(a.accel!==undefined&&typeof a.accel!=='boolean') bad('wheel accel must be on or off');
       else if(a.v===0&&a.h===0) bad('wheel v and h are both 0');
       break;
     case 'mouse':
@@ -566,7 +567,8 @@ function actionEditor(a,set,inMacro,inOs){
     case 'key': box.append(keyEditor(a)); break;
     case 'consumer': box.append(sel('Consumer key',CONSUMER,a.key,v=>{a.key=v;touch();})); break;
     case 'wheel': box.append(lab('vertical',num('Wheel vertical ticks',a.v,-20,20,1,v=>{a.v=Math.round(v);touch();})),
-                             lab('horizontal',num('Wheel horizontal ticks',a.h,-20,20,1,v=>{a.h=Math.round(v);touch();}))); break;
+                             lab('horizontal',num('Wheel horizontal ticks',a.h,-20,20,1,v=>{a.h=Math.round(v);touch();})),
+                             chk('Accel (faster turn, more ticks)',a.accel,v=>{if(v)a.accel=true;else delete a.accel;touch();})); break;
     case 'mouse': box.append(sel('Mouse button',['left','right','middle'],a.button,v=>{a.button=v;touch();}),
                              sel('Mouse action',['click','double'],a.action,v=>{a.action=v;touch();})); break;
     case 'switcher': box.append(sel('Switcher direction',[['1','forward'],['-1','backward']],a.dir,v=>{a.dir=+v;touch();}),
@@ -722,7 +724,7 @@ function dialSvg(p){
   svg.append(sv('g',rgAttrs('center','Center: tap, hold, '+cm),
     sv('circle',{class:'shape',cx:C0,cy:C0,r:ri-1}),
     sv('text',{x:C0,y:C0-8,'font-size':16,class:'k-'+kindOf(b.tap)},fit(shortLabel(b.tap)||'tap',10)),
-    sv('text',{x:C0,y:C0+14,'font-size':10,class:'sub'},cm==='scroll'?'hold to jog':cm==='trackpad'?'trackpad':'gestures')));
+    sv('text',{x:C0,y:C0+14,'font-size':10,class:'sub'},cm==='trackpad'?'trackpad':'hold + turn: '+(shortLabel(b.touch_turn_r)||'·'))));
   return svg;
 }
 // Slice labels like the dial: tap label, double-tap label small below with a two-dot mark, ⟳ if it has a turn mode.
@@ -746,9 +748,9 @@ function regionPanel(p,centerSet,ringBox){
   let title,hint,evs,extra=null;
   if(region==='knob'){title='Knob';hint='Turn, press and click the outer ring.';evs=KNOB_EVENTS;}
   else if(region==='center'){
-    const g=(p.center??'gestures')==='gestures';
+    const g=p.center!=='trackpad';
     title='Center';hint='Touch inside the inner circle.'+(g?' Swipes start here.':'');
-    evs=g?[...CENTER_EVENTS,...SWIPES]:CENTER_EVENTS; extra=centerSet;
+    evs=[...CENTER_EVENTS,'touch_turn_l','touch_turn_r',...(g?SWIPES:[])]; extra=centerSet;
   } else if(region==='ring'){title='Ring';hint='Slide around the edge. Set Ring sectors to 4 or 8 to tap slices.';evs=(p.ring||{}).mode==='keys'?['ring_l','ring_r']:[];
     extra=h('div',{class:'mut psub'},'Ring slide settings are under "Advanced: ring slide" below.');}
   else {const n=region.split('_')[1];title='Slice '+n;
@@ -775,24 +777,17 @@ function renderEditor(){
     lab('Direction',sel('Ring direction',[['1','normal'],['-1','reversed']],r.direction,v=>{r.direction=+v;touch();})),
     (()=>{const c=h('input',{type:'checkbox','aria-label':'Ring adaptive speed'});c.checked=!!r.adaptive;c.addEventListener('change',()=>{r.adaptive=c.checked;touch();});return h('label',null,c,'Adaptive');})(),
     r.mode==='keys'?lab('Step degrees',num('Ring step degrees',r.step_deg??15,1,90,1,v=>{r.step_deg=v;touch();})):null);
-  const trackpad=p.center==='trackpad', cscroll=p.center==='scroll';
+  const trackpad=p.center==='trackpad';  // center "scroll" (removed jog mode) loads as gestures
   const ps=p.pointer_speed??1;
   const out=h('span',{class:'mut'},ps.toFixed(2));
   const slider=h('input',{type:'range',min:0.25,max:4,step:0.05,value:ps,'aria-label':'Pointer speed'});
   slider.addEventListener('input',()=>{p.pointer_speed=+slider.value;out.textContent=(+slider.value).toFixed(2);touch();});
   const setP=(k,v)=>{p[k]=v;touch();renderEditor();};
   const centerSet=h('div',{class:'psub'},
-    lab('Center zone',sel('Center zone',[['gestures','Gestures'],['trackpad','Trackpad'],['scroll','Jog']],p.center??'gestures',v=>setP('center',v))),
+    lab('Center zone',sel('Center zone',[['gestures','Gestures'],['trackpad','Trackpad']],trackpad?'trackpad':'gestures',v=>setP('center',v))),
     trackpad?lab('Pointer speed',h('span',null,slider,' ',out)):null,
-    cscroll?h('br'):null,
-    cscroll?chk('Hold to jog',p.jog??true,v=>setP('jog',v)):null,
-    cscroll&&(p.jog??true)?lab('Hold time ms',num('Jog hold time in ms',p.jog_hold_ms??250,150,800,10,v=>{p.jog_hold_ms=Math.round(v);touch();})):null,
-    cscroll&&(p.jog??true)?lab('Top speed (lines/s)',num('Jog top speed',p.jog_max??60,5,200,5,v=>{p.jog_max=v;touch();})):null,
-    cscroll&&(p.jog??true)?lab('Full speed at px',num('Jog range in px',p.jog_range??60,20,100,5,v=>{p.jog_range=v;touch();})):null,
-    cscroll&&(p.jog??true)?chk('Phone-style direction (finger up = scroll down)',p.scroll_invert??false,v=>{if(v)p.scroll_invert=true;else delete p.scroll_invert;touch();}):null,
-    cscroll&&(p.jog??true)&&((p.bind||{}).long_press||(p.bind||{}).tap_hold)?h('div',{class:'mut',style:'color:var(--err)'},'Long press / Tap, then hold are bound but jog wins: holding the center starts jog.'):null,
     trackpad?h('div',{class:'mut'},'Trackpad: swipes are disabled. Bind tap to a mouse left click to click.'):null,
-    cscroll?h('div',{class:'mut'},'Jog: touch the center and hold still for the hold time; the dial pulses and shows the speed gauge. Then slide up or down: the farther from where you held, the faster it scrolls (8 px dead zone, full speed at 8 px + range). Lift to stop. A tap still taps; a touch that moves before the hold time does nothing (no drag scrolling, no swipes).'):null);
+    h('div',{class:'mut'},'Scrolling: rest a finger on the center and turn the knob (Touch + turn, a wheel action with Accel: turning faster scrolls more).'));
   const prof=h('fieldset',null,h('legend',null,'Screen and labels'),
     lab('Ring sectors',sel('Ring sectors',[['0','Off'],['4','4'],['8','8']],p.sectors??0,v=>setP('sectors',+v))),
     chk('Show labels on dial',p.labels??true,v=>{p.labels=v;touch();}),

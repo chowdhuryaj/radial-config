@@ -76,6 +76,11 @@ svg.dial{width:100%;max-width:560px;aspect-ratio:1;display:block;user-select:non
 .dial .t .hz{fill:none;stroke:#ffffff;stroke-opacity:0;stroke-width:15;stroke-linecap:round}
 .dial .t:hover .hz{stroke-opacity:.07}
 .dial .t.sel .hz{stroke:#b6f23a;stroke-opacity:.2}
+.dial.dragging{cursor:grabbing}
+.dial .t.from .lbl{opacity:.35}
+.dial .t.drop .hs{fill:#62d0ff;fill-opacity:.22;stroke:#62d0ff;stroke-width:1.4}
+.dial .t.drop .hz{stroke:#62d0ff;stroke-opacity:.45}
+.dial .ghost{pointer-events:none}
 .dial .t:focus-visible .hz{stroke-opacity:.25}
 .dial .t .kb{fill:none;stroke:#22261e;stroke-width:20;transition:stroke .12s}
 .dial .t:hover .kb{stroke:#2a2f25}
@@ -230,13 +235,14 @@ const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"
 "click":{"t":"home","label":"Home"},
 "tap":{"t":"key","key":"F14"},
 "double_tap":{"t":"numpad","label":"Numpad"},
-"swipe_u":{"t":"key","mods":["primary"],"key":"A","label":"Select all"},
-"swipe_r":{"t":"macro","label":"Del line","steps":[{"t":"key","key":"Home"},{"t":"key","mods":["shift"],"key":"End"},{"t":"key","key":"Delete"}]},
+"swipe_u":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},
+"swipe_ur":{"t":"macro","label":"Del line","steps":[{"t":"key","key":"Home"},{"t":"key","mods":["shift"],"key":"End"},{"t":"key","key":"Delete"}]},
+"swipe_r":{"t":"key","key":"F15"},
 "swipe_dr":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},
 "swipe_d":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},
 "swipe_dl":{"t":"key","mods":["primary"],"key":"X","label":"Cut"},
-"swipe_l":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},
-"swipe_ul":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},
+"swipe_l":{"t":"key","key":"F13"},
+"swipe_ul":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},
 "sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs"},
 "sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs"},
 "sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields"},
@@ -942,20 +948,68 @@ function setRadius(k,v){
   if(k==='ring_r') v=Math.max(v,(p.swipe_r??60)+1);
   p[k]=v;
 }
-let drag=null;
+// Drag and swap: a swipe dropped on another swipe (or a hold+turn zone on another zone) trades bindings.
+const swappable=(a,b)=>a!==b&&((/^swipe_/.test(a)&&/^swipe_/.test(b))||(/^z\d$/.test(a)&&/^z\d$/.test(b)));
+function swapTargets(a,b2,sel){
+  const b=B();
+  const keys=/^z\d$/.test(a)?[['sector_'+a[1]+'_turn_l','sector_'+b2[1]+'_turn_l'],['sector_'+a[1]+'_turn_r','sector_'+b2[1]+'_turn_r']]:[[a,b2]];
+  for(const [x,y] of keys){const vx=b[x],vy=b[y];if(vy===undefined)delete b[x];else b[x]=vy;if(vx===undefined)delete b[y];else b[y]=vx;}
+  say('Swapped '+targetName(a)+' and '+targetName(b2)+'.','ok');
+  touch();if(sel) selectTarget(b2,true);else renderPanel();
+}
+function targetName(t){const sw=SWIPES.find(s=>s[0]===t);return sw?sw[2]:ZONES[+t[1]-1]+' zone';}
+let drag=null, mv=null, noClick=false;   // drag: radius handle; mv: binding being dragged {from,x0,y0,on,ghost,over}
+function dropTargetAt(e){
+  const el=document.elementFromPoint(e.clientX,e.clientY), g=el&&el.closest&&el.closest('#dial [data-t]');
+  const t=g&&g.getAttribute('data-t');return t&&swappable(mv.from,t)?t:null;
+}
+function endMove(e,drop){
+  const svg=$('dial'),m=mv;mv=null;
+  try{svg.releasePointerCapture(e.pointerId);}catch(_){}
+  noClick=true;   // the click that follows this pointerup is handled here (capture retargets it to the svg)
+  if(!m.on){if(drop) selectTarget(m.from,false);return;}
+  svg.classList.remove('dragging');
+  if(drop&&m.over) swapTargets(m.from,m.over,true);
+  else{const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest&&el.closest('#dial [data-t]');
+    if(drop&&g&&g.getAttribute('data-t')===m.from) selectTarget(m.from,false);else renderDial();}   // a sloppy tap still selects
+}
 function wireDial(){
   const svg=$('dial');
   svg.addEventListener('pointerdown',e=>{
+    if(mv||drag) return;   // one pointer at a time
+    noClick=false;
     const hd=e.target.closest('[data-h]');
-    if(hd){e.preventDefault();drag=hd.getAttribute('data-h');svg.setPointerCapture(e.pointerId);}
+    if(hd){e.preventDefault();drag=hd.getAttribute('data-h');svg.setPointerCapture(e.pointerId);return;}
+    const g=e.target.closest('[data-t]'),t=g&&g.getAttribute('data-t');
+    if(t&&(/^swipe_/.test(t)||/^z\d$/.test(t))&&e.button===0){mv={from:t,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,ghost:null,over:null};svg.setPointerCapture(e.pointerId);}
   });
   svg.addEventListener('pointermove',e=>{
+    if(mv){
+      if(e.pointerId!==mv.id) return;
+      if(!mv.on){
+        if(Math.hypot(e.clientX-mv.x0,e.clientY-mv.y0)<(e.pointerType==='touch'?10:6)) return;
+        mv.on=true;svg.classList.add('dragging');
+        const g=svg.querySelector('[data-t="'+mv.from+'"]');if(g) g.classList.add('from');
+        const b=B(),z=/^z/.test(mv.from),base='sector_'+mv.from[1]+'_turn',a=z?b[base+'_r']||b[base+'_l']:b[mv.from];
+        const name=z?pairName(b,base)||'·':shortLabel(a)||'+';
+        mv.ghost=txt(fit(name,11),0,0,11,a&&a.t!=='none'?COL[cat(a)]:'#5d6455',700,DISP,{class:'ghost'});
+        svg.append(mv.ghost);
+      }
+      e.preventDefault();
+      const q=svgPoint(e);mv.ghost.setAttribute('x',q.x.toFixed(1));mv.ghost.setAttribute('y',(q.y-18).toFixed(1));
+      const over=dropTargetAt(e);
+      if(over!==mv.over){
+        svg.querySelectorAll('.drop').forEach(n=>n.classList.remove('drop'));
+        mv.over=over;if(over){const n=svg.querySelector('[data-t="'+over+'"]');if(n) n.classList.add('drop');}
+      }
+      return;
+    }
     if(!drag) return;
     const q=svgPoint(e);setRadius(drag,Math.hypot(q.x-C,q.y-C));touch();syncZoneSliders();
   });
-  const end=e=>{if(drag){drag=null;try{svg.releasePointerCapture(e.pointerId);}catch(_){}}};
+  const end=e=>{if(mv){if(e.pointerId===mv.id) endMove(e,e.type==='pointerup');return;}if(drag){drag=null;try{svg.releasePointerCapture(e.pointerId);}catch(_){}}};
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
-  svg.addEventListener('click',e=>{const g=e.target.closest('[data-t]');if(g) selectTarget(g.getAttribute('data-t'),false);});
+  svg.addEventListener('click',e=>{if(noClick){noClick=false;return;}const g=e.target.closest('[data-t]');if(g) selectTarget(g.getAttribute('data-t'),false);});
   svg.addEventListener('keydown',e=>{
     const g=e.target.closest('[data-t]');if(!g) return;
     const i=TARGETS.indexOf(g.getAttribute('data-t'));
@@ -1190,12 +1244,14 @@ function renderPanel(){
   else if(sw){
     out=[...panelHead('Swipe · '+sw[2],sw[1],'Start near the middle, swipe toward '+sw[2]+' and lift. Hold instead and turn the knob for that direction\'s zone mode.'),
       h('div',{class:'sec'},h('h3',null,'Action on lift'),bindEditor(sw[0])),
+      swapRow(sw[0]),
       picksBlock(sw[0])];
   } else if(/^z\d$/.test(selT)){
     const n=+selT[1];
     out=[...panelHead('Hold + turn · zone '+n+' ('+ZONES[n-1]+')',(pairName(b,'sector_'+n+'_turn')||'Unbound')+' mode',
       'Swipe '+ZONES[n-1]+', keep the finger down, then turn the knob. Lifting sends nothing else.'),
-      h('div',{class:'sec'},h('h3',null,'Turn mode'),pairEditor('sector_'+n+'_turn',TURN_PICKS))];
+      h('div',{class:'sec'},h('h3',null,'Turn mode'),pairEditor('sector_'+n+'_turn',TURN_PICKS)),
+      swapRow(selT)];
   } else if(selT==='center'){
     out=[...panelHead('Center','Tap and double tap','Tap the middle of the screen. With a double tap bound, a single tap waits the tap window first.'),
       h('div',{class:'sec'},h('h3',null,'Tap'),bindEditor('tap')),
@@ -1225,6 +1281,14 @@ function renderPanel(){
       r.mode==='keys'?h('div',{class:'sec'},h('h3',null,'Ring step right'),bindEditor('ring_r')):null];
   }
   pn.replaceChildren(...out.filter(Boolean));
+}
+function swapRow(t){
+  const sw=/^swipe_/.test(t), list=sw?SWIPES.map(s=>[s[0],s[2]]):ZONES.map((z,i)=>['z'+(i+1),z+' zone']);
+  const opts=[['','Swap with…'],...list.filter(x=>x[0]!==t).map(([k,where])=>[k,where+': '+(sw?shortLabel(B()[k])||'unbound':pairName(B(),'sector_'+k[1]+'_turn')||'unbound')])];
+  const s=sel('Swap this binding with another '+(sw?'swipe':'zone'),opts,'',()=>{});
+  return h('div',{class:'row'},lab('Swap',s),
+    h('button',{type:'button',class:'small',onclick:()=>{if(s.value)swapTargets(t,s.value,true);}},'Swap'),
+    h('span',{class:'mut',style:'font-size:12.5px'},'or drag it onto another '+(sw?'swipe':'zone')+' on the dial'));
 }
 function updZonesBtn(){$('bZones').setAttribute('aria-pressed',zonesOn?'true':'false');}
 

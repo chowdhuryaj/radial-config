@@ -430,6 +430,7 @@ function validateConfig(cfg){
     if(!['scroll_v','scroll_h','keys','none'].includes(r.mode)) errs.push(pre+': bad ring mode');
     if(!inRange(r.sensitivity,0.25,4)) errs.push(pre+': ring sensitivity must be 0.25 to 4');
     if(![0,1,2,3].includes(r.inertia)) errs.push(pre+': ring inertia must be 0 to 3');
+    if(r.accel!==undefined&&!(typeof r.accel==='number'&&r.accel>=0&&r.accel<=3)) errs.push(pre+': ring acceleration must be 0 to 3');
     if(![1,-1].includes(r.direction)) errs.push(pre+': ring direction must be 1 or -1');
     if(r.mode==='keys'&&!inRange(r.step_deg??15,1,90)) errs.push(pre+': ring step_deg must be 1 to 90');
     if(p.sectors!==undefined&&![0,4,8].includes(p.sectors)) errs.push(pre+': sectors must be 0, 4 or 8');
@@ -1269,13 +1270,17 @@ function renderPanel(){
     const sOut=h('span',{class:'mono'},(+r.sensitivity).toFixed(2));
     const sens=h('input',{type:'range',min:0.25,max:4,step:0.05,value:r.sensitivity,'aria-label':'Ring sensitivity'});
     sens.addEventListener('input',()=>{r.sensitivity=+sens.value;sOut.textContent=(+sens.value).toFixed(2);touch();});
+    const accV=r.adaptive===false?0:(r.accel??1), aTxt=v=>v>0?(+v).toFixed(2):'Off';
+    const aOut=h('span',{class:'mono'},aTxt(accV));
+    const accl=h('input',{type:'range',min:0,max:3,step:0.25,value:accV,'aria-label':'Ring acceleration'});
+    accl.addEventListener('input',()=>{const v=+accl.value;r.accel=v;r.adaptive=v>0;aOut.textContent=aTxt(v);touch();});
     out=[...panelHead('Ring band','Ring scroll','Start a touch near the edge (outside the ring start radius) and slide around it.'),
       h('div',{class:'sec'},
         h('div',{class:'row'},lab('Mode',sel('Ring mode',[['scroll_v','Scroll vertical'],['scroll_h','Scroll horizontal'],['keys','Keys (ring left / right)'],['none','Off']],r.mode,v=>{r.mode=v;if(v==='keys'&&r.step_deg==null)r.step_deg=15;touch();renderPanel();}))),
         h('div',{class:'row'},h('label',null,'Sensitivity',sens),sOut),
-        h('div',{class:'row'},lab('Inertia',sel('Ring inertia',[['0','Off'],['1','Low'],['2','Medium'],['3','High']],r.inertia,v=>{r.inertia=+v;touch();})),
+        h('div',{class:'row'},h('label',{title:'Slow circling is always one notch per 10 degrees (at sensitivity 1); this sets how much faster spins speed up'},'Acceleration',accl),aOut),
+        h('div',{class:'row'},lab('Fling coast',sel('Ring fling coast',[['0','Off'],['1','Short'],['2','Medium'],['3','Long']],r.inertia,v=>{r.inertia=+v;touch();})),
           lab('Direction',sel('Ring direction',[['1','Normal'],['-1','Reversed']],r.direction,v=>{r.direction=+v;touch();}))),
-        h('div',{class:'row'},chk('Adaptive (faster slide, bigger steps)',r.adaptive,v=>{r.adaptive=v;touch();})),
         r.mode==='keys'?h('div',{class:'row'},lab('Step degrees',num('Ring step degrees',r.step_deg??15,1,90,1,v=>{r.step_deg=v;touch();}))):null),
       r.mode==='keys'?h('div',{class:'sec'},h('h3',null,'Ring step left'),bindEditor('ring_l')):null,
       r.mode==='keys'?h('div',{class:'sec'},h('h3',null,'Ring step right'),bindEditor('ring_r')):null];

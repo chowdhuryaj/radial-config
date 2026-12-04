@@ -104,6 +104,13 @@ main.ed>*{min-width:0}
 #placeBar[hidden]{display:none}
 #placeBar span{flex:1}
 #placeBar button{background:none;border:0;color:#aab39f;font-weight:500}
+.dialwrap{position:relative;width:100%;max-width:540px}
+.tryov{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.tryov[hidden]{display:none}
+.tryout{width:100%;max-width:540px;background:var(--scr);border:1px solid var(--lime);border-radius:12px;padding:8px 12px;font-size:13px}
+.tryout[hidden]{display:none}
+.tryout b{color:var(--lime);font-family:var(--display)}
+.tryout ol{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:12px}
 svg.dial{width:100%;max-width:540px;aspect-ratio:1;display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .dial text{pointer-events:none}
 .dial .t{cursor:pointer;outline:none}
@@ -251,6 +258,9 @@ details.more>summary{cursor:pointer;font-family:var(--display);font-weight:600;f
 .moregrid h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 6px;font-weight:600}
 #log{height:180px;overflow:auto;background:var(--scr);color:var(--scr-fg);border-radius:10px;margin:6px 0;padding:8px 10px;font:12px/1.5 var(--mono);list-style:none}
 .other{display:grid;gap:10px}
+.mlist{margin:0 0 8px;padding-left:18px;font-size:13px;color:var(--muted)}
+.mlist b{color:var(--fg);font-weight:600}
+.scr .row label{font-size:13px}
 .other .ev{font-family:var(--mono);font-size:12px;color:var(--muted)}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:12.5px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -290,7 +300,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
   body.sheet .panel{transform:none}
   body.sheet .panel.full{top:0;max-height:none;border-radius:0}
   body.sheet .sheetbg{display:block;position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.35)}
-  body.sheet svg.dial{max-width:200px}
+  body.sheet svg.dial,body.sheet .dialwrap{max-width:200px}
   body.sheet .stage .seg,body.sheet #msg,body.sheet #errs{display:none}
   body.sheet .stage{padding-top:6px}
   .ph .done{display:inline-block}
@@ -343,9 +353,14 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
     <div class="seg" role="group" aria-label="Layer">
       <button type="button" data-layer="tap" aria-pressed="false">Tap &amp; swipe</button>
       <button type="button" data-layer="mode" aria-pressed="true">Hold &amp; turn</button>
+      <button type="button" data-layer="mouse" aria-pressed="false" title="Mouse mode: the glass is a trackpad (enter it from the knob, double-press by default)">Mouse</button>
     </div>
     <div id="placeBar" role="status" hidden><span></span><button type="button" id="placeCancel">Cancel</button></div>
-    <svg id="dial" class="dial" viewBox="-160 -160 320 320" role="group" aria-label="Dial drawing. Use arrow keys to move between parts; the selected part opens in the inspector."></svg>
+    <div class="dialwrap">
+      <svg id="dial" class="dial" viewBox="-160 -160 320 320" role="group" aria-label="Dial drawing. Use arrow keys to move between parts; the selected part opens in the inspector."></svg>
+      <svg id="tryov" class="tryov" viewBox="-160 -160 320 320" hidden role="img" aria-label="Try it: drag on the glass with the mouse to see what the dial would do"></svg>
+    </div>
+    <div id="tryOut" class="tryout" role="status" aria-live="polite" hidden></div>
     <div id="trash" class="trash" aria-label="Trash: drop a mapping here to remove it"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Drop here to remove<small>only shown while dragging</small></span></div>
     <p class="phint">Tap a zone, the center or the bezel to edit.</p>
     <div class="under">
@@ -355,6 +370,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
     <div class="tools" role="group" aria-label="More dial settings">
       <button type="button" data-go="ring">Ring scroll</button>
       <button type="button" id="bZones" aria-pressed="false">Touch zones</button>
+      <button type="button" id="bTry" aria-pressed="false" title="Drag on the drawn dial to see what would fire with this setup (no dial needed)">Try it</button>
     </div>
     <div class="legend" aria-hidden="true">
       <span><i style="background:var(--edit)"></i>Edit</span><span><i style="background:var(--nav)"></i>Navigate</span>
@@ -366,7 +382,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
 </main>
 
 <details class="more" id="more">
-  <summary>More: device, lighting, other bindings, data, firmware, event log, drills</summary>
+  <summary>More: device, screen, lighting, usage, backups, other bindings, data, firmware, event log, drills</summary>
   <div class="moregrid">
     <section>
       <h3>Device</h3><div id="mDevice"></div>
@@ -384,6 +400,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
         <button id="bReset" type="button" class="danger">Reset to factory</button>
         <button id="bCheat" type="button">Cheat sheet</button>
       </div>
+      <h3>Backups</h3>
+      <div id="mBackups"></div>
       <h3>Firmware</h3>
       <p id="fwInfo" class="mut" style="margin:0 0 6px;font-size:13px">Checking for firmware...</p>
       <div class="row">
@@ -400,6 +418,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
       <button id="logClear" type="button" class="small">Clear</button>
     </section>
     <section>
+      <h3>Usage</h3>
+      <div id="mUsage"></div>
       <h3>Other bindings</h3>
       <p class="mut" style="margin:0 0 6px;font-size:13px">Events in the config that the drawing does not show. They are kept and saved as they are.</p>
       <div id="mOther" class="other"></div>
@@ -430,6 +450,7 @@ const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"
 "touch_turn_l":{"t":"consumer","key":"vol_down","label":"Vol","icon":"volume"},
 "touch_turn_r":{"t":"consumer","key":"vol_up","label":"Vol","icon":"volume"},
 "click":{"t":"home","label":"Home","icon":"home"},
+"double_click":{"t":"mouse_mode","label":"Mouse","icon":"mouse"},
 "double_tap":{"t":"numpad","label":"Numpad","icon":"numpad"},
 "triple_click":{"t":"quick","label":"Settings","icon":"custom"},
 "swipe_u":{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},
@@ -475,9 +496,11 @@ const FILTERS=[['slice_min_ms','Shortest tap ms',40,0,200],['slice_max_ms','Long
 const MAX_PROFILES=8, MAX_STEPS=8, MAX_BYTES=16*1024, SHUTTLE_MIN=0.5, SHUTTLE_MAX=1000;
 const DEFAULT_STEPS=[2,5,9,15,24,38,60,95,160,300];
 const TYPE_NAME={none:'Nothing',key:'Key',consumer:'Media key',os:'Per OS (Mac / Win)',switcher:'App switcher',macro:'Macro',
-  shuttle:'Autoscroll',home:'Home screen',numpad:'Numpad',wheel:'Wheel',mouse:'Mouse button',profile:'Profile switch',delay:'Delay',quick:'Quick settings',tour:'Tour'};
-const TOP_TYPES=['key','consumer','os','switcher','macro','shuttle','home','numpad','wheel','none'];
-const EXTRA_TYPES=['mouse','profile'];   // kept for old configs
+  shuttle:'Autoscroll',home:'Home screen',numpad:'Numpad',wheel:'Wheel',mouse:'Mouse button',profile:'Profile switch',delay:'Delay',quick:'Quick settings',tour:'Tour',
+  mouse_mode:'Mouse mode'};
+const MOUSE_BUTTONS=['left','right','middle','back','forward'];   // back / forward = HID buttons 4 and 5 (0.17)
+const TOP_TYPES=['key','consumer','os','switcher','macro','shuttle','home','numpad','wheel','mouse','mouse_mode','none'];
+const EXTRA_TYPES=['profile'];   // kept for old configs
 
 const SWIPES=[['swipe_u','Swipe up','12 o\'clock'],['swipe_ur','Swipe up-right','1:30'],['swipe_r','Swipe right','3 o\'clock'],
   ['swipe_dr','Swipe down-right','4:30'],['swipe_d','Swipe down','6 o\'clock'],['swipe_dl','Swipe down-left','7:30'],
@@ -515,6 +538,52 @@ const TURN_PICKS=[
   ['Pages',K('PageUp'),K('PageDown')],
   ['Undo',K('Z',['primary']),{t:'os',mac:K('Z',['gui','shift']),win:K('Y',['ctrl'])}]];
 
+// ---------------------------------------------------------------- 0.17 mouse mode + extras (docs/contract-0.17.md)
+// Top-level "mouse" block; missing keys load as these defaults on the dial, so the page shows them the same way.
+const MOUSE_DEF={speed:1.0,accel:1.0,glide:true,drag:true,right_ms:300,swipe_ms:200};
+const MOUSE_SLOTS=[['swipe_u','Swipe up'],['swipe_r','Swipe right'],['swipe_d','Swipe down'],['swipe_l','Swipe left'],
+  ['turn_l','Turn left ⟲'],['turn_r','Turn right ⟳'],['touch_turn_l','Finger on glass + turn left ⟲'],['touch_turn_r','Finger on glass + turn right ⟳'],
+  ['press_turn_l','Press and hold + turn left ⟲'],['press_turn_r','Press and hold + turn right ⟳'],['click','Knob click']];
+const MOUSE_KEYS=MOUSE_SLOTS.map(x=>x[0]);
+// = src/engine/mouse.cpp MOUSE_BIND_DEFAULTS exactly (tools/check_factory.py compares them)
+const MOUSE_BIND_DEF = {"swipe_u":{"t":"key","key":"Enter","label":"Enter","icon":"enter"},
+  "swipe_r":{"t":"mouse","button":"forward","action":"click","label":"Fwd","icon":"fwd"},
+  "swipe_d":{"t":"key","key":"Esc","label":"Esc","icon":"close"},
+  "swipe_l":{"t":"mouse","button":"back","action":"click","label":"Back","icon":"back"},
+  "turn_l":{"t":"key","key":"Left","label":"Left","icon":"arrows"},
+  "turn_r":{"t":"key","key":"Right","label":"Right","icon":"arrows"},
+  "touch_turn_l":{"t":"key","key":"Up","label":"Up","icon":"up"},
+  "touch_turn_r":{"t":"key","key":"Down","label":"Down","icon":"down"},
+  "press_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields","icon":"fields"},
+  "press_turn_r":{"t":"key","key":"Tab","label":"Fields","icon":"fields"},
+  "click":{"t":"mouse","button":"middle","action":"click","label":"Middle","icon":"mouse"}};  // MOUSE_BIND_DEF end
+const SLEEP_DEF={dim_s:120,off_s:600}, SLEEP_MAX=3600;   // contract gives no upper bound; the page caps both at 1 h
+// the mouse block as the dial reads it (defaults filled in), without changing cfg
+function mouseView(c){
+  const m=(c||cfg).mouse, o=Object.assign({},MOUSE_DEF,m&&typeof m==='object'?m:{});
+  o.bind=Object.assign(clone(MOUSE_BIND_DEF),m&&m.bind&&typeof m.bind==='object'?m.bind:{});   // defaults are copies: editing one never changes MOUSE_BIND_DEF
+  return o;
+}
+function validateMouse(m,errs){
+  if(m===undefined) return;
+  if(!m||typeof m!=='object'||Array.isArray(m)){errs.push('mouse must be an object');return;}
+  const bad=t=>errs.push('Mouse mode: '+t);
+  if(m.speed!==undefined&&!inRange(m.speed,0.25,4)) bad('pointer speed (mouse.speed) must be a number from 0.25 to 4');
+  if(m.accel!==undefined&&!inRange(m.accel,0,3)) bad('acceleration (mouse.accel) must be a number from 0 to 3');
+  for(const k of ['glide','drag']) if(m[k]!==undefined&&typeof m[k]!=='boolean') bad('mouse.'+k+' must be true or false');
+  if(m.right_ms!==undefined&&!(Number.isInteger(m.right_ms)&&inRange(m.right_ms,200,1000))) bad('right click hold (mouse.right_ms) must be a whole number from 200 to 1000');
+  if(m.swipe_ms!==undefined&&!(Number.isInteger(m.swipe_ms)&&inRange(m.swipe_ms,100,900))) bad('swipe hold (mouse.swipe_ms) must be a whole number from 100 to 900');
+  const sw=m.swipe_ms??MOUSE_DEF.swipe_ms, rt=m.right_ms??MOUSE_DEF.right_ms;
+  if(typeof sw==='number'&&typeof rt==='number'&&!(sw<rt-40)) bad('swipe hold (mouse.swipe_ms) must be at least 41 ms shorter than the right click hold (mouse.right_ms)');
+  if(m.bind!==undefined){
+    if(!m.bind||typeof m.bind!=='object'||Array.isArray(m.bind)){bad('mouse.bind must be an object');return;}
+    for(const [k,a] of Object.entries(m.bind)){
+      if(!MOUSE_KEYS.includes(k)){bad('unknown binding "'+k+'" (allowed: '+MOUSE_KEYS.join(', ')+')');continue;}
+      validateAction(a,'Mouse mode / '+k,false,errs);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- pure logic
 function newAction(t){
   switch(t){
@@ -522,6 +591,7 @@ function newAction(t){
     case 'consumer': return {t,key:'vol_up'};
     case 'wheel': return {t,v:-3,h:0};
     case 'mouse': return {t,button:'left',action:'click'};
+    case 'mouse_mode': return {t,label:'Mouse',icon:'mouse'};
     case 'switcher': return {t,dir:1,kind:'app'};
     case 'macro': return {t,steps:[]};
     case 'profile': return {t,dir:1};
@@ -572,11 +642,12 @@ function validateAction(a,path,inMacro,errs,inOs){
       else if(a.decay_ms!==undefined&&!(Number.isInteger(a.decay_ms)&&inRange(a.decay_ms,100,3000))) bad('coast decay must be 100 to 3000 ms');
       else if(a.v===0&&a.h===0) bad('wheel v and h are both 0');
       break;
-    case 'mouse': if(!['left','right','middle'].includes(a.button)||!['click','double'].includes(a.action)) bad('bad mouse button/action'); break;
+    case 'mouse': if(!MOUSE_BUTTONS.includes(a.button)||!['click','double'].includes(a.action)) bad('bad mouse button/action'); break;
     case 'switcher': if(![1,-1].includes(a.dir)||!['app','window'].includes(a.kind)) bad('bad switcher dir/kind'); break;
     case 'profile': if(![1,-1].includes(a.dir)) bad('bad profile dir'); break;
     case 'home': case 'none': break;
     case 'quick': case 'tour': if(inMacro) bad(a.t+' cannot be in a macro'); break;   // 0.16 contract
+    case 'mouse_mode': if(inMacro) bad('mouse mode cannot be in a macro'); break;   // 0.17 contract
     case 'numpad':
       if(inMacro) bad('numpad cannot be in a macro');
       else if(a.keypad!==undefined&&typeof a.keypad!=='boolean') bad('numpad keypad must be on or off');
@@ -623,7 +694,11 @@ function validateConfig(cfg){
    ['switcher_idle_ms',100,5000],['ring_inner',30,119]].forEach(([k,lo,hi])=>{
     if(!(Number.isInteger(cfg[k])&&inRange(cfg[k],lo,hi))) errs.push(k+' must be a whole number from '+lo+' to '+hi);});
   if(cfg.scroll_scale!==undefined&&!inRange(cfg.scroll_scale,0.25,4)) errs.push('scroll_scale must be a number from 0.25 to 4');
-  for(const k of ['touch_lock','tour_done','led_reverse']) if(cfg[k]!==undefined&&typeof cfg[k]!=='boolean') errs.push(k+' must be true or false');
+  for(const k of ['touch_lock','tour_done','led_reverse','recent','tick','night']) if(cfg[k]!==undefined&&typeof cfg[k]!=='boolean') errs.push(k+' must be true or false');
+  if(cfg.sleep!==undefined){const s=cfg.sleep;   // 0.17 x1 screen sleep (= src/config.cpp)
+    if(!s||typeof s!=='object'||Array.isArray(s)) errs.push('sleep must be an object');
+    else [['dim_s',3600],['off_s',86400]].forEach(([k,hi])=>{if(s[k]!==undefined&&!(Number.isInteger(s[k])&&inRange(s[k],0,hi))) errs.push('sleep '+k+' must be a whole number of seconds from 0 to '+hi);});}
+  validateMouse(cfg.mouse,errs);
   if(cfg.preset!==undefined&&!(typeof cfg.preset==='string'&&utf8Len(cfg.preset)<=24)) errs.push('preset name must be text of at most 24 bytes');
   for(const p of cfg.profiles||[]) if(p.zone_hold_ms!==undefined&&!(Number.isInteger(p.zone_hold_ms)&&(p.zone_hold_ms===0||inRange(p.zone_hold_ms,250,1500)))) errs.push('zone_hold_ms must be 0 or 250 to 1500');
   if(cfg.numpad_wait_ms!==undefined&&!(Number.isInteger(cfg.numpad_wait_ms)&&inRange(cfg.numpad_wait_ms,100,2000))) errs.push('numpad_wait_ms must be a whole number from 100 to 2000');
@@ -691,6 +766,7 @@ function shortLabel(a){
   switch(a.t){
     case 'os': return shortLabel(a[cfg.host==='mac'?'mac':'win']);
     case 'home': return 'Home';
+    case 'mouse_mode': return 'Mouse';
     case 'numpad': return 'Numpad';
     case 'shuttle': return 'Scroll';
     case 'profile': return a.dir>0?'Prof >':'< Prof';
@@ -759,6 +835,22 @@ const B=()=>(P().bind=P().bind||{});
 
 function say(text,cls){const m=$('msg');m.textContent=text;m.className=cls||'';}
 function showErrors(list){const u=$('errs');u.replaceChildren(...list.map(t=>h('li',null,t)));u.hidden=!list.length;}
+// A 0.16 dial rejects the whole config ("unknown action type") for the 0.17 actions: mouse_mode and the back / forward
+// mouse buttons in a profile binding (it ignores the top-level mouse / sleep / tick keys). Gate them on the fw version.
+function fwBefore017(){const m=/^dftc-(\d+)\.(\d+)/.exec(conn==='serial'?fw:'');return !!m&&(+m[1]*1000+ +m[2])<17;}
+function needs017(c){
+  let hit=null;
+  const walk=v=>{if(hit||!v||typeof v!=='object') return;if(Array.isArray(v)){v.forEach(walk);return;}
+    if(v.t==='mouse_mode') hit='mouse mode';else if(v.t==='mouse'&&(v.button==='back'||v.button==='forward')) hit='the '+v.button+' mouse button';
+    else Object.values(v).forEach(walk);};
+  for(const p of (c&&c.profiles)||[]) walk(p.bind);
+  return hit;
+}
+function fwGate(c){
+  if(!fwBefore017()) return null;
+  const n=needs017(c);
+  return n?'This dial runs '+fw+': '+n+' needs firmware 0.17. Update the firmware (More › Firmware), or take '+n+' out of the profile to send this config.':null;
+}
 function touch(){dirty=true;exportedClean=false;updateUI();renderDial();scheduleLive();}
 // Live apply: push the edited config to the dial without saving it to flash (set with persist:false).
 let liveTimer=null, liveOnDial=false;
@@ -768,6 +860,7 @@ function scheduleLive(){
   liveTimer=setTimeout(async()=>{
     const errs=validateConfig(cfg);showErrors(errs);
     if(errs.length){say('Live apply paused: fix '+errs.length+' problem'+(errs.length>1?'s':'')+' below.','err');return;}
+    const gate=fwGate(cfg);if(gate){say('Live apply paused. '+gate,'err');return;}
     try{
       const r=await call({cmd:'set',config:cleanConfig(cfg),persist:false});
       if(r.ok){liveOnDial=true;say('Live on the dial. Save to dial to keep it after a restart.','ok');}
@@ -790,13 +883,14 @@ function updateUI(){
   $('size').textContent=(dirty?(liveOnDial&&conn?'Unsaved on dial · ':'Unsaved · '):'')+bytes+' / '+MAX_BYTES+' B';
   $('size').style.color=bytes>=MAX_BYTES?'var(--err)':'';
   renderPresetUI();renderUnder();
+  if(window.Usage) Usage.render();
 }
 
 // ---------------------------------------------------------------- serial (unchanged protocol)
 function onLine(line){
   line=line.trim();if(!line||line[0]==='#') return;
   let o;try{o=JSON.parse(line);}catch{return;}
-  if(o&&typeof o==='object'&&'ev' in o){onEvent(o);return;}
+  if(o&&typeof o==='object'&&'ev' in o){if(evWaiter&&o.ev===evWaiter.ev){evWaiter.res(o);return;}onEvent(o);return;}
   if(waiter){clearTimeout(waiter.t);const w=waiter;waiter=null;w.res(o);}
 }
 function request(obj,ms){
@@ -821,6 +915,22 @@ function call(obj){ // serialised; routes to demo when in demo mode
   if(conn==='demo') return Promise.resolve(demoCall(obj));
   if(!port) return Promise.reject(new Error('not connected'));
   const p=queue.then(()=>request(obj));queue=p.catch(()=>{});return p;
+}
+// A command answered by an {"ev":...} line (0.17 usage). Serialised like call(). With plainOk a plain reply line
+// ({"ok":...}) also answers it (usage reset may answer either way).
+let evWaiter=null;
+function callEv(obj,ev,plainOk,ms){
+  if(conn==='demo') return Promise.resolve(demoCall(obj));
+  if(!port) return Promise.reject(new Error('not connected'));
+  const p=queue.then(()=>new Promise((res,rej)=>{
+    let t=null;const ew={ev,res:o=>fin(o)},w={res:o=>fin(o),t:null};
+    const clear=()=>{clearTimeout(t);if(evWaiter===ew) evWaiter=null;if(waiter===w) waiter=null;};
+    const fin=o=>{clear();res(o);};
+    evWaiter=ew;if(plainOk) waiter=w;
+    t=setTimeout(()=>{clear();rej(new Error('no reply from dial for "'+obj.cmd+'" (firmware older than 0.17?)'));},ms||4000);
+    send(obj).catch(e=>{clear();rej(e);});
+  }));
+  queue=p.catch(()=>{});return p;
 }
 async function readLoop(p){
   const dec=new TextDecoder();let buf='';
@@ -866,6 +976,7 @@ function demoCall(o){
     case 'reset': demoStored=clone(DEFAULT_CONFIG);return {ok:true};
     case 'led_test': return o.i>=0&&o.i<=4?{ok:true}:{ok:false,error:'i 0-4'};
     case 'events': o.on?startDemoTimer():stopDemoTimer();return {ok:true};
+    case 'usage': return window.Usage?Usage.demo(o):{ok:false,error:'unknown cmd'};
     default: return {ok:false,error:'unknown cmd'};
   }
 }
@@ -892,7 +1003,7 @@ function loadConfig(c,o){
   if(!o.keepBase){const sp=shippedPreset(c.preset);presetBase=clone(sp?sp.file.config:c);}
   if(!o.keepSaved) savedSnap=clone(c);
   exportedClean=!isEdited();
-  if(!TARGETS().includes(selT)&&selT!=='ring'&&selT!=='zones') selT=layer==='tap'?'center':'z2';
+  if(!TARGETS().includes(selT)&&selT!=='ring'&&selT!=='zones') selT=layer==='tap'?'center':layer==='mouse'?'m_pad':'z2';
   sub=null;renderAll();updateUI();
 }
 async function reloadFromDial(skipConfirm){
@@ -906,8 +1017,14 @@ async function reloadFromDial(skipConfirm){
 }
 // Keys the dial edits itself (settings screen, quick settings, tour; main.cpp OWN_KEYS). With unsaved page edits,
 // config_changed merges only these into the page's copy, so a later Save does not undo what the dial just changed.
-const DIAL_OWN=['host','brightness','led_brightness','scroll_scale','tap_window_ms','touch_lock','tour_done'];
-function mergeOwn(dst,src){if(dst) for(const k of DIAL_OWN){if(src[k]===undefined) delete dst[k];else dst[k]=clone(src[k]);}}
+// 0.17: quick settings also toggle tick and night and set the pointer speed (mouse.speed).
+const DIAL_OWN=['host','brightness','led_brightness','scroll_scale','tap_window_ms','touch_lock','tour_done','tick','night'];
+function mergeOwn(dst,src){
+  if(!dst) return;
+  for(const k of DIAL_OWN){if(src[k]===undefined) delete dst[k];else dst[k]=clone(src[k]);}
+  const sp=src.mouse&&src.mouse.speed;
+  if(sp!==undefined) (dst.mouse=dst.mouse||{}).speed=sp; else if(dst.mouse) delete dst.mouse.speed;
+}
 async function mergeDialOwn(){
   try{
     const r=await call({cmd:'get'});
@@ -920,10 +1037,12 @@ async function mergeDialOwn(){
 async function save(){
   const errs=validateConfig(cfg);showErrors(errs);
   if(errs.length){say('Not sent: fix '+errs.length+' problem'+(errs.length>1?'s':'')+' below.','err');return;}
+  const gate=fwGate(cfg);if(gate){say('Not sent. '+gate,'err');return;}
   try{
     clearTimeout(liveTimer);
     const r=await call({cmd:'set',config:cleanConfig(cfg),persist:true});
-    if(r.ok){dirty=false;liveOnDial=false;savedSnap=clone(cfg);say('Saved to the dial'+(conn==='demo'?' (demo, nothing sent)':'')+'.','ok');}
+    if(r.ok){dirty=false;liveOnDial=false;savedSnap=clone(cfg);say('Saved to the dial'+(conn==='demo'?' (demo, nothing sent)':'')+'.','ok');
+      if(window.Backups) Backups.push(cleanConfig(cfg));}   // 0.17 x6: last 10 saved configs in this browser
     else say('Dial rejected the config: '+(r.error||'unknown error'),'err');
   }catch(e){say('Save failed: '+e.message,'err');}
   updateUI();
@@ -1033,6 +1152,10 @@ async function importJson(file){
     if(f&&f.config){c=f.config;   // preset file {"radial_preset":1,"name","config"} (or any {config:...})
       if(f.radial_preset&&typeof f.name==='string'&&!c.preset) c.preset=f.name.slice(0,24);
       if(Array.isArray(f.library)) lib=f.library.filter(okMode);}
+    // device keys the file lacks keep this dial's values, as presets do (presetOnto). The dial keeps tick, night,
+    // touch_lock, scroll_scale and tour_done itself when a config leaves them out; without this the page would show
+    // them off while the dial still has them on.
+    if(c&&typeof c==='object'&&!Array.isArray(c)) for(const k of DEVICE_KEYS) if(c[k]===undefined&&cfg[k]!==undefined) c[k]=clone(cfg[k]);
     const errs=validateConfig(c);if(errs.length){showErrors(errs);say('Import rejected: '+errs[0],'err');return;}
     const have=new Set([...LIBRARY,...userModes].map(m=>m.n)),added=lib.filter(m=>!have.has(m.n));
     if(added.length){userModes.push(...added.map(m=>({n:m.n,i:m.i||'custom',l:m.l||null,r:m.r||null,c:m.c||null})));storeUserModes();}
@@ -1051,7 +1174,18 @@ async function ledTest(i){
 }
 
 // ---------------------------------------------------------------- live event log
-function targetOfEvent(ev){
+// mode: the event line's "mode" ("mouse" while the dial is in mouse mode), when the firmware sends it. Without it the
+// Mouse layer reads the shared names (swipe_u, turn_l, click...) as mouse mode's and the home layers as home's.
+const MZ_OF_EV={swipe_u:'m_u',swipe_r:'m_r',swipe_d:'m_d',swipe_l:'m_l'};
+function targetOfEvent(ev,mode){
+  if(/^mouse_/.test(ev)) return layer==='mouse'?'m_pad':null;   // mouse_click / _double / _right / _drag: only mouse mode sends them
+  if(mode==='mouse'||layer==='mouse'){
+    if(layer!=='mouse') return null;   // a mouse mode event never lights a home target
+    if(mode!==undefined&&mode!=='mouse') return null;   // a home event while the Mouse layer is shown
+    if(MZ_OF_EV[ev]) return MZ_OF_EV[ev];
+    if(/^(press_|touch_)?turn_[lr]$|^(touch_)?click$/.test(ev)) return 'm_knob';
+    return null;
+  }
   if(SWIPES.some(s=>s[0]===ev)) return layer==='tap'?ev:null;
   let m=/^sector_(\d)_(turn|click)/.exec(ev);if(m) return layer==='mode'?'z'+m[1]:null;
   if(/^touch_(turn|click)/.test(ev)) return layer==='mode'?'rest':null;
@@ -1066,7 +1200,7 @@ function onEvent(o){
   log.append(h('li',null,o.ev+(o.sector!=null?' '+o.sector:'')+(o.why?'  '+o.why:'')+(o.ms!=null?'  '+o.ms+' ms':'')+(o.r!=null?'  r '+o.r:'')+(o.deg!=null?'  '+o.deg+'°':'')+(o.profile?'  ['+o.profile+']':'')));
   while(log.children.length>200) log.firstChild.remove();log.scrollTop=log.scrollHeight;
   if(o.profile&&o.profile!==P().name) return;
-  const t=targetOfEvent(o.ev);if(!t) return;
+  const t=targetOfEvent(o.ev,o.mode);if(!t) return;
   const g=document.querySelector('#dial [data-t="'+t+'"]');if(!g) return;
   g.classList.add('hit');setTimeout(()=>{const n=document.querySelector('#dial [data-t="'+t+'"]');if(n)n.classList.remove('hit');},600);
 }
@@ -1099,6 +1233,7 @@ const AHK_PRESET = {"radial_preset":1,"name":"AJ + AHK","config":
 "touch_turn_l":{"t":"consumer","key":"vol_down","label":"Vol","icon":"volume"},
 "touch_turn_r":{"t":"consumer","key":"vol_up","label":"Vol","icon":"volume"},
 "click":{"t":"home","label":"Home","icon":"home"},
+"double_click":{"t":"mouse_mode","label":"Mouse","icon":"mouse"},
 "tap":{"t":"key","key":"F14","icon":"custom"},
 "double_tap":{"t":"numpad","label":"Numpad","icon":"numpad"},
 "triple_click":{"t":"quick","label":"Settings","icon":"custom"},
@@ -1125,7 +1260,8 @@ const PRESETS=[
   {name:'AJ + AHK',sub:'F13-F24 for the AHK script',file:AHK_PRESET}];
 const shippedPreset=name=>PRESETS.find(p=>p.name===name)||null;
 // A preset carries profile 0 (bindings, layout, timing); device settings and the other profiles stay as they are.
-const DEVICE_KEYS=['host','brightness','led_brightness','scroll_scale','touch_lock','tour_done','led_offset_deg','led_reverse'];
+// 0.17: screen sleep, recent strip, tick, night and the mouse-mode block are device settings too (the shipped presets have none).
+const DEVICE_KEYS=['host','brightness','led_brightness','scroll_scale','touch_lock','tour_done','led_offset_deg','led_reverse','sleep','recent','tick','night','mouse'];
 function presetOnto(pc,cur){
   const c=clone(pc);
   for(const k of DEVICE_KEYS) if(cur&&cur[k]!==undefined) c[k]=clone(cur[k]);
@@ -1141,7 +1277,10 @@ function stable(v){
 // One entry per setting / binding, so a diff counts "changes" the way a person would.
 function flatCfg(c){
   const o={},x=cleanConfig(c);
-  for(const k in x) if(!['profiles','preset','tour_done'].includes(k)) o['g.'+k]=x[k];
+  for(const k in x) if(!['profiles','preset','tour_done','mouse','sleep','recent','tick','night'].includes(k)) o['g.'+k]=x[k];
+  // 0.17 keys compare with their defaults filled in: a missing key and its default value are the same setting
+  const mv=mouseView(x);for(const k in MOUSE_DEF) o['g.mouse.'+k]=mv[k];for(const k of MOUSE_KEYS) o['g.mouse.b.'+k]=mv.bind[k];
+  o['g.sleep']=Object.assign({},SLEEP_DEF,x.sleep||{});o['g.recent']=x.recent??true;o['g.tick']=x.tick??false;o['g.night']=x.night??false;
   (x.profiles||[]).forEach((p,i)=>{for(const k in p) if(k!=='bind') o[i+'.'+k]=p[k];for(const k in p.bind||{}) o[i+'.b.'+k]=p.bind[k];});
   return o;
 }
@@ -1209,10 +1348,12 @@ const CATALOG=[
   A('Pan left',{t:'wheel',v:0,h:-3},'mouse','scroll','Pan left'),A('Pan right',{t:'wheel',v:0,h:3},'mouse','scroll','Pan right'),
   A('Left click',{t:'mouse',button:'left',action:'click'},'mouse',null,'Click'),A('Double click',{t:'mouse',button:'left',action:'double'},'mouse',null,'Dbl click'),
   A('Right click',{t:'mouse',button:'right',action:'click'},'mouse',null,'Right click'),A('Middle click',{t:'mouse',button:'middle',action:'click'},'mouse',null,'Mid click'),
+  A('Mouse back button',{t:'mouse',button:'back',action:'click'},'mouse','back','Back'),A('Mouse forward button',{t:'mouse',button:'forward',action:'click'},'mouse','fwd','Fwd'),
   ...FHI.map(k=>A(k,K(k),'fkeys','custom',null)),
   A('Home screen (dial)',{t:'home'},'dial','home','Home'),A('Rotary numpad (dial)',{t:'numpad'},'dial','numpad','Numpad'),
   A('Autoscroll (turn slots)',{t:'shuttle',steps:DEFAULT_STEPS.slice()},'dial','scroll','Scroll'),
-  A('Quick settings (dial)',{t:'quick'},'dial','custom','Settings'),A('Tour (dial)',{t:'tour'},'dial','custom','Tour')];
+  A('Quick settings (dial)',{t:'quick'},'dial','custom','Settings'),A('Tour (dial)',{t:'tour'},'dial','custom','Tour'),
+  A('Mouse mode on / off (dial)',{t:'mouse_mode'},'dial','mouse','Mouse')];
 const bare=a=>{if(!a) return a;const x=clone(a);delete x.label;delete x.icon;return x;};
 const normMods=a=>{const x=bare(a);if(x&&Array.isArray(x.mods)) x.mods=[...x.mods].sort();return x;};   // modifier order does not matter
 function catalogMatch(a){if(!a||a.t==='none') return null;const s=stable(normMods(a));return CATALOG.find(c=>stable(normMods(c.a))===s)||null;}
@@ -1240,6 +1381,8 @@ function capsOf(a){
   if(a.t==='switcher') return [(a.kind==='window'?'Windows ':'Apps ')+(a.dir>0?'›':'‹')];
   if(a.t==='quick') return ['Quick settings'];
   if(a.t==='tour') return ['Tour'];
+  if(a.t==='mouse_mode') return ['Mouse mode'];
+  if(a.t==='mouse') return [{left:'Left',right:'Right',middle:'Middle',back:'Back',forward:'Forward'}[a.button]+(a.action==='double'?' double':'')+' click'];
   return [shortLabel(bare(a))];
 }
 const capsText=a=>capsOf(a).join('+');
@@ -1255,7 +1398,15 @@ function actionName(a){const c=catalogMatch(a);return c?c.n:'';}
 // center = rest mode. The knob bezel is on both. Ring scroll and touch zones open from the buttons under the dial.
 const TAP_TARGETS=[...SWIPES.map(s=>s[0]),'center','knob'];
 const MODE_TARGETS=['z1','z2','z3','z4','rest','knob'];
-const TARGETS=()=>layer==='tap'?TAP_TARGETS:MODE_TARGETS;
+// Mouse layer (0.17): 4 hold-swipe zones, the trackpad (pad), the ring band (scroll, as on home) and the knob, all from cfg.mouse.
+const MOUSE_TARGETS=['m_u','m_r','m_d','m_l','m_pad','m_ring','m_knob'];
+const MZ={m_u:['swipe_u',0,'up'],m_r:['swipe_r',90,'right'],m_d:['swipe_d',180,'down'],m_l:['swipe_l',270,'left']};
+const isMouseT=t=>/^m_/.test(t);
+const mouseAct=k=>mouseView().bind[k];
+// the mouse block written out in full (all defaults) before an edit; flatCfg treats missing keys as their defaults
+function MM(){const v=mouseView();cfg.mouse=Object.assign(cfg.mouse&&typeof cfg.mouse==='object'?cfg.mouse:{},Object.fromEntries(Object.keys(MOUSE_DEF).map(k=>[k,v[k]])));cfg.mouse.bind=Object.assign(clone(MOUSE_BIND_DEF),cfg.mouse.bind||{});return cfg.mouse;}
+const MB=()=>MM().bind;
+const TARGETS=()=>layer==='tap'?TAP_TARGETS:layer==='mouse'?MOUSE_TARGETS:MODE_TARGETS;
 const CLOCK=['12 o’clock','3 o’clock','6 o’clock','9 o’clock'];
 const isZone=t=>/^z\d$/.test(t), isSwipe=t=>/^swipe_/.test(t);
 const isMode=t=>isZone(t)||t==='rest'||t==='knob';
@@ -1272,6 +1423,10 @@ function modeInfo(t){
   return {L,R,C:Cl,name,icon:(R&&R.icon)||(L&&L.icon)||'',col:bound(main)?COL[cat(main)]:COL.none,present:!!(L||R),bound:bound(L)||bound(R)};
 }
 function targetTitle(t){
+  if(MZ[t]) return 'Mouse swipe '+MZ[t][2];
+  if(t==='m_pad') return 'Trackpad';
+  if(t==='m_ring') return mouseRingOn()?'Ring scroll (mouse mode)':'Ring band (mouse mode, ring off)';
+  if(t==='m_knob') return 'Knob (mouse mode)';
   if(isZone(t)) return 'Zone '+t[1];
   if(t==='rest') return 'Rest mode';
   if(t==='knob') return 'Knob';
@@ -1283,6 +1438,10 @@ function targetLabel(t){
   if(isSwipe(t)){const sw=SWIPES.find(s=>s[0]===t);return sw[1]+' ('+sw[2]+'): '+(swipeLocked(t)?'scroll (locked)':shortLabel(b[t])||'unbound');}
   if(isZone(t)||t==='rest'||t==='knob'){const m=modeInfo(t);return targetTitle(t)+(isZone(t)?', '+ZONES[+t[1]-1]+', hold and turn':t==='rest'?', finger down and turn':', turn and press')+': '+(m.name||'no mode');}
   if(t==='center') return 'Center tap: '+(shortLabel(b.tap)||'unbound');
+  if(MZ[t]) return targetTitle(t)+', hold still then swipe: '+(shortLabel(mouseAct(MZ[t][0]))||'unbound');
+  if(t==='m_pad') return 'Trackpad: tap to click, hold to right click, settings';
+  if(t==='m_ring') return mouseRingOn()?'Ring band in mouse mode: scroll, as on the home screen':'Ring band in mouse mode: ring scroll is off, so it is trackpad too';
+  if(t==='m_knob') return 'Knob in mouse mode: '+(shortLabel(mouseAct('turn_l'))||'none')+' / '+(shortLabel(mouseAct('turn_r'))||'none');
   return t;
 }
 // swipe to scroll only exists outside the swipe layout: the firmware forces it off for swipe8 (main.cpp applyProfile)
@@ -1313,19 +1472,21 @@ function renderDial(){
   svg.textContent='';
   svg.classList.toggle('zon',zonesOn);
   // knob bezel
-  const kg=sv('g',tgAttrs('knob','k'),sv('circle',{class:'sh',r:148}));
+  const mL=layer==='mouse', kT=mL?'m_knob':'knob';
+  const kg=sv('g',tgAttrs(kT,'k'),sv('circle',{class:'sh',r:148}));
   const ticks=sv('g',{stroke:'#2c3128','stroke-width':2,'pointer-events':'none'});
   for(let a=0;a<360;a+=6){const [x1,y1]=pt(a,128),[x2,y2]=pt(a,144);ticks.append(sv('line',{x1,y1,x2,y2}));}
-  const km=modeInfo('knob');
-  const kt='⟲⟳ '+fit(km.name||'none',12),kw=kt.length*3.9+10;
+  const km=mL?(()=>{const l=mouseAct('turn_l'),r=mouseAct('turn_r'),m=bound(r)?r:l;
+      return {name:[l,r].map(a=>shortLabel(a)||'—').join(' / '),bound:bound(l)||bound(r),col:bound(m)?COL[cat(m)]:COL.none};})():modeInfo('knob');
+  const kt='⟲⟳ '+fit(km.name||'none',mL?16:12),kw=kt.length*3.9+10;
   kg.append(ticks,sv('rect',{x:-kw/2,y:-143,width:kw,height:11,rx:5.5,fill:'#1c2019','pointer-events':'none'}),
     sv('rect',{x:-13,y:134,width:26,height:10,rx:5,fill:'#1c2019','pointer-events':'none'}),
-    txt('KNOB',0,139,6.5,selT==='knob'?L:'#8a9380',700,BODY,{'letter-spacing':1,class:'lbl'}),
+    txt('KNOB',0,139,6.5,selT===kT?L:'#8a9380',700,BODY,{'letter-spacing':1,class:'lbl'}),
     txt(kt,0,-137.5,6.5,km.bound?km.col:'#5f6857',700,DISP,{class:'lbl'}));
   svg.append(kg,sv('circle',{r:121,fill:'#0a0c08',stroke:'#000','pointer-events':'none'}));
   // ring zones
   // Ring taps are gone (AJ 2026-12-03: too cramped next to the swipes). On the Tap & swipe layer the ring is an inert band.
-  if(layer!=='mode') svg.append(sv('circle',{r:100,fill:'none',stroke:'#11140f','stroke-width':36,'pointer-events':'none'}));
+  if(layer==='tap') svg.append(sv('circle',{r:100,fill:'none',stroke:'#11140f','stroke-width':36,'pointer-events':'none'}));
   for(let i=0;i<4&&layer==='mode';i++){
     const n=i+1,a=i*90,t='z'+n,[x,y]=pt(a,100);
     const g=sv('g',tgAttrs(t,'z'),sv('path',{class:'sh',d:ann(82,118,a-43.5,a+43.5)}));
@@ -1350,7 +1511,8 @@ function renderDial(){
     const tp=b.tap;
     svg.append(sv('g',tgAttrs('center','c'),sv('circle',{class:'sh',r:22}),txt('TAP',0,-6,5.5,'#8a9380',700,BODY,{'letter-spacing':.8,class:'lbl'}),
       txt(bound(tp)?fit(shortLabel(tp),7):'+',0,5,bound(tp)?7:9,bound(tp)?COL[cat(tp)]:'#5f6857',700,DISP,{class:'lbl'})));
-  }else{
+  }else if(mL) renderMouseLayer(svg);
+  else{
     const m=modeInfo('rest'),g=sv('g',tgAttrs('rest','r'),sv('circle',{class:'sh',r:80}),
       txt('REST MODE',0,-40,6.5,'#8a9380',700,BODY,{'letter-spacing':1,class:'lbl'}),txt('finger down + turn',0,-30,6,'#5f6857',500,BODY,{class:'lbl'}));
     if(m.present){
@@ -1381,7 +1543,39 @@ function renderDial(){
   if(dnd&&dnd.on&&dnd.src==='dial'){const n=svg.querySelector('[data-t="'+dnd.from+'"]');if(n) n.classList.add('from');}
   if(focusT){const n=svg.querySelector('[data-t="'+focusT+'"]');if(n) n.focus({preventScroll:true});}
 }
+// Mouse layer: the whole glass is the trackpad; the ring band scrolls exactly as on home (amendment 04:40Z, never ring taps);
+// still for swipe_ms then a swipe picks one of 4 90-degree zones.
+const RING_D=`M0,-118A118,118 0 1 1 0,118A118,118 0 1 1 0,-118ZM0,-82A82,82 0 1 0 0,82A82,82 0 1 0 0,-82Z`;
+// ring mode off: the dial has no ring band in mouse mode (main.cpp applyMouse mRingR = 0), the whole glass is trackpad
+const mouseRingOn=()=>((P().ring&&P().ring.mode)||'none')!=='none';
+function renderMouseLayer(svg){
+  const mv=mouseView(),ringOn=mouseRingOn();
+  svg.append(sv('g',tgAttrs('m_ring','z'),sv('path',{class:'sh',d:RING_D,'fill-rule':'evenodd'}),
+    txt(ringOn?'RING SCROLL':'TRACKPAD · RING OFF',0,-100,7,ringOn?'#ffb547':'#62d0ff',700,BODY,{'letter-spacing':1,class:'lbl'}),
+    txt(ringOn?'⟲  slide around the rim, as on home  ⟳':'ring scroll is off: the whole glass is the trackpad',0,100,6,'#8a9380',500,BODY,{class:'lbl'})));
+  svg.append(sv('circle',{r:80,fill:'#0f120d',stroke:'#262b21','pointer-events':'none'}));
+  for(const t of ['m_u','m_r','m_d','m_l']){
+    const [ev,a]=MZ[t],act=mv.bind[ev],g=sv('g',tgAttrs(t,'w'),sv('path',{class:'sh',d:ann(23,78,a-45,a+45)}));
+    const [x,y]=pt(a,53);
+    if(bound(act)){const col=COL[cat(act)],ic=act.icon&&ICONS[act.icon];
+      if(ic) g.append(iconG(act.icon,x,y-8,13,col));
+      g.append(txt(fit(shortLabel(act),9),x,ic?y+7:y,8.5,col,700,DISP,{class:'lbl'}));}
+    else g.append(txt('+',x,y,11,'#4a5243',500,BODY,{class:'lbl'}));
+    svg.append(g);
+  }
+  svg.append(sv('g',tgAttrs('m_pad','c'),sv('circle',{class:'sh',r:22}),txt('PAD',0,-8,5.5,'#8a9380',700,BODY,{'letter-spacing':.8,class:'lbl'}),
+    txt('tap = click',0,1,5.2,'#62d0ff',600,BODY,{class:'lbl'}),txt('hold = right',0,9,5.2,'#62d0ff',600,BODY,{class:'lbl'})));
+  // the dial's mouse screen: small mouse icon at 12 o'clock
+  if(ICONS.mouse) svg.append(iconG('mouse',0,-128,9,'#5f6857'));
+}
 function renderUnder(){
+  if(layer==='mouse'){
+    const mv=mouseView(),entry=Object.entries(B()).filter(([,a])=>a&&a.t==='mouse_mode').map(([k])=>k);
+    $('knobSum').replaceChildren(h('span',{class:'kick'},'Knob · mouse mode'),h('b',null,'⟲⟳ '+[mv.bind.turn_l,mv.bind.turn_r].map(a=>shortLabel(a)||'—').join(' / ')+' · click '+(shortLabel(mv.bind.click)||'none')),h('small',null,'tap the bezel to edit'));
+    $('dialStat').replaceChildren(h('span',{class:'kick'},'Mouse mode'),h('b',null,'speed '+(+mv.speed).toFixed(2)+' · accel '+(+mv.accel).toFixed(2)+(mv.glide?' · glide':'')+(mv.drag?' · drag':'')),
+      h('small',{class:entry.length?'':'uns'},entry.length?'on / off: '+entry.join(', ').replace(/_/g,' '):'no binding enters mouse mode (see Trackpad)'));
+    return;
+  }
   const b=B(),km=modeInfo('knob');
   $('knobSum').replaceChildren(h('span',{class:'kick'},'Knob'),h('b',{style:km.bound?'color:'+km.col:''},'⟲⟳ '+(km.name||'none')+' · click '+(shortLabel(b.click)||'none')),h('small',null,'tap the bezel to edit'));
   const zm=[1,2,3,4].filter(n=>modeInfo('z'+n).bound).length, rest=modeInfo('rest').bound?1:0;
@@ -1414,10 +1608,10 @@ function selectTarget(t,focus,keepSheet){
 function setLayer(l){
   if(l===layer) return;
   layer=l;
-  if(l==='tap'){if(isZone(selT)||selT==='rest') selT='center';}
-  else if(selT==='center'||isSwipe(selT)) selT='rest';
+  if(selT!=='ring'&&selT!=='zones'&&!TARGETS().includes(selT))
+    selT=selT==='knob'||selT==='m_knob'?(l==='mouse'?'m_knob':'knob'):l==='tap'?'center':l==='mouse'?'m_pad':'rest';
   document.querySelectorAll('[data-layer]').forEach(bt=>bt.setAttribute('aria-pressed',String(bt.dataset.layer===layer)));
-  sub=null;actSlot=null;renderDial();renderPanel();
+  sub=null;actSlot=null;renderDial();renderPanel();renderUnder();
 }
 
 // ---------------------------------------------------------------- undo toast (Q5: 6 s)
@@ -1452,6 +1646,13 @@ function targetKeys(t){
   return [];
 }
 function removeTarget(t){
+  if(isMouseT(t)){
+    if(!MZ[t]){say(targetTitle(t)+': open it in the inspector to change its actions.');return;}
+    const snap=clone(cfg),ev=MZ[t][0],was=shortLabel(mouseAct(ev));
+    if(!bound(mouseAct(ev))){say(targetTitle(t)+' has no mapping to remove.');return;}
+    MB()[ev]={t:'none'};touch();selectTarget(t,true,true);
+    toast(targetTitle(t)+(was?': '+was:'')+' removed',snap);return;
+  }
   const b=B(),keys=targetKeys(t);
   if(keys.every(k=>b[k]===undefined)){say(targetTitle(t)+' has no mapping to remove.');return;}
   const snap=clone(cfg),was=isMode(t)?modeInfo(t).name:shortLabel(b[keys[0]]);
@@ -1476,7 +1677,7 @@ function setModeMeta(t,label,icon){
 }
 // put an action in a slot; turn slots keep the mode's name and icon (on the _r binding, and _l to match)
 function setSlot(t,slot,n){
-  const b=B();
+  const b=slot.mouse?MB():B();
   if(slot.turn){
     const m=modeInfo(t),k=modeKeys(t),meta={};
     if(m.name&&(m.L&&m.L.label||m.R&&m.R.label)) meta.label=m.name.slice(0,12);
@@ -1495,7 +1696,8 @@ function setSlot(t,slot,n){
       n=Object.assign({},n);
       for(const f of REPEAT_FIELDS) if(old[f]!==undefined&&n[f]===undefined) n[f]=old[f];
     }
-    if(n.t==='none') delete b[slot.k];else b[slot.k]=n;
+    if(n.t==='none'){if(slot.mouse) b[slot.k]={t:'none'};else delete b[slot.k];}   // a missing mouse binding means its default
+    else b[slot.k]=n;
   }
   touch();
 }
@@ -1619,7 +1821,7 @@ function wireDial(){
     const hd=e.target.closest('[data-h]');
     if(hd){e.preventDefault();drag=hd.getAttribute('data-h');return;}
     const g=e.target.closest('[data-t]');
-    if(g&&!placing) dialDown(e,g.getAttribute('data-t'));
+    if(g&&!placing&&!isMouseT(g.getAttribute('data-t'))) dialDown(e,g.getAttribute('data-t'));   // mouse-layer parts are not dragged
   });
   svg.addEventListener('click',e=>{
     if(noClick){noClick=false;return;}
@@ -1655,6 +1857,8 @@ function slotsFor(t){
     {k:'double_click',label:'Double click (optional)'},{k:'click_hold',label:'Long press: click, then hold (optional)'}];
   if(t==='center') return [{k:'tap',label:'Tap'},{k:'double_tap',label:'Double tap'},{k:'triple_tap',label:'Triple tap'}];
   if(isSwipe(t)) return [{k:t,label:'Action on lift'}];
+  if(MZ[t]) return [{k:MZ[t][0],label:'Action on lift',mouse:1}];
+  if(t==='m_knob') return MOUSE_SLOTS.slice(4).map(([k,label])=>({k,label,mouse:1}));
   return [];
 }
 function slotBtn(slot,a,pressed,onclick){
@@ -1680,6 +1884,8 @@ function kickerFor(t){
   if(t==='rest') return 'Rest mode · finger down + turn';
   if(t==='knob') return 'Knob · turn and press';
   if(t==='center') return 'Center · tap';
+  if(MZ[t]) return 'Mouse mode · hold, then swipe '+MZ[t][2];
+  if(isMouseT(t)) return 'Mouse mode';
   const sw=SWIPES.find(s=>s[0]===t);return 'Swipe · '+sw[2];
 }
 
@@ -1747,6 +1953,7 @@ function actionPanel(t){
   }
   if(isSwipe(t)) out.push(h('p',{class:'hint'},'Start near the middle, swipe toward '+SWIPES.find(x=>x[0]===t)[2]+' and lift. Drag it onto another swipe to swap, or onto the trash to remove.'));
   if(t==='center') out.push(h('p',{class:'hint'},'Tap the middle of the screen.'));
+  if(MZ[t]){const mv=mouseView();out.push(h('p',{class:'hint'},'In mouse mode: rest a finger in the middle (inside the ring band) for '+mv.swipe_ms+' ms (the 4 labels appear), then swipe '+MZ[t][2]+' past '+(P().arm_px??30)+' px and lift. Sliding back near the start cancels; still for '+mv.right_ms+' ms is a right click instead.'));}
   if(slots.length>1){const box=h('div',{class:'slots'});for(const x of slots) box.append(slotBtn(x,b[x.k],x.k===actSlot,()=>{actSlot=x.k;pickQ='';renderPanel();}));out.push(box);}
   if(t==='center'&&(bound(b.double_tap)||bound(b.triple_tap))) out.push(h('p',{class:'note'},'Double or triple tap bound: a single tap waits the tap window ('+(cfg.tap_window_ms??200)+' ms). ',
     h('button',{type:'button',class:'link',onclick:()=>{zonesOn=true;updZonesBtn();selectTarget('zones',false,true);}},'Timing ›')));
@@ -1789,7 +1996,10 @@ function repeatEditor(t){
 const KEY_GROUPS=[['Navigation',NAV],['F13-F24',FHI],['F1-F12',FLO],['Letters',[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']],['Digits',[...'0123456789']],['Punctuation',PUNCT],['Keypad',KEYPAD]];
 const BMODS=()=>{const mac=cfg.host==='mac';return [['primary',mac?'Primary (Cmd)':'Primary (Ctrl)'],['ctrl','Ctrl'],['shift','Shift'],['alt',mac?'Option':'Alt'],['gui',mac?'Cmd':'Win']];};
 function picker(t,slot,opts){
-  const b=B(),cur=b[slot.k];
+  // read only: MB() would write every mouse default into cfg without an edit. A mouse default is a copy (mouseView);
+  // own() puts it into cfg.mouse.bind on the first real edit, so in-place edits below land in cfg.
+  const b=slot.mouse?mouseView().bind:B(),cur=b[slot.k];
+  const own=()=>{if(slot.mouse&&cur&&mouseView().bind[slot.k]!==cur) MB()[slot.k]=cur;};
   const box=h('div',{class:'picker'});
   const pick=(n,how)=>{
     setSlot(t,slot,n);
@@ -1852,12 +2062,13 @@ function picker(t,slot,opts){
       h('span',{class:'plus'},'+'),ks,
       h('button',{type:'button',class:'pri',onclick:()=>{const mods=MODS.filter(m=>bm.has(m));pick(withMeta(K(ks.value,mods.length?mods:null)),'Built');}},'Use')));
   // everything else the old editor could do
-  const adv=h('details',{class:'adv'},h('summary',null,'More action types: macro, per-OS, wheel, autoscroll, mouse…'),
-    actionEditor(cur?cur:{t:'none'},n=>{advOpen=true;setSlot(t,slot,n);renderPanel();},{noLabel:true}));
+  const ed=actionEditor(cur?cur:{t:'none'},n=>{advOpen=true;setSlot(t,slot,n);renderPanel();},{noLabel:true});
+  if(slot.mouse) for(const ty of ['input','change','click']) ed.addEventListener(ty,e=>{if(ty!=='click'||e.target.closest('button'))own();},true);   // before the field's own handler
+  const adv=h('details',{class:'adv'},h('summary',null,'More action types: macro, per-OS, wheel, autoscroll, mouse…'),ed);
   if(advOpen) adv.open=true;
   adv.addEventListener('toggle',()=>{advOpen=adv.open;});
   box.append(adv);
-  if(!slot.turn&&bound(cur)) box.append(labelInput(cur.label||'',v=>{if(v)cur.label=v;else delete cur.label;touch();},shortLabel(bare(cur))));
+  if(!slot.turn&&bound(cur)) box.append(labelInput(cur.label||'',v=>{own();if(v)cur.label=v;else delete cur.label;touch();},shortLabel(bare(cur))));
   return box;
 }
 
@@ -1915,7 +2126,7 @@ function actionEditor(a,set,opts){
     case 'wheel': top.append(lab('vertical',num('Wheel vertical notches',a.v,-20,20,1,v=>{a.v=Math.round(v);touch();})),
       lab('horizontal',num('Wheel horizontal notches',a.h,-20,20,1,v=>{a.h=Math.round(v);touch();})),
       chk('Accel',a.accel,v=>{if(v)a.accel=true;else delete a.accel;touch();})); break;
-    case 'mouse': top.append(sel('Mouse button',['left','right','middle'],a.button,v=>{a.button=v;touch();}),
+    case 'mouse': top.append(sel('Mouse button',MOUSE_BUTTONS,a.button,v=>{a.button=v;touch();}),
       sel('Mouse action',['click','double'],a.action,v=>{a.action=v;touch();})); break;
     case 'switcher': top.append(sel('Switcher direction',[['1','forward'],['-1','backward']],a.dir,v=>{a.dir=+v;touch();}),
       sel('Switcher kind',[['app','apps'],['window','windows']],a.kind,v=>{a.kind=v;touch();})); break;
@@ -1924,6 +2135,7 @@ function actionEditor(a,set,opts){
     case 'numpad': box.append(chk('Send keypad keys (KP0-KP9; Windows needs Num Lock on)',a.keypad,v=>{if(v)a.keypad=true;else delete a.keypad;touch();}),
       h('span',{class:'mut',style:'font-size:12px'},'Opens the rotary numpad: turn to a digit and wait (numpad wait, in Touch zones) or tap. Swipe left Backspace, right Enter, down symbols.')); break;
     case 'home': box.append(h('span',{class:'mut',style:'font-size:12px'},'Goes back to the home screen (stops autoscroll, leaves the numpad).')); break;
+    case 'mouse_mode': box.append(h('span',{class:'mut',style:'font-size:12px'},'Turns mouse mode on or off: the glass becomes a trackpad (tap = click, hold = right click). Edit it on the Mouse layer.')); break;
     case 'shuttle': box.append(shuttleEditor([a])); break;
     case 'macro': {
       const steps=h('div',{class:'sub'});
@@ -2069,9 +2281,58 @@ function renderPanel(){
   pn.classList.toggle('full',!!sub);
   if(selT==='zones') out=[panelTop('Classifier','Touch zones'),...zonesPanel().slice(2)];
   else if(selT==='ring') out=ringPanel();
+  else if(selT==='m_pad'||selT==='m_ring'||selT==='m_knob') out=sub?mousePickerPanel(selT):mousePanel(selT);
   else if(isMode(selT)) out=sub?modePickerPanel(selT):modePanel(selT);
   else out=actionPanel(selT);
   pn.replaceChildren(...out.filter(Boolean));
+}
+// ---- mouse layer inspector (0.17)
+function mousePickerPanel(t){
+  const s=sub.slot,back=()=>{sub=null;renderPanel();};
+  return [panelTop(s.label.toUpperCase()+' · mouse mode','Choose an action',null,{back}),picker(t,s,{after:back})];
+}
+function mousePanel(t){
+  const mv=mouseView(),p=P();
+  if(t==='m_ring') return [panelTop('Mouse mode · ring band','Ring scroll'),
+    mouseRingOn()?null:h('p',{class:'note'},'This profile’s ring mode is Off, so in mouse mode there is no ring band: the whole glass is the trackpad. Pick a ring mode in Ring scroll settings to get ring scrolling back.'),
+    h('p',{class:'hint'},'When the ring mode is on, in mouse mode a touch that lands on the ring band (at or beyond the ring start radius, '+(p.ring_r??72)+' px) and slides around scrolls exactly as on the home screen: same speed, coast and scroll scale. Touches that land inside it are the trackpad.'),
+    h('div',{class:'row'},h('button',{type:'button',onclick:()=>selectTarget('ring')},'Ring scroll settings ›'),
+      h('button',{type:'button',onclick:()=>{zonesOn=true;updZonesBtn();selectTarget('zones',false,true);}},'Ring start radius ›'))];
+  if(t==='m_knob'){
+    const slots=h('div',{class:'slots'});
+    for(const s of slotsFor(t)) slots.append(slotBtn(s,mv.bind[s.k],false,()=>{sub={slot:s};pickQ='';renderPanel();if(isPhone()) $('panel').scrollTop=0;}));
+    return [panelTop('Mouse mode · knob','Knob'),
+      h('p',{class:'hint'},'In mouse mode the knob never moves the cursor. Turning while a finger is on the glass fires the finger-on-glass pair and cancels the touch gesture.'),slots,
+      h('p',{class:'note'},'Knob double-press and triple-click keep their usual jobs in mouse mode (leave mouse mode, quick settings).')];
+  }
+  // trackpad
+  const m=()=>MM();
+  const entry=Object.entries(B()).filter(([,a])=>a&&a.t==='mouse_mode').map(([k])=>k);
+  const out=[panelTop('Mouse mode · glass','Trackpad'),
+    fwBefore017()?h('p',{class:'note'},'This dial runs '+fw+': mouse mode needs firmware 0.17, and the dial rejects a config that uses it. Update the firmware first (More › Firmware).'):null,
+    cfg.touch_lock?h('p',{class:'note'},'Touch lock is on: the dial ignores every touch, in mouse mode too, until it is turned off in quick settings on the dial.'):null,
+    h('p',{class:'hint'},'Turn mouse mode on and off from the knob. '+(mouseRingOn()?'The middle of the glass (inside the ring band) is a trackpad:':'Ring scroll is off for this profile, so the whole glass is a trackpad:')),
+    h('ul',{class:'mlist'},
+      h('li',null,h('b',null,'Tap'),' left click · ',h('b',null,'two taps'),' double click'),
+      h('li',null,h('b',null,'Slide'),' moves the cursor'+(mv.glide?'; resting near the rim keeps it gliding outward':'')),
+      h('li',null,h('b',null,'Still '+mv.swipe_ms+' ms, then swipe'),' one of the 4 zones (fires on lift)'),
+      h('li',null,h('b',null,'Still '+mv.right_ms+' ms'),' right click, at once'),
+      mv.drag?h('li',null,h('b',null,'Tap, then touch and slide'),' drags with the left button held'):null,
+      mouseRingOn()?h('li',null,h('b',null,'Ring band'),' scrolls, as on home'):null)];
+  if(entry.length) out.push(h('p',{class:'note',style:'border-left-color:var(--lime)'},'On / off: '+entry.map(k=>k.replace(/_/g,' ')).join(', ')+'. Home also leaves mouse mode.'));
+  else out.push(h('p',{class:'note'},'Nothing turns mouse mode on. ',h('button',{type:'button',class:'link',onclick:()=>{B().double_click={t:'mouse_mode',label:'Mouse',icon:'mouse'};touch();renderPanel();renderUnder();}},'Bind knob double-press to Mouse')));
+  const clampSw=v=>Math.round(Math.max(100,Math.min(900,Math.min(v,(m().right_ms??300)-41))));
+  out.push(h('div',{class:'sec'},h('h3',null,'Pointer'),
+      slider('m_speed','Pointer speed','Cursor distance per finger distance. Quick settings can change it too.',mv.speed,0.25,4,0.05,v=>{const x=+Math.max(0.25,Math.min(4,v)).toFixed(2);m().speed=x;renderUnder();return x;}),
+      slider('m_accel','Acceleration','0 = none: fast strokes move further.',mv.accel,0,3,0.25,v=>{const x=+Math.max(0,Math.min(3,v)).toFixed(2);m().accel=x;renderUnder();return x;}),
+      h('div',{class:'row'},chk(' Rim glide: a finger resting near the rim keeps the cursor moving',mv.glide,v=>{m().glide=v;touch();renderPanel();})),
+      h('div',{class:'row'},chk(' Tap and drag: tap, then touch again within 200 ms and slide = drag',mv.drag,v=>{m().drag=v;touch();renderPanel();}))),
+    h('div',{class:'sec'},h('h3',null,'Hold timing'),
+      slider('m_swipe','Swipe hold ms','Still this long, then a swipe picks a zone. Must be at least 41 ms below the right click hold.',mv.swipe_ms,100,900,10,v=>{const x=clampSw(v);m().swipe_ms=x;return x;}),
+      slider('m_right','Right click hold ms','Still this long = right click (the ring around the finger fills from the swipe hold to here).',mv.right_ms,200,1000,10,v=>{
+        const x=Math.round(Math.max(200,Math.min(1000,Math.max(v,(m().swipe_ms??200)+41))));m().right_ms=x;return x;})),
+    h('div',{class:'foot'},h('button',{type:'button',class:'link danger',onclick:()=>{const snap=clone(cfg);delete cfg.mouse;touch();renderAll();toast('Mouse mode back to defaults',snap);}},'Reset mouse mode to defaults')));
+  return out;
 }
 function swapRow(t){
   const sw=isSwipe(t), list=sw?SWIPES.filter(s=>!swipeLocked(s[0])).map(s=>[s[0],s[2]]):ZONES.map((z,i)=>['z'+(i+1),'zone '+(i+1)+' ('+z+')']);
@@ -2151,6 +2412,7 @@ function renderMore(){
     h('div',{class:'row'},lab('Profile name',name),lab('Color',color)),
     h('div',{class:'row'},f(cfg,'hold_ms','Hold ms',100,1900,10,450),f(cfg,'switcher_idle_ms','Switcher idle ms',100,5000,10,700)),
     h('div',{class:'row'},f(cfg,'ring_inner','Ring inner px (legacy layouts)',30,119,1,72)),
+    screenRows(),
     h('div',{class:'row'},h('span',{class:'mut'},'LED test'),...[0,1,2,3,4].map(i=>h('button',{type:'button',class:'small ledt',onclick:()=>ledTest(i)},String(i)))),
     cfg.profiles.length>1?h('p',{class:'mut',style:'font-size:12px;margin:4px 0'},'This config has '+cfg.profiles.length+' profiles. The page edits the first one and saves the others unchanged.'):null);
   const L=p.lighting||{}, fx=L.effect??'solid';
@@ -2169,6 +2431,17 @@ function renderMore(){
       lab('Lock color',(()=>{const c=h('input',{type:'color','aria-label':'Lock color',value:L.lock_color??'#ff8000'});c.addEventListener('input',()=>setL('lock_color',c.value));return c;})())));
   renderOther();
 }
+// 0.17 screen extras: sleep (x1), last-actions strip (x2), tick sound (x4), night palette (x7)
+function screenRows(){
+  const sl=Object.assign({},SLEEP_DEF,cfg.sleep||{});
+  const sec=(k,l)=>{const i=num(l,sl[k],0,SLEEP_MAX,10,v=>{v=Math.round(v);if(!(v>=0&&v<=SLEEP_MAX)){i.setAttribute('aria-invalid','true');return;}i.removeAttribute('aria-invalid');
+    cfg.sleep=Object.assign({},SLEEP_DEF,cfg.sleep||{},{[k]:v});touch();});return lab(l,i);};
+  return h('div',{class:'scr'},h('h3',null,'Screen'),
+    h('div',{class:'row'},sec('dim_s','Dim after s'),sec('off_s','Off after s'),h('span',{class:'mut',style:'font-size:12px'},'0 = never; dim is 20% brightness, off turns the LEDs off too; a touch or knob wakes it and fires nothing')),
+    h('div',{class:'row'},chk(' Last 3 actions on home',cfg.recent!==false,v=>{cfg.recent=v;touch();}),
+      chk(' Tick sound',cfg.tick===true,v=>{cfg.tick=v;touch();}),
+      chk(' Night palette (amber, dimmer)',cfg.night===true,v=>{cfg.night=v;touch();})));
+}
 function renderOther(){
   const b=B();
   const evs=Object.keys(b).filter(k=>!COVERED.has(k));
@@ -2179,16 +2452,16 @@ function renderOther(){
     evs.length?null:h('div',{class:'mut',style:'font-size:13px'},'None.'),
     h('div',{class:'row'},pick));
 }
-function renderAll(){renderDial();renderPanel();renderMore();renderLib();}
+function renderAll(){renderDial();renderPanel();renderMore();renderLib();if(window.Backups) Backups.render();if(window.Usage) Usage.render();}
 
 // ---------------------------------------------------------------- wiring
 document.body.append(h('datalist',{id:'keylist'},[...KEYSET].map(k=>h('option',{value:k}))));
 wireDial();
-document.querySelectorAll('[data-go]').forEach(bt=>bt.addEventListener('click',()=>selectTarget(bt.dataset.go,bt.dataset.go==='knob')));
+document.querySelectorAll('[data-go]').forEach(bt=>bt.addEventListener('click',()=>{const g=bt.dataset.go==='knob'&&layer==='mouse'?'m_knob':bt.dataset.go;selectTarget(g,g==='knob'||g==='m_knob');}));
 document.querySelectorAll('[data-layer]').forEach(bt=>bt.addEventListener('click',()=>setLayer(bt.dataset.layer)));
 $('bZones').addEventListener('click',()=>{
   zonesOn=!zonesOn;updZonesBtn();
-  if(zonesOn) selectTarget('zones'); else {if(selT==='zones') selT=layer==='tap'?'center':'rest';renderDial();renderPanel();}
+  if(zonesOn) selectTarget('zones'); else {if(selT==='zones') selT=layer==='tap'?'center':layer==='mouse'?'m_pad':'rest';renderDial();renderPanel();}
 });
 $('libQ').addEventListener('input',renderLib);
 $('placeCancel').onclick=stopPlacing;
@@ -2223,5 +2496,8 @@ say('serial' in navigator?'Editing the Plain HID preset. Connect to load and liv
 </script>
 <script src="drill.js"></script>
 <script src="cheatsheet.js"></script>
+<script src="usage.js"></script>
+<script src="backup.js"></script>
+<script src="tryit.js"></script>
 </body>
 </html>

@@ -416,7 +416,7 @@ function validateConfig(cfg){
   [['brightness',1,100],['led_brightness',0,100],['hold_ms',100,1900],['tap_window_ms',50,1000],
    ['switcher_idle_ms',100,5000],['ring_inner',30,119]].forEach(([k,lo,hi])=>{
     if(!inRange(cfg[k],lo,hi)) errs.push(k+' must be a number from '+lo+' to '+hi);});
-  for(const p of cfg.profiles||[]) if(p.zone_hold_ms!==undefined&&!(Number.isInteger(p.zone_hold_ms)&&(p.zone_hold_ms===0||inRange(p.zone_hold_ms,100,1500)))) errs.push('zone_hold_ms must be 0 or 100 to 1500');
+  for(const p of cfg.profiles||[]) if(p.zone_hold_ms!==undefined&&!(Number.isInteger(p.zone_hold_ms)&&(p.zone_hold_ms===0||inRange(p.zone_hold_ms,250,1500)))) errs.push('zone_hold_ms must be 0 or 250 to 1500');
   if(cfg.numpad_wait_ms!==undefined&&!(Number.isInteger(cfg.numpad_wait_ms)&&inRange(cfg.numpad_wait_ms,100,2000))) errs.push('numpad_wait_ms must be a whole number from 100 to 2000');
   for(const [k,l,d,lo,hi] of FILTERS) if(cfg[k]!==undefined&&!(Number.isInteger(cfg[k])&&inRange(cfg[k],lo,hi))) errs.push(l+' ('+k+') must be a whole number from '+lo+' to '+hi);
   if((cfg.slice_min_ms??40)>=(cfg.slice_max_ms??300)) errs.push('Shortest tap ms must be below Longest tap ms');
@@ -1234,7 +1234,7 @@ function zonesPanel(){
       slider('arm_px','Arm distance','Finger travel before a swipe is armed (lift fires it).',p.arm_px??30,10,80,1,ip('arm_px'),'#e9eee0'),
       slider('cancel_px','Cancel distance','Sliding back this close to where you landed cancels the swipe.',p.cancel_px??15,5,40,1,ip('cancel_px'),'#ff8a80'),
       slider('scroll_lock_ms','Scroll lock ms','After a ring scroll, swipes stay locked this long.',p.scroll_lock_ms??250,0,1000,10,ms(p,'scroll_lock_ms',0,1000)),
-      slider('zone_hold_ms','Zone menu hold ms','Hold still this long and the zone menu opens: swipe to a zone, then turn the knob. 0 = the old way (swipe, keep holding, turn).',p.zone_hold_ms??300,0,1500,10,v=>{v=Math.round(Math.max(0,Math.min(1500,v)));p.zone_hold_ms=v>0&&v<100?100:v;return p.zone_hold_ms;})),
+      slider('zone_hold_ms','Zone menu hold ms','Hold still this long and the zone menu opens: swipe to a zone, then turn the knob. At least 250 (a tap is shorter). 0 = the old way (swipe, keep holding, turn).',p.zone_hold_ms??300,0,1500,10,v=>{v=Math.round(Math.max(0,Math.min(1500,v)));p.zone_hold_ms=v>0&&v<250?250:v;return p.zone_hold_ms;})),
     h('div',{class:'sec'},h('h3',null,'Timing (all profiles)'),
       slider('numpad_wait_ms','Numpad wait ms','On the rotary numpad, the knob-picked digit types after this pause.',cfg.numpad_wait_ms??375,100,2000,10,ms(cfg,'numpad_wait_ms',100,2000)),
       slider('tap_window_ms','Tap window ms','How long a tap waits for a second tap (double tap).',cfg.tap_window_ms??200,50,1000,10,ms(cfg,'tap_window_ms',50,1000)))];
@@ -1252,7 +1252,7 @@ function renderPanel(){
   } else if(/^z\d$/.test(selT)){
     const n=+selT[1];
     out=[...panelHead('Hold, swipe, turn · zone '+n+' ('+ZONES[n-1]+')',(pairName(b,'sector_'+n+'_turn')||'Unbound')+' mode',
-      'Swipe '+ZONES[n-1]+', keep the finger down, then turn the knob. Lifting sends nothing else.'),
+      (P().zone_hold_ms??300)>0?'Rest a finger still until the zone menu opens, swipe '+ZONES[n-1]+', then turn the knob. Lifting sends nothing else.':'Swipe '+ZONES[n-1]+', keep the finger down, then turn the knob. Lifting sends nothing else.'),
       h('div',{class:'sec'},h('h3',null,'Turn mode'),pairEditor('sector_'+n+'_turn',TURN_PICKS)),
       swapRow(selT)];
   } else if(selT==='center'){
@@ -1326,7 +1326,7 @@ function renderMore(){
       const ci=h('input',{type:'color','aria-label':'LED '+i+' color',value:c});
       ci.addEventListener('input',()=>{colors[i]=ci.value;setL('colors',colors.slice());});return ci;})):null,
     h('div',{class:'row'},chk('Click flash',L.click_flash??true,v=>setL('click_flash',v)),chk('Turn sweep',L.turn_sweep,v=>setL('turn_sweep',v)),
-      chk('Ring follow',L.ring_follow,v=>setL('ring_follow',v)),chk('Ring speed',L.ring_speed,v=>setL('ring_speed',v))),
+      chk('Ring follow',L.ring_follow!==false,v=>setL('ring_follow',v)),chk('Ring speed',L.ring_speed,v=>setL('ring_speed',v))),
     h('div',{class:'row'},chk('Caps Lock on LED 0',L.host_locks,v=>setL('host_locks',v)),
       lab('Lock color',(()=>{const c=h('input',{type:'color','aria-label':'Lock color',value:L.lock_color??'#ff8000'});c.addEventListener('input',()=>setL('lock_color',c.value));return c;})())));
   renderOther();

@@ -224,7 +224,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
 <script>
 "use strict";
 // ---------------------------------------------------------------- constants
-const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":200,"switcher_idle_ms":700,"ring_inner":72,"numpad_wait_ms":250,
+const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":200,"switcher_idle_ms":700,"ring_inner":72,"numpad_wait_ms":375,
 "profiles":[{"name":"RaDial","color":"#b6f23a","layout":"swipe8","sectors":0,"center":"gestures","swipe_scroll":false,
 "swipe_r":60,"ring_r":72,"arm_px":30,"cancel_px":15,"scroll_lock_ms":250,"knob_autoscroll":true,
 "bind":{
@@ -1234,7 +1234,7 @@ function zonesPanel(){
       slider('cancel_px','Cancel distance','Sliding back this close to where you landed cancels the swipe.',p.cancel_px??15,5,40,1,ip('cancel_px'),'#ff8a80'),
       slider('scroll_lock_ms','Scroll lock ms','After a ring scroll, swipes stay locked this long.',p.scroll_lock_ms??250,0,1000,10,ms(p,'scroll_lock_ms',0,1000))),
     h('div',{class:'sec'},h('h3',null,'Timing (all profiles)'),
-      slider('numpad_wait_ms','Numpad wait ms','On the rotary numpad, the knob-picked digit types after this pause.',cfg.numpad_wait_ms??250,100,2000,10,ms(cfg,'numpad_wait_ms',100,2000)),
+      slider('numpad_wait_ms','Numpad wait ms','On the rotary numpad, the knob-picked digit types after this pause.',cfg.numpad_wait_ms??375,100,2000,10,ms(cfg,'numpad_wait_ms',100,2000)),
       slider('tap_window_ms','Tap window ms','How long a tap waits for a second tap (double tap).',cfg.tap_window_ms??200,50,1000,10,ms(cfg,'tap_window_ms',50,1000)))];
 }
 function renderPanel(){

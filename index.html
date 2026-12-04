@@ -426,7 +426,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
     </section>
   </div>
 </details>
-<footer>Use desktop Chrome or Edge for USB. Without a dial the page edits the Plain HID preset; Export keeps your work. Close this page or press Disconnect before flashing firmware.</footer>
+<footer>Use desktop Chrome or Edge for USB. Without a dial the page edits the factory config (AJ + AHK); Export keeps your work. Close this page or press Disconnect before flashing firmware.</footer>
 <div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button" id="toastUndo">Undo</button></div>
 <dialog id="dlg" aria-labelledby="dlgT">
   <h2 id="dlgT"></h2>
@@ -441,36 +441,52 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
 <script>
 "use strict";
 // ---------------------------------------------------------------- constants
-const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":200,"switcher_idle_ms":700,"ring_inner":72,"numpad_wait_ms":375,"preset":"Plain HID",
+const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":60,"led_brightness":3,"hold_ms":450,"tap_window_ms":190,"switcher_idle_ms":700,"ring_inner":72,"numpad_wait_ms":250,"preset":"AJ + AHK",
 "profiles":[{"name":"RaDial","color":"#b6f23a","layout":"swipe8","sectors":0,"center":"gestures","swipe_scroll":false,
-"swipe_r":60,"ring_r":72,"arm_px":30,"cancel_px":15,"scroll_lock_ms":250,"knob_autoscroll":true,
+"swipe_r":92,"ring_r":93,"arm_px":30,"cancel_px":15,"scroll_lock_ms":250,"knob_autoscroll":true,
 "bind":{
-"turn_l":{"t":"shuttle","label":"Scroll","icon":"scroll","steps":[2,5,9,15,24,38,60,95,160,300]},
-"turn_r":{"t":"shuttle","label":"Scroll","icon":"scroll","steps":[2,5,9,15,24,38,60,95,160,300]},
+"turn_l":{"t":"key","mods":[],"key":"F14","label":"Fields","icon":"fields"},
+"turn_r":{"t":"key","key":"F15","mods":[],"label":"Fields","icon":"fields"},
 "touch_turn_l":{"t":"consumer","key":"vol_down","label":"Vol","icon":"volume"},
 "touch_turn_r":{"t":"consumer","key":"vol_up","label":"Vol","icon":"volume"},
 "click":{"t":"home","label":"Home","icon":"home"},
-"double_click":{"t":"mouse_mode","label":"Mouse","icon":"mouse"},
+"tap":{"t":"key","key":"F13","mods":[],"label":"Dictate","icon":"mic"},
 "double_tap":{"t":"numpad","label":"Numpad","icon":"numpad"},
-"triple_click":{"t":"quick","label":"Settings","icon":"custom"},
-"swipe_u":{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},
-"swipe_ur":{"t":"macro","label":"Del line","icon":"dellin","steps":[{"t":"key","key":"Home"},{"t":"key","mods":["shift"],"key":"End"},{"t":"key","key":"Delete"}]},
-"swipe_r":{"t":"key","mods":["alt"],"key":"Right","label":"Fwd","icon":"fwd"},
+"swipe_r":{"t":"os","mac":{"t":"switcher","dir":1,"kind":"app"},"win":{"t":"key","mods":["ctrl"],"key":"F15"},"label":"Next","icon":"fwd"},
 "swipe_dr":{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},
 "swipe_d":{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},
 "swipe_dl":{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},
-"swipe_l":{"t":"key","mods":["alt"],"key":"Left","label":"Back","icon":"back"},
-"swipe_ul":{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"},
+"swipe_l":{"t":"os","mac":{"t":"switcher","dir":-1,"kind":"app"},"win":{"t":"key","mods":[],"key":"F14"},"label":"Prev","icon":"back"},
 "sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs","icon":"tabs"},
 "sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs","icon":"tabs"},
-"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields","icon":"fields"},
-"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields","icon":"fields"},
+"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Edit","icon":"fields"},
+"sector_2_turn_r":{"t":"key","key":"Tab","label":"Edit","mods":[],"icon":"fields"},
+"sector_2_click":{"t":"arrows","label":"Arrows","icon":"arrows"},
 "sector_3_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom","icon":"zoom"},
 "sector_3_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom","icon":"zoom"},
 "sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps","icon":"apps"},
-"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps","icon":"apps"}},
-"ring":{"mode":"scroll_v","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true},
-"lighting":{"effect":"solid","ring_follow":true,"click_flash":true,"host_locks":true}}]};  // = configs/plain-hid.json "config"
+"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps","icon":"apps"},
+"swipe_ul":{"t":"key","key":"F7","mods":[],"label":"F7","icon":"custom"},
+"swipe_ur":{"t":"key","key":"F8","mods":[],"label":"F8","icon":"custom"},
+"swipe_u":{"t":"key","key":"F12","mods":[],"label":"Local","icon":"custom"},
+"double_click":{"t":"mouse_mode","label":"Mouse","icon":"mouse"},
+"triple_click":{"t":"quick","label":"Settings","icon":"custom"}},
+"ring":{"mode":"scroll_v","sensitivity":1,"inertia":3,"direction":1,"adaptive":true,"step_deg":15,"accel":1.5},
+"lighting":{"effect":"solid","click_flash":true,"host_locks":true,"ring_speed":true,"turn_sweep":true,"ring_follow":true}}],
+"night":true,
+"mouse":{"speed":1,"accel":0.5,"glide":true,"drag":true,"right_ms":750,"swipe_ms":250,
+"bind":{
+"swipe_u":{"t":"key","key":"Enter","label":"Enter","icon":"enter","mods":[]},
+"swipe_r":{"t":"mouse","button":"forward","action":"click","label":"Fwd","icon":"fwd"},
+"swipe_d":{"t":"key","key":"Esc","label":"Esc","icon":"close"},
+"swipe_l":{"t":"mouse","button":"back","action":"click","label":"Back","icon":"back"},
+"turn_l":{"t":"wheel","v":0,"h":-1,"label":"Sideways","icon":"scroll_h"},
+"turn_r":{"t":"wheel","v":0,"h":1,"label":"Sideways","icon":"scroll_h"},
+"touch_turn_l":{"t":"key","key":"Left","label":"Left","icon":"arrows"},
+"touch_turn_r":{"t":"key","key":"Right","label":"Right","icon":"arrows"},
+"press_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields","icon":"fields"},
+"press_turn_r":{"t":"key","key":"Tab","label":"Fields","icon":"fields"},
+"click":{"t":"mouse","button":"middle","action":"click","label":"Middle","icon":"mouse"}}}};  // = configs/aj-ahk.json "config" (= src/config.cpp FACTORY)
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 const MODS=['ctrl','shift','alt','gui','primary'];          // storage order (same as the old page)
@@ -497,9 +513,9 @@ const MAX_PROFILES=8, MAX_STEPS=8, MAX_BYTES=16*1024, SHUTTLE_MIN=0.5, SHUTTLE_M
 const DEFAULT_STEPS=[2,5,9,15,24,38,60,95,160,300];
 const TYPE_NAME={none:'Nothing',key:'Key',consumer:'Media key',os:'Per OS (Mac / Win)',switcher:'App switcher',macro:'Macro',
   shuttle:'Autoscroll',home:'Home screen',numpad:'Numpad',wheel:'Wheel',mouse:'Mouse button',profile:'Profile switch',delay:'Delay',quick:'Quick settings',tour:'Tour',
-  mouse_mode:'Mouse mode'};
+  mouse_mode:'Mouse mode',arrows:'Arrows screen'};
 const MOUSE_BUTTONS=['left','right','middle','back','forward'];   // back / forward = HID buttons 4 and 5 (0.17)
-const TOP_TYPES=['key','consumer','os','switcher','macro','shuttle','home','numpad','wheel','mouse','mouse_mode','none'];
+const TOP_TYPES=['key','consumer','os','switcher','macro','shuttle','home','numpad','arrows','wheel','mouse','mouse_mode','none'];
 const EXTRA_TYPES=['profile'];   // kept for old configs
 
 const SWIPES=[['swipe_u','Swipe up','12 o\'clock'],['swipe_ur','Swipe up-right','1:30'],['swipe_r','Swipe right','3 o\'clock'],
@@ -540,7 +556,7 @@ const TURN_PICKS=[
 
 // ---------------------------------------------------------------- 0.17 mouse mode + extras (docs/contract-0.17.md)
 // Top-level "mouse" block; missing keys load as these defaults on the dial, so the page shows them the same way.
-const MOUSE_DEF={speed:1.0,accel:1.0,glide:true,drag:true,right_ms:300,swipe_ms:200};
+const MOUSE_DEF={speed:1.0,accel:0.6,glide:true,drag:true,right_ms:750,swipe_ms:250};   // 0.18 defaults
 const MOUSE_SLOTS=[['swipe_u','Swipe up'],['swipe_r','Swipe right'],['swipe_d','Swipe down'],['swipe_l','Swipe left'],
   ['turn_l','Turn left ⟲'],['turn_r','Turn right ⟳'],['touch_turn_l','Finger on glass + turn left ⟲'],['touch_turn_r','Finger on glass + turn right ⟳'],
   ['press_turn_l','Press and hold + turn left ⟲'],['press_turn_r','Press and hold + turn right ⟳'],['click','Knob click']];
@@ -550,10 +566,10 @@ const MOUSE_BIND_DEF = {"swipe_u":{"t":"key","key":"Enter","label":"Enter","icon
   "swipe_r":{"t":"mouse","button":"forward","action":"click","label":"Fwd","icon":"fwd"},
   "swipe_d":{"t":"key","key":"Esc","label":"Esc","icon":"close"},
   "swipe_l":{"t":"mouse","button":"back","action":"click","label":"Back","icon":"back"},
-  "turn_l":{"t":"key","key":"Left","label":"Left","icon":"arrows"},
-  "turn_r":{"t":"key","key":"Right","label":"Right","icon":"arrows"},
-  "touch_turn_l":{"t":"key","key":"Up","label":"Up","icon":"up"},
-  "touch_turn_r":{"t":"key","key":"Down","label":"Down","icon":"down"},
+  "turn_l":{"t":"wheel","v":0,"h":-1,"label":"Sideways","icon":"scroll_h"},
+  "turn_r":{"t":"wheel","v":0,"h":1,"label":"Sideways","icon":"scroll_h"},
+  "touch_turn_l":{"t":"key","key":"Left","label":"Left","icon":"arrows"},
+  "touch_turn_r":{"t":"key","key":"Right","label":"Right","icon":"arrows"},
   "press_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields","icon":"fields"},
   "press_turn_r":{"t":"key","key":"Tab","label":"Fields","icon":"fields"},
   "click":{"t":"mouse","button":"middle","action":"click","label":"Middle","icon":"mouse"}};  // MOUSE_BIND_DEF end
@@ -573,7 +589,8 @@ function validateMouse(m,errs){
   for(const k of ['glide','drag']) if(m[k]!==undefined&&typeof m[k]!=='boolean') bad('mouse.'+k+' must be true or false');
   if(m.right_ms!==undefined&&!(Number.isInteger(m.right_ms)&&inRange(m.right_ms,200,1000))) bad('right click hold (mouse.right_ms) must be a whole number from 200 to 1000');
   if(m.swipe_ms!==undefined&&!(Number.isInteger(m.swipe_ms)&&inRange(m.swipe_ms,100,900))) bad('swipe hold (mouse.swipe_ms) must be a whole number from 100 to 900');
-  const sw=m.swipe_ms??MOUSE_DEF.swipe_ms, rt=m.right_ms??MOUSE_DEF.right_ms;
+  // both set only (as the firmware): with one missing the dial keeps swipe_ms below right_ms - 40 itself
+  const sw=m.swipe_ms, rt=m.right_ms;
   if(typeof sw==='number'&&typeof rt==='number'&&!(sw<rt-40)) bad('swipe hold (mouse.swipe_ms) must be at least 41 ms shorter than the right click hold (mouse.right_ms)');
   if(m.bind!==undefined){
     if(!m.bind||typeof m.bind!=='object'||Array.isArray(m.bind)){bad('mouse.bind must be an object');return;}
@@ -592,6 +609,7 @@ function newAction(t){
     case 'wheel': return {t,v:-3,h:0};
     case 'mouse': return {t,button:'left',action:'click'};
     case 'mouse_mode': return {t,label:'Mouse',icon:'mouse'};
+    case 'arrows': return {t,label:'Arrows',icon:'arrows'};
     case 'switcher': return {t,dir:1,kind:'app'};
     case 'macro': return {t,steps:[]};
     case 'profile': return {t,dir:1};
@@ -648,6 +666,7 @@ function validateAction(a,path,inMacro,errs,inOs){
     case 'home': case 'none': break;
     case 'quick': case 'tour': if(inMacro) bad(a.t+' cannot be in a macro'); break;   // 0.16 contract
     case 'mouse_mode': if(inMacro) bad('mouse mode cannot be in a macro'); break;   // 0.17 contract
+    case 'arrows': if(inMacro) bad('the arrows screen cannot be in a macro'); break;   // 0.18 contract
     case 'numpad':
       if(inMacro) bad('numpad cannot be in a macro');
       else if(a.keypad!==undefined&&typeof a.keypad!=='boolean') bad('numpad keypad must be on or off');
@@ -746,7 +765,7 @@ function cat(a){
   switch(a.t){
     case 'os': return cat(a[cfg.host==='mac'?'mac':'win']);
     case 'consumer': return 'media';
-    case 'numpad': return 'fn';
+    case 'numpad': case 'arrows': return 'fn';
     case 'macro': return 'edit';
     case 'delay': return 'none';
     case 'key': {
@@ -768,6 +787,7 @@ function shortLabel(a){
     case 'home': return 'Home';
     case 'mouse_mode': return 'Mouse';
     case 'numpad': return 'Numpad';
+    case 'arrows': return 'Arrows';
     case 'shuttle': return 'Scroll';
     case 'profile': return a.dir>0?'Prof >':'< Prof';
     case 'consumer': return {vol_up:'Vol+',vol_down:'Vol-',play_pause:'Play',mute:'Mute',next:'Next',prev:'Prev'}[a.key]||a.key;
@@ -837,19 +857,28 @@ function say(text,cls){const m=$('msg');m.textContent=text;m.className=cls||'';}
 function showErrors(list){const u=$('errs');u.replaceChildren(...list.map(t=>h('li',null,t)));u.hidden=!list.length;}
 // A 0.16 dial rejects the whole config ("unknown action type") for the 0.17 actions: mouse_mode and the back / forward
 // mouse buttons in a profile binding (it ignores the top-level mouse / sleep / tick keys). Gate them on the fw version.
-function fwBefore017(){const m=/^dftc-(\d+)\.(\d+)/.exec(conn==='serial'?fw:'');return !!m&&(+m[1]*1000+ +m[2])<17;}
-function needs017(c){
+function fwBefore(minor){const m=/^dftc-(\d+)\.(\d+)/.exec(conn==='serial'?fw:'');return !!m&&(+m[1]*1000+ +m[2])<minor;}
+function fwBefore017(){return fwBefore(17);}
+// 0.18: the arrows screen action is new too: a 0.17 dial rejects it the same way.
+// needsFw(c, 18): the first 0.18-only action in the profiles or mouse.bind; needsFw(c, 17): the first 0.17-or-newer
+// one in the profiles (a 0.16 dial ignores the mouse block).
+function needsFw(c,minor){
   let hit=null;
   const walk=v=>{if(hit||!v||typeof v!=='object') return;if(Array.isArray(v)){v.forEach(walk);return;}
-    if(v.t==='mouse_mode') hit='mouse mode';else if(v.t==='mouse'&&(v.button==='back'||v.button==='forward')) hit='the '+v.button+' mouse button';
+    if(v.t==='arrows') hit='the arrows screen';
+    else if(minor<18&&v.t==='mouse_mode') hit='mouse mode';
+    else if(minor<18&&v.t==='mouse'&&(v.button==='back'||v.button==='forward')) hit='the '+v.button+' mouse button';
     else Object.values(v).forEach(walk);};
   for(const p of (c&&c.profiles)||[]) walk(p.bind);
+  if(minor===18&&c&&c.mouse&&typeof c.mouse==='object') walk(c.mouse.bind);   // a 0.17 dial checks mouse.bind too
   return hit;
 }
 function fwGate(c){
-  if(!fwBefore017()) return null;
-  const n=needs017(c);
-  return n?'This dial runs '+fw+': '+n+' needs firmware 0.17. Update the firmware (More › Firmware), or take '+n+' out of the profile to send this config.':null;
+  const minor=fwBefore(17)?17:fwBefore(18)?18:0;
+  const n=minor?needsFw(c,minor):null;
+  if(!n) return null;
+  const need=n==='the arrows screen'?'0.18':'0.17';
+  return 'This dial runs '+fw+': '+n+' needs firmware '+need+'. Update the firmware (More › Firmware), or take '+n+' out of the profile to send this config.';
 }
 function touch(){dirty=true;exportedClean=false;updateUI();renderDial();scheduleLive();}
 // Live apply: push the edited config to the dial without saving it to flash (set with persist:false).
@@ -991,9 +1020,9 @@ function startDemoTimer(){
   },900);
 }
 async function startDemo(){
-  if(dirty&&!confirm('Demo mode starts from the factory config (Plain HID). Discard your edits?')) return;
+  if(dirty&&!confirm('Demo mode starts from the factory config (AJ + AHK). Discard your edits?')) return;
   demoStored=clone(DEFAULT_CONFIG);conn='demo';fw='';
-  loadConfig(clone(demoStored));updateUI();say('Demo mode: the Plain HID factory config is loaded. Live apply and Save are simulated.');
+  loadConfig(clone(demoStored));updateUI();say('Demo mode: the AJ + AHK factory config is loaded. Live apply and Save are simulated.');
 }
 
 // ---------------------------------------------------------------- device commands
@@ -1223,8 +1252,9 @@ function iconG(n,x,y,size,col,paths){
 function hexA(c,a){const n=parseInt(String(c).slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
 
 // ---------------------------------------------------------------- presets (embedded copies of configs/*.json; tools/check_factory.py checks them)
-const AHK_PRESET = {"radial_preset":1,"name":"AJ + AHK","config":
-{"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":200,"switcher_idle_ms":700,"ring_inner":72,"numpad_wait_ms":375,"preset":"AJ + AHK",
+const AHK_PRESET = {"radial_preset":1,"name":"AJ + AHK","config":DEFAULT_CONFIG};  // = configs/aj-ahk.json (the factory)
+const PLAIN_PRESET = {"radial_preset":1,"name":"Plain HID","config":
+{"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":200,"switcher_idle_ms":700,"ring_inner":72,"numpad_wait_ms":375,"preset":"Plain HID",
 "profiles":[{"name":"RaDial","color":"#b6f23a","layout":"swipe8","sectors":0,"center":"gestures","swipe_scroll":false,
 "swipe_r":60,"ring_r":72,"arm_px":30,"cancel_px":15,"scroll_lock_ms":250,"knob_autoscroll":true,
 "bind":{
@@ -1234,16 +1264,15 @@ const AHK_PRESET = {"radial_preset":1,"name":"AJ + AHK","config":
 "touch_turn_r":{"t":"consumer","key":"vol_up","label":"Vol","icon":"volume"},
 "click":{"t":"home","label":"Home","icon":"home"},
 "double_click":{"t":"mouse_mode","label":"Mouse","icon":"mouse"},
-"tap":{"t":"key","key":"F14","icon":"custom"},
 "double_tap":{"t":"numpad","label":"Numpad","icon":"numpad"},
 "triple_click":{"t":"quick","label":"Settings","icon":"custom"},
 "swipe_u":{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},
 "swipe_ur":{"t":"macro","label":"Del line","icon":"dellin","steps":[{"t":"key","key":"Home"},{"t":"key","mods":["shift"],"key":"End"},{"t":"key","key":"Delete"}]},
-"swipe_r":{"t":"key","key":"F15","icon":"custom"},
+"swipe_r":{"t":"key","mods":["alt"],"key":"Right","label":"Fwd","icon":"fwd"},
 "swipe_dr":{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},
 "swipe_d":{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},
 "swipe_dl":{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},
-"swipe_l":{"t":"key","key":"F13","icon":"custom"},
+"swipe_l":{"t":"key","mods":["alt"],"key":"Left","label":"Back","icon":"back"},
 "swipe_ul":{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"},
 "sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs","icon":"tabs"},
 "sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs","icon":"tabs"},
@@ -1254,13 +1283,14 @@ const AHK_PRESET = {"radial_preset":1,"name":"AJ + AHK","config":
 "sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps","icon":"apps"},
 "sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps","icon":"apps"}},
 "ring":{"mode":"scroll_v","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true},
-"lighting":{"effect":"solid","ring_follow":true,"click_flash":true,"host_locks":true}}]}};  // = configs/aj-ahk.json
+"lighting":{"effect":"solid","ring_follow":true,"click_flash":true,"host_locks":true}}]}};  // = configs/plain-hid.json
 const PRESETS=[
-  {name:'Plain HID',sub:'factory · Windows shortcuts only',file:{radial_preset:1,name:'Plain HID',config:DEFAULT_CONFIG}},
-  {name:'AJ + AHK',sub:'F13-F24 for the AHK script',file:AHK_PRESET}];
+  {name:'AJ + AHK',sub:'factory · F-keys for the AHK script',file:AHK_PRESET},
+  {name:'Plain HID',sub:'Windows shortcuts only, no AHK needed',file:PLAIN_PRESET}];
 const shippedPreset=name=>PRESETS.find(p=>p.name===name)||null;
 // A preset carries profile 0 (bindings, layout, timing); device settings and the other profiles stay as they are.
-// 0.17: screen sleep, recent strip, tick, night and the mouse-mode block are device settings too (the shipped presets have none).
+// 0.17: screen sleep, recent strip, tick, night and the mouse-mode block are device settings too (0.18: the AJ + AHK
+// factory carries night and a mouse block; applying a preset still keeps the dial's own).
 const DEVICE_KEYS=['host','brightness','led_brightness','scroll_scale','touch_lock','tour_done','led_offset_deg','led_reverse','sleep','recent','tick','night','mouse'];
 function presetOnto(pc,cur){
   const c=clone(pc);
@@ -1300,7 +1330,8 @@ const LIBRARY=[
   KM('Volume','volume',CON('vol_down'),CON('vol_up'),CON('mute')),
   KM('Undo/Redo','undo',K('Z',['primary']),{t:'os',mac:K('Z',['gui','shift']),win:K('Y',['ctrl'])},null,'scrub through undo history'),
   KM('Page up/dn','pageud',K('PageUp'),K('PageDown')),
-  KM('Arrows','arrows',K('Left'),K('Right')),
+  KM('Arrows','arrows',K('Left'),K('Right'),null,'turn = Left / Right. For all four arrows by swipe, bind the Arrows screen (dial) action to a zone click'),
+  KM('Sideways','scroll_h',{t:'wheel',v:0,h:-1},{t:'wheel',v:0,h:1},null,'sideways scroll: the horizontal wheel, turn right scrolls right'),
   KM('Window snap','snap',K('Left',['gui']),K('Right',['gui'])),
   KM('Brightness','bright',K('F14'),K('F15'),null,'F14 / F15: screen brightness on a Mac; on Windows map them in AHK'),
   KM('Media','media',CON('prev'),CON('next'),CON('play_pause')),
@@ -1353,7 +1384,8 @@ const CATALOG=[
   A('Home screen (dial)',{t:'home'},'dial','home','Home'),A('Rotary numpad (dial)',{t:'numpad'},'dial','numpad','Numpad'),
   A('Autoscroll (turn slots)',{t:'shuttle',steps:DEFAULT_STEPS.slice()},'dial','scroll','Scroll'),
   A('Quick settings (dial)',{t:'quick'},'dial','custom','Settings'),A('Tour (dial)',{t:'tour'},'dial','custom','Tour'),
-  A('Mouse mode on / off (dial)',{t:'mouse_mode'},'dial','mouse','Mouse')];
+  A('Mouse mode on / off (dial)',{t:'mouse_mode'},'dial','mouse','Mouse'),
+  A('Arrows screen (dial)',{t:'arrows'},'dial','arrows','Arrows')];
 const bare=a=>{if(!a) return a;const x=clone(a);delete x.label;delete x.icon;return x;};
 const normMods=a=>{const x=bare(a);if(x&&Array.isArray(x.mods)) x.mods=[...x.mods].sort();return x;};   // modifier order does not matter
 function catalogMatch(a){if(!a||a.t==='none') return null;const s=stable(normMods(a));return CATALOG.find(c=>stable(normMods(c.a))===s)||null;}
@@ -1382,6 +1414,7 @@ function capsOf(a){
   if(a.t==='quick') return ['Quick settings'];
   if(a.t==='tour') return ['Tour'];
   if(a.t==='mouse_mode') return ['Mouse mode'];
+  if(a.t==='arrows') return ['Arrows screen'];
   if(a.t==='mouse') return [{left:'Left',right:'Right',middle:'Middle',back:'Back',forward:'Forward'}[a.button]+(a.action==='double'?' double':'')+' click'];
   return [shortLabel(bare(a))];
 }
@@ -1404,8 +1437,10 @@ const MZ={m_u:['swipe_u',0,'up'],m_r:['swipe_r',90,'right'],m_d:['swipe_d',180,'
 const isMouseT=t=>/^m_/.test(t);
 const mouseAct=k=>mouseView().bind[k];
 // the mouse block written out in full (all defaults) before an edit; flatCfg treats missing keys as their defaults
-function MM(){const v=mouseView();cfg.mouse=Object.assign(cfg.mouse&&typeof cfg.mouse==='object'?cfg.mouse:{},Object.fromEntries(Object.keys(MOUSE_DEF).map(k=>[k,v[k]])));cfg.mouse.bind=Object.assign(clone(MOUSE_BIND_DEF),cfg.mouse.bind||{});return cfg.mouse;}
-const MB=()=>MM().bind;
+// the stored mouse block, for writing ONE edited key: never copies the defaults in (a stored default would pin it, and
+// the dial could not move it on: 0.17's page did that, src/config.cpp migrateMouse017 undoes it on 0.18)
+function MM(){if(!cfg.mouse||typeof cfg.mouse!=='object'||Array.isArray(cfg.mouse)) cfg.mouse={};return cfg.mouse;}
+const MB=()=>{const m=MM();if(!m.bind||typeof m.bind!=='object'||Array.isArray(m.bind)) m.bind={};return m.bind;};
 const TARGETS=()=>layer==='tap'?TAP_TARGETS:layer==='mouse'?MOUSE_TARGETS:MODE_TARGETS;
 const CLOCK=['12 o’clock','3 o’clock','6 o’clock','9 o’clock'];
 const isZone=t=>/^z\d$/.test(t), isSwipe=t=>/^swipe_/.test(t);
@@ -2135,6 +2170,7 @@ function actionEditor(a,set,opts){
     case 'numpad': box.append(chk('Send keypad keys (KP0-KP9; Windows needs Num Lock on)',a.keypad,v=>{if(v)a.keypad=true;else delete a.keypad;touch();}),
       h('span',{class:'mut',style:'font-size:12px'},'Opens the rotary numpad: turn to a digit and wait (numpad wait, in Touch zones) or tap. Swipe left Backspace, right Enter, down symbols.')); break;
     case 'home': box.append(h('span',{class:'mut',style:'font-size:12px'},'Goes back to the home screen (stops autoscroll, leaves the numpad).')); break;
+    case 'arrows': box.append(h('span',{class:'mut',style:'font-size:12px'},'Opens the arrows screen: swipe up / right / down / left = that arrow key (hold to repeat), tap = Enter, knob turn = Up / Down. Double tap or a knob click goes back; a knob triple-click opens quick settings.')); break;
     case 'mouse_mode': box.append(h('span',{class:'mut',style:'font-size:12px'},'Turns mouse mode on or off: the glass becomes a trackpad (tap = click, hold = right click). Edit it on the Mouse layer.')); break;
     case 'shuttle': box.append(shuttleEditor([a])); break;
     case 'macro': {
@@ -2302,7 +2338,7 @@ function mousePanel(t){
     const slots=h('div',{class:'slots'});
     for(const s of slotsFor(t)) slots.append(slotBtn(s,mv.bind[s.k],false,()=>{sub={slot:s};pickQ='';renderPanel();if(isPhone()) $('panel').scrollTop=0;}));
     return [panelTop('Mouse mode · knob','Knob'),
-      h('p',{class:'hint'},'In mouse mode the knob never moves the cursor. Turning while a finger is on the glass fires the finger-on-glass pair and cancels the touch gesture.'),slots,
+      h('p',{class:'hint'},'In mouse mode the knob never moves the cursor. Turning while a finger is on the glass fires the finger-on-glass pair and cancels the touch gesture. By default turning scrolls sideways (turn right = scroll right), a finger on the glass + turn sends Left / Right, and press and hold + turn steps through fields (Tab / Shift+Tab).'),slots,
       h('p',{class:'note'},'Knob double-press and triple-click keep their usual jobs in mouse mode (leave mouse mode, quick settings).')];
   }
   // trackpad
@@ -2313,7 +2349,7 @@ function mousePanel(t){
     cfg.touch_lock?h('p',{class:'note'},'Touch lock is on: the dial ignores every touch, in mouse mode too, until it is turned off in quick settings on the dial.'):null,
     h('p',{class:'hint'},'Turn mouse mode on and off from the knob. '+(mouseRingOn()?'The middle of the glass (inside the ring band) is a trackpad:':'Ring scroll is off for this profile, so the whole glass is a trackpad:')),
     h('ul',{class:'mlist'},
-      h('li',null,h('b',null,'Tap'),' left click · ',h('b',null,'two taps'),' double click'),
+      h('li',null,h('b',null,'Tap'),' left click, sent as you lift · ',h('b',null,'two taps'),' double click'),
       h('li',null,h('b',null,'Slide'),' moves the cursor'+(mv.glide?'; resting near the rim keeps it gliding outward':'')),
       h('li',null,h('b',null,'Still '+mv.swipe_ms+' ms, then swipe'),' one of the 4 zones (fires on lift)'),
       h('li',null,h('b',null,'Still '+mv.right_ms+' ms'),' right click, at once'),
@@ -2321,16 +2357,16 @@ function mousePanel(t){
       mouseRingOn()?h('li',null,h('b',null,'Ring band'),' scrolls, as on home'):null)];
   if(entry.length) out.push(h('p',{class:'note',style:'border-left-color:var(--lime)'},'On / off: '+entry.map(k=>k.replace(/_/g,' ')).join(', ')+'. Home also leaves mouse mode.'));
   else out.push(h('p',{class:'note'},'Nothing turns mouse mode on. ',h('button',{type:'button',class:'link',onclick:()=>{B().double_click={t:'mouse_mode',label:'Mouse',icon:'mouse'};touch();renderPanel();renderUnder();}},'Bind knob double-press to Mouse')));
-  const clampSw=v=>Math.round(Math.max(100,Math.min(900,Math.min(v,(m().right_ms??300)-41))));
+  const clampSw=v=>Math.round(Math.max(100,Math.min(900,Math.min(v,(m().right_ms??MOUSE_DEF.right_ms)-41))));
   out.push(h('div',{class:'sec'},h('h3',null,'Pointer'),
       slider('m_speed','Pointer speed','Cursor distance per finger distance. Quick settings can change it too.',mv.speed,0.25,4,0.05,v=>{const x=+Math.max(0.25,Math.min(4,v)).toFixed(2);m().speed=x;renderUnder();return x;}),
-      slider('m_accel','Acceleration','0 = none: fast strokes move further.',mv.accel,0,3,0.25,v=>{const x=+Math.max(0,Math.min(3,v)).toFixed(2);m().accel=x;renderUnder();return x;}),
+      slider('m_accel','Acceleration','0 = none: fast strokes move further.',mv.accel,0,3,0.1,v=>{const x=+Math.max(0,Math.min(3,v)).toFixed(2);m().accel=x;renderUnder();return x;}),
       h('div',{class:'row'},chk(' Rim glide: a finger resting near the rim keeps the cursor moving',mv.glide,v=>{m().glide=v;touch();renderPanel();})),
       h('div',{class:'row'},chk(' Tap and drag: tap, then touch again within 200 ms and slide = drag',mv.drag,v=>{m().drag=v;touch();renderPanel();}))),
     h('div',{class:'sec'},h('h3',null,'Hold timing'),
       slider('m_swipe','Swipe hold ms','Still this long, then a swipe picks a zone. Must be at least 41 ms below the right click hold.',mv.swipe_ms,100,900,10,v=>{const x=clampSw(v);m().swipe_ms=x;return x;}),
       slider('m_right','Right click hold ms','Still this long = right click (the ring around the finger fills from the swipe hold to here).',mv.right_ms,200,1000,10,v=>{
-        const x=Math.round(Math.max(200,Math.min(1000,Math.max(v,(m().swipe_ms??200)+41))));m().right_ms=x;return x;})),
+        const x=Math.round(Math.max(200,Math.min(1000,Math.max(v,(m().swipe_ms??MOUSE_DEF.swipe_ms)+41))));m().right_ms=x;return x;})),
     h('div',{class:'foot'},h('button',{type:'button',class:'link danger',onclick:()=>{const snap=clone(cfg);delete cfg.mouse;touch();renderAll();toast('Mouse mode back to defaults',snap);}},'Reset mouse mode to defaults')));
   return out;
 }
@@ -2491,7 +2527,7 @@ $('logClear').onclick=()=>$('log').replaceChildren();
 $('live').onchange=()=>{if($('live').checked&&dirty) scheduleLive();};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 renderAll();updateUI();
-say('serial' in navigator?'Editing the Plain HID preset. Connect to load and live-edit your dial, or try Demo.':
+say('serial' in navigator?'Editing the factory config (AJ + AHK). Connect to load and live-edit your dial, or try Demo.':
   'This browser has no Web Serial. You can still edit and Export; use desktop Chrome or Edge to talk to the dial.');
 </script>
 <script src="drill.js"></script>

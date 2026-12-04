@@ -61,6 +61,7 @@ function keyText(a){
     case 'shuttle': return 'Autoscroll';
     case 'home': return 'Home screen';
     case 'numpad': return 'Numpad screen';
+    case 'arrows': return 'Arrows screen';
     case 'quick': return 'Quick settings';
     case 'tour': return 'Tour';
     case 'wheel': return 'Wheel '+(a.v?(a.v>0?'up ':'down ')+Math.abs(a.v):(a.h>0?'right ':'left ')+Math.abs(a.h));

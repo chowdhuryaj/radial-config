@@ -7,9 +7,11 @@
 //    12 px decide), still (under 12 px) for zone_hold_ms = zone menu (swipe to a zone, then the knob turn runs its
 //    mode), rest + turn. Mirrors src/engine/engine.cpp radialMove / endTouch / tapEnd (test/test_tryit pins them).
 //  - Mouse layer = mouse mode (src/engine/mouse.cpp): ring band (only when the profile's ring mode is not off) = ring
-//    scroll as on home; inside it tap = left click, two taps = double click, slide = cursor (rim glide), still
+//    scroll as on home; inside it tap = left click at once on lift (two taps = two clicks, the computer's double
+//    click; 0.18), slide = cursor (rim glide), still
 //    swipe_ms then swipe = one of 4 zones (the profile's arm_px / cancel_px; the arm sticks, a cancel is final), still
-//    right_ms (within 6 px) = right click (lifted still before it = a slow tap, left click), tap then touch and slide = drag. No ring taps anywhere. Touch lock = no touch.
+//    right_ms (within 6 px) = right click (lifted still before it = a slow tap, left click), tap then touch near it and
+//    slide = drag; a touch under 180 ms that stayed within 8 px is a tap even if it rolled past 3 px. No ring taps anywhere. Touch lock = no touch.
 // The overlay svg (#tryov) sits on top of the dial drawing with the same viewBox (1 unit = 1 px of the 240 px glass).
 (function () {
   'use strict';
@@ -20,6 +22,7 @@
   const ZN = ['up', 'right', 'down', 'left'], MZEV = ['swipe_u', 'swipe_r', 'swipe_d', 'swipe_l'];
   const MOVE = 12, DECIDE = 12;   // home: TAP_MOVE_PX (a tap / zone menu rest moves less), ring/swipe decision travel (px)
   const M_STILL = 3, M_SLOP = 6, M_DRAG_MS = 200, RIM = 12;   // mouse mode: MOVE_PX before swipe_ms, HOLD_SLOP_PX after
+  const M_TAP_MS = 180, M_TAP_SLOP = 8, M_DRAG_NEAR = 25;   // Mouse::TAP_MS / TAP_SLOP_PX (a short rolled tap clicks), DRAG_NEAR_PX
   const LIME = '#b6f23a', AMB = '#ffb547', RED = '#ff8a80';
 
   const isMouse = () => layer === 'mouse';
@@ -52,7 +55,8 @@
       menu: false, movedEarly: false, everArmed: false, cancel: false, moved: false, ang: 0, lastA: deg(q.x, q.y), fired: null, mouse: isMouse(), p: P0, mv: mouseView(),
       dragOK: false };
     if (tch.mouse) {
-      tch.dragOK = tch.mv.drag && lastTap && lastTap.mouse && t - lastTap.t <= M_DRAG_MS;
+      tch.dragOK = tch.mv.drag && lastTap && lastTap.mouse && t - lastTap.t <= M_DRAG_MS &&
+        Math.hypot(q.x - lastTap.x, q.y - lastTap.y) <= M_DRAG_NEAR;   // near the tap only
       if (P0.ringOn && r0 >= P0.rr) tch.kind = 'ring';   // ring off: the whole glass is the trackpad
     } else if (r0 >= P0.rr) tch.kind = 'ring';
     else if (r0 <= P0.sr) tch.kind = 'swipe';
@@ -191,18 +195,24 @@
     switch (t.kind) {
       case 'ring': return t.maxd < MOVE && Math.abs(t.ang) < 8 ? 'Tap on the ring band: nothing (only touches inside the ring are the trackpad)' : ringText(t).fire;
       case 'drag': lastTap = null; return 'Drag (left button held) → released on lift';
-      case 'cursor': lastTap = null; return 'Cursor moved' + (t.glide ? ', glided at the rim' : '');
+      case 'cursor':
+        if (t.dt < M_TAP_MS && t.maxd <= M_TAP_SLOP) {   // short and hardly moved: still a tap (a finger roll)
+          lastTap = { t: performance.now(), n: 1, mouse: true, x: t.x, y: t.y };
+          return 'Left click (a short tap; the few px it rolled do not make it a cursor move)';
+        }
+        lastTap = null; return 'Cursor moved' + (t.glide ? ', glided at the rim' : '');
       case 'right': lastTap = null; return 'Right click (at ' + mv.right_ms + ' ms)';
       case 'hold':
         lastTap = null;
         if (t.cancel) return 'Mouse swipe cancelled: nothing';
         if (t.armed) { const ev = MZEV[t.zone - 1], a = mact(ev); return 'Mouse swipe ' + ZN[t.zone - 1] + ' → ' + (a || 'nothing (unbound)'); }
         if (t.moved) return 'Moved in the hold but never armed (' + Math.round(t.maxd) + ' of ' + t.p.arm + ' px): nothing';
-        lastTap = { t: performance.now(), n: 1, mouse: true };   // a slow tap: lifted still before right_ms (its own click)
-        return 'Left click (a slow tap: lifted still before ' + mv.right_ms + ' ms)';
+        lastTap = { t: performance.now(), n: 1, mouse: true, x: t.x, y: t.y };   // a slow tap: lifted still before right_ms (its own click)
+        return 'Left click (a slow tap: lifted still before ' + mv.right_ms + ' ms; sent at once)';
       default: {
         const n = tapResult(true, performance.now(), prm().tw);
-        return n >= 2 ? 'Double click (second tap within ' + prm().tw + ' ms)' : 'Left click';
+        lastTap.x = t.x; lastTap.y = t.y;   // a drag starts only near it
+        return n >= 2 ? 'Left click again, at once (two quick clicks: the computer sees a double click)' : 'Left click (sent at once on lift)';
       }
     }
   }

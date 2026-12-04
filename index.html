@@ -70,7 +70,7 @@ header.top label{font-size:13px}
 .pmenu button b{font-family:var(--display);font-weight:600;font-size:13.5px}
 .pmenu button small{grid-column:2;font-size:11px;color:var(--muted)}
 .pmenu button .g{color:var(--lime);font-size:14px;text-align:center;grid-row:span 2}
-.pmenu button .tag{font-size:10px;color:#5f6857;grid-row:span 2}
+.pmenu button .tag{font-size:10px;color:var(--muted);grid-row:span 2}
 .pmenu hr{border:0;border-top:1px solid #262b21;margin:6px 8px}
 /* three columns */
 main.ed{display:grid;grid-template-columns:260px minmax(0,1fr) minmax(360px,460px);align-items:stretch;min-height:calc(100vh - 58px)}
@@ -86,13 +86,13 @@ main.ed>*{min-width:0}
 .mchip .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
 .mchip b{display:block;font-family:var(--display);font-weight:600;font-size:13px;line-height:1.2}
 .mchip small{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mchip .grip{color:#4a5243;font-size:11px;letter-spacing:-2px;padding:0 2px}
+.mchip .grip{color:var(--faint);font-size:11px;letter-spacing:-2px;padding:0 2px}
 .mchip[aria-pressed=true]{border-color:var(--lime);background:#20261b}
 .mchip.lifted{opacity:.35}
 .mine{position:relative}
 .mine .del{position:absolute;right:4px;top:4px;padding:0 6px;font-size:12px;line-height:18px;border-radius:6px;background:#0b0d09}
 .lib .tip{font-size:11.5px;color:var(--muted);margin:4px 0 0}
-.lib .tip2{font-size:11px;color:#5f6857;margin:0}
+.lib .tip2{font-size:11px;color:var(--muted);margin:0}
 #ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:70;transform:translate(-50%,-60%) rotate(-4deg);box-shadow:0 10px 24px #000b;width:180px;border-color:var(--lime);background:#20261b}
 #ghost.pill{width:auto;padding:5px 12px;border-radius:99px;font-family:var(--display);font-weight:700;font-size:13px;border:1px solid var(--lime);display:block}
 /* stage */
@@ -132,6 +132,7 @@ svg.dial{width:100%;max-width:540px;aspect-ratio:1;display:block;user-select:non
 .dial .hd{cursor:grab}
 .dial .hd:active{cursor:grabbing}
 .dial.zon .lbl{opacity:.3}
+.dial.try .t.k .lbl{opacity:.2}
 body.dragging,body.dragging *{cursor:grabbing!important}
 .trash{display:none;align-items:center;justify-content:center;gap:8px;width:220px;height:52px;border-radius:28px;border:1.5px dashed var(--err);background:rgba(255,122,110,.08);color:var(--err);font-weight:600;font-size:13px}
 body.dragmap .trash{display:flex}
@@ -140,8 +141,8 @@ body.dragmap .trash{display:flex}
 .under{width:100%;max-width:540px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .under>*{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:left;min-width:0}
 .under .kick{display:block}
-.under b{display:block;font-family:var(--display);font-size:13px;font-weight:600;color:var(--nav);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.under small{display:block;font-size:11px;color:#5f6857}
+.under b{display:block;font-family:var(--display);font-size:13px;font-weight:600;color:var(--nav);overflow-wrap:anywhere}
+.under small{display:block;font-size:11px;color:var(--muted)}
 #dialStat b{color:#aab39f}
 #dialStat small.uns{color:var(--media)}
 .tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -150,6 +151,8 @@ body.dragmap .trash{display:flex}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .phint{display:none}
+.layercap{margin:-4px 0 0;max-width:520px;text-align:center;font-size:12px;color:var(--muted)}
+.layercap[hidden]{display:none}
 /* inspector */
 .panel{background:var(--insp);border-left:1px solid #262b21;padding:18px 24px 28px;min-width:0}
 .ph{display:flex;align-items:flex-start;gap:8px}
@@ -181,7 +184,7 @@ body.dragmap .trash{display:flex}
 .namein input{flex:1;border:0;background:none;padding:8px 0;font-size:15px;font-weight:600}
 .namein input:focus{outline:none}
 .namein:focus-within{outline:2px solid var(--lime-ink);outline-offset:1px}
-.namein small{font-size:10.5px;color:#5f6857;white-space:nowrap}
+.namein small{font-size:10.5px;color:var(--muted);white-space:nowrap}
 .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:4px}
 .icons button{aspect-ratio:1;padding:0;display:grid;place-items:center;border-radius:8px;background:#151912;border-color:#262b21;color:#aab39f}
 .icons button[aria-pressed=true]{background:#1f2716;border-color:var(--lime);color:var(--lime)}
@@ -253,7 +256,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.55)}
 /* more */
 details.more{margin:24px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:10px 18px}
 details.more>summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:15px;padding:4px 0}
-.moregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 28px;padding:6px 0 10px}
+.moregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px 28px;padding:6px 0 10px}
 .moregrid>section{min-width:0}
 .moregrid h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 6px;font-weight:600}
 #log{height:180px;overflow:auto;background:var(--scr);color:var(--scr-fg);border-radius:10px;margin:6px 0;padding:8px 10px;font:12px/1.5 var(--mono);list-style:none}
@@ -284,7 +287,11 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
   #bPreset .pk{display:none}
   #bSave{border-radius:99px}
   main.ed{display:block}
-  body{padding-bottom:190px}
+  body{padding-bottom:24px}
+  body[data-layer=mode]{padding-bottom:190px}
+  body:not([data-layer=mode]) .lib{display:none}   /* modes are placed only on Hold & turn */
+  .pmenu{position:fixed;left:12px;right:12px;top:52px;width:auto;max-width:none;max-height:calc(100vh - 70px);overflow:auto}
+  .ph{position:sticky;top:-14px;background:var(--insp);z-index:2;padding:4px 0 6px;margin-top:-4px}
   .stage{padding:12px 12px 20px}
   .phint{display:block;font-size:12px;color:var(--muted);margin:0}
   .lib{position:fixed;left:0;right:0;bottom:0;z-index:20;border:1px solid #262b21;border-radius:22px 22px 0 0;padding:10px 14px 12px;gap:8px;box-shadow:0 -10px 30px #0008}
@@ -306,10 +313,14 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
   .ph .done{display:inline-block}
   .ph .x{display:none}
   .icons{display:flex;overflow-x:auto;padding-bottom:4px}
+  .cats button{min-height:32px}
+  input[type=checkbox]{width:18px;height:18px}
+  .dial text.sm{font-size:7.5px}
+  .dial text.xs{display:none}   /* the pad's tap / hold hints: the inspector says it at a readable size */
   .icons button{flex:0 0 40px;height:40px}
   .under{grid-template-columns:1fr}
   .trash{position:fixed;left:16px;right:16px;bottom:16px;width:auto;height:64px;z-index:60;background:#2a1714}
-  #toast{bottom:200px}
+  body[data-layer=mode] #toast{bottom:200px}
   details.more{margin:16px 12px}
 }
 </style>
@@ -346,23 +357,24 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
     <div class="head"><span class="k">Mode library</span></div>
     <input id="libQ" type="search" placeholder="⌕  Search modes" aria-label="Search modes">
     <div id="libList"></div>
-    <p class="tip">Drag a mode onto a ring zone, the center (rest) or the knob. Or click it, then click a target.</p>
+    <p class="tip">Drag a mode onto a zone, the center (rest mode) or the knob. Or click it, then click a target.</p>
     <p class="tip2">Tip: drag a mapping off the dial to the trash.</p>
   </aside>
   <section class="stage">
     <div class="seg" role="group" aria-label="Layer">
       <button type="button" data-layer="tap" aria-pressed="false">Tap &amp; swipe</button>
       <button type="button" data-layer="mode" aria-pressed="true">Hold &amp; turn</button>
-      <button type="button" data-layer="mouse" aria-pressed="false" title="Mouse mode: the glass is a trackpad (enter it from the knob, double-press by default)">Mouse</button>
+      <button type="button" data-layer="mouse" aria-pressed="false" title="Mouse mode: the glass is a trackpad (enter it from the knob, double click by default)">Mouse</button>
     </div>
+    <p class="layercap" id="layerCap">Rest a finger in the middle until the zone menu opens, swipe toward a zone, keep it down and turn the knob.</p>
     <div id="placeBar" role="status" hidden><span></span><button type="button" id="placeCancel">Cancel</button></div>
     <div class="dialwrap">
       <svg id="dial" class="dial" viewBox="-160 -160 320 320" role="group" aria-label="Dial drawing. Use arrow keys to move between parts; the selected part opens in the inspector."></svg>
-      <svg id="tryov" class="tryov" viewBox="-160 -160 320 320" hidden role="img" aria-label="Try it: drag on the glass with the mouse to see what the dial would do"></svg>
+      <svg id="tryov" class="tryov" viewBox="-160 -160 320 320" hidden role="img" aria-label="Try it: drag on the drawing to see what the dial would do"></svg>
     </div>
     <div id="tryOut" class="tryout" role="status" aria-live="polite" hidden></div>
     <div id="trash" class="trash" aria-label="Trash: drop a mapping here to remove it"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Drop here to remove<small>only shown while dragging</small></span></div>
-    <p class="phint">Tap a zone, the center or the bezel to edit.</p>
+    <p class="phint" id="phint">Tap a zone, the rest mode or the knob to edit.</p>
     <div class="under">
       <button type="button" id="knobSum" data-go="knob"></button>
       <div id="dialStat"></div>
@@ -382,7 +394,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
 </main>
 
 <details class="more" id="more">
-  <summary>More: device, screen, lighting, usage, backups, other bindings, data, firmware, event log, drills</summary>
+  <summary>More: device, lighting, backups, firmware, drills</summary>
   <div class="moregrid">
     <section>
       <h3>Device</h3><div id="mDevice"></div>
@@ -392,8 +404,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
       <h3>Data</h3>
       <div class="row">
         <button id="bReload" type="button">Reload from dial</button>
-        <button id="bExport" type="button">Export JSON</button>
-        <button id="bImport" type="button">Import JSON</button>
+        <button id="bExport" type="button" title="The bare config the dial holds, without the preset wrapper or your library modes. For a backup use Export at the top.">Export raw config (for support)</button>
         <input id="fImport" type="file" accept=".json,application/json" hidden aria-label="Import JSON file">
       </div>
       <div class="row">
@@ -523,7 +534,7 @@ const SWIPES=[['swipe_u','Swipe up','12 o\'clock'],['swipe_ur','Swipe up-right',
   ['swipe_l','Swipe left','9 o\'clock'],['swipe_ul','Swipe up-left','10:30']];
 const ZONES=['up','right','down','left'];
 const COVERED=new Set([...SWIPES.map(s=>s[0]),...[1,2,3,4].flatMap(n=>['sector_'+n+'_turn_l','sector_'+n+'_turn_r','sector_'+n+'_click']),
-  'tap','double_tap','triple_tap','turn_l','turn_r','touch_turn_l','touch_turn_r','touch_click','click','double_click','click_hold','ring_l','ring_r']);
+  'tap','double_tap','triple_tap','turn_l','turn_r','touch_turn_l','touch_turn_r','touch_click','click','double_click','triple_click','click_hold','ring_l','ring_r']);
 const ALL_EVENTS=['turn_l','turn_r','press_turn_l','press_turn_r','touch_turn_l','touch_turn_r','click','double_click','triple_click','quad_click',
   'click_hold','hold','tap','double_tap','triple_tap','tap_hold','long_press',...SWIPES.map(s=>s[0]),'press_tap','touch_click',
   ...[1,2,3,4].flatMap(n=>['sector_'+n,'sector_'+n+'_double','sector_'+n+'_turn_l','sector_'+n+'_turn_r','sector_'+n+'_click']),'ring_l','ring_r'];
@@ -713,7 +724,7 @@ function validateConfig(cfg){
    ['switcher_idle_ms',100,5000],['ring_inner',30,119]].forEach(([k,lo,hi])=>{
     if(!(Number.isInteger(cfg[k])&&inRange(cfg[k],lo,hi))) errs.push(k+' must be a whole number from '+lo+' to '+hi);});
   if(cfg.scroll_scale!==undefined&&!inRange(cfg.scroll_scale,0.25,4)) errs.push('scroll_scale must be a number from 0.25 to 4');
-  for(const k of ['touch_lock','tour_done','led_reverse','recent','tick','night']) if(cfg[k]!==undefined&&typeof cfg[k]!=='boolean') errs.push(k+' must be true or false');
+  for(const k of ['touch_lock','tour_done','led_reverse','recent','tick','night','bt']) if(cfg[k]!==undefined&&typeof cfg[k]!=='boolean') errs.push(k+' must be true or false');
   if(cfg.sleep!==undefined){const s=cfg.sleep;   // 0.17 x1 screen sleep (= src/config.cpp)
     if(!s||typeof s!=='object'||Array.isArray(s)) errs.push('sleep must be an object');
     else [['dim_s',3600],['off_s',86400]].forEach(([k,hi])=>{if(s[k]!==undefined&&!(Number.isInteger(s[k])&&inRange(s[k],0,hi))) errs.push('sleep '+k+' must be a whole number of seconds from 0 to '+hi);});}
@@ -844,7 +855,7 @@ function lab(text,control){return h('label',null,text,control);}
 function put(el,...kids){el.replaceChildren(...kids.flat().filter(c=>c!=null&&c!==false));}
 
 // ---------------------------------------------------------------- state
-let cfg=clone(DEFAULT_CONFIG), dirty=false, conn=null /* null|'serial'|'demo' */, fw='';
+let cfg=clone(DEFAULT_CONFIG), dirty=false, conn=null /* null|'serial'|'demo' */, fw='', inputTo='';   // inputTo: 0.20 hello.target / {"ev":"target"} ('usb' = the workstation)
 let port=null, reader=null, queue=Promise.resolve(), waiter=null, demoStored=clone(DEFAULT_CONFIG), demoTimer=null;
 let selT='z2', zonesOn=false, layer='mode';
 // presetBase: the preset the config came from ("(edited)" = differs from it); savedSnap: what the dial holds;
@@ -900,9 +911,11 @@ function scheduleLive(){
 }
 function updateUI(){
   const st=$('status');
-  st.textContent=conn==='serial'?'Connected'+(fw?' · fw '+fw:''):conn==='demo'?'Demo mode':'Not connected';
+  st.textContent=conn==='serial'?'Connected'+(fw?' · fw '+fw:'')+(inputTo?' · input: '+(inputTo==='mac'?'Mac (Bluetooth)':'workstation (USB)'):''):conn==='demo'?'Demo mode':'Not connected';
   st.className=conn?'on':'';
-  $('bConnect').disabled=!!conn;$('bDisc').disabled=!conn;$('bDemo').disabled=!!conn;
+  // Demo keeps Connect enabled (connecting leaves demo); the other button then reads Exit demo
+  $('bConnect').disabled=conn==='serial';$('bDisc').disabled=!conn;$('bDemo').disabled=!!conn;
+  $('bDisc').textContent=conn==='demo'?'Exit demo':'Disconnect';
   for(const id of ['bSave','bReload','bReset','mon']) $(id).disabled=!conn;
   $('bDfu').disabled=$('bFlash1').disabled=conn!=='serial'||flashing;
   $('bFlash2').disabled=!('serial' in navigator)||!!conn||flashing;
@@ -974,17 +987,19 @@ async function readLoop(p){
   }catch(e){}
   finally{reader.releaseLock();reader=null;}
   try{await p.close();}catch(e){}
-  if(port===p){port=null;conn=null;fw='';$('mon').checked=false;updateUI();say('Disconnected.');}
+  if(port===p){port=null;conn=null;fw='';inputTo='';$('mon').checked=false;updateUI();say('Disconnected.');}
 }
 async function connect(){
   if(!('serial' in navigator)){say('Web Serial is not available. Use desktop Chrome or Edge.','err');return;}
+  if(conn==='demo'&&dirty&&!confirm('Leave demo mode and load your dial\'s config? Your demo edits are dropped (Export them first to keep them).')) return;
   let p;
   try{p=await navigator.serial.requestPort();await p.open({baudRate:115200});}
   catch(e){say('Connect failed: '+e.message,'err');return;}
   try{await p.setSignals({dataTerminalReady:true});}catch(e){}
+  if(conn==='demo'){stopDemoTimer();$('mon').checked=false;}   // leaving demo: the dial's config replaces the demo copy below
   port=p;conn='serial';readLoop(p);updateUI();say('Connected, reading config...');
   try{
-    const hi=await call({cmd:'hello'});fw=hi.fw||'?';
+    const hi=await call({cmd:'hello'});fw=hi.fw||'?';inputTo=hi.target||'';
     await reloadFromDial(true);
   }catch(e){say('Connected but handshake failed: '+e.message,'err');}
   updateUI();
@@ -999,7 +1014,7 @@ let dfuAt=0; // the dial drops off USB on purpose after dfu; don't call that an 
 // ---------------------------------------------------------------- demo
 function demoCall(o){
   switch(o.cmd){
-    case 'hello': return {ok:true,fw:'demo',host:demoStored.host,profiles:demoStored.profiles.length};
+    case 'hello': return {ok:true,fw:'demo',host:demoStored.host,target:'usb',profiles:demoStored.profiles.length};
     case 'get': return {ok:true,config:clone(demoStored)};
     case 'set': {const e=validateConfig(o.config);if(e.length) return {ok:false,error:e[0]};if(o.persist) demoStored=clone(o.config);return {ok:true};}
     case 'reset': demoStored=clone(DEFAULT_CONFIG);return {ok:true};
@@ -1022,7 +1037,7 @@ function startDemoTimer(){
 async function startDemo(){
   if(dirty&&!confirm('Demo mode starts from the factory config (AJ + AHK). Discard your edits?')) return;
   demoStored=clone(DEFAULT_CONFIG);conn='demo';fw='';
-  loadConfig(clone(demoStored));updateUI();say('Demo mode: the AJ + AHK factory config is loaded. Live apply and Save are simulated.');
+  loadConfig(clone(demoStored));updateUI();say('Demo mode: nothing is sent to a dial (the AJ + AHK factory config, Save is simulated). Press Connect to use your dial.');
 }
 
 // ---------------------------------------------------------------- device commands
@@ -1033,7 +1048,7 @@ function loadConfig(c,o){
   if(!o.keepSaved) savedSnap=clone(c);
   exportedClean=!isEdited();
   if(!TARGETS().includes(selT)&&selT!=='ring'&&selT!=='zones') selT=layer==='tap'?'center':layer==='mouse'?'m_pad':'z2';
-  sub=null;renderAll();updateUI();
+  sub=null;iconCat=null;renderAll();updateUI();
 }
 async function reloadFromDial(skipConfirm){
   if(!skipConfirm&&dirty&&!confirm('Discard unsaved changes and reload from the dial?')) return;
@@ -1047,7 +1062,7 @@ async function reloadFromDial(skipConfirm){
 // Keys the dial edits itself (settings screen, quick settings, tour; main.cpp OWN_KEYS). With unsaved page edits,
 // config_changed merges only these into the page's copy, so a later Save does not undo what the dial just changed.
 // 0.17: quick settings also toggle tick and night and set the pointer speed (mouse.speed).
-const DIAL_OWN=['host','brightness','led_brightness','scroll_scale','tap_window_ms','touch_lock','tour_done','tick','night'];
+const DIAL_OWN=['host','brightness','led_brightness','scroll_scale','tap_window_ms','touch_lock','tour_done','tick','night','bt'];   // bt: 0.19 quick settings Bluetooth
 function mergeOwn(dst,src){
   if(!dst) return;
   for(const k of DIAL_OWN){if(src[k]===undefined) delete dst[k];else dst[k]=clone(src[k]);}
@@ -1216,6 +1231,7 @@ function targetOfEvent(ev,mode){
     return null;
   }
   if(SWIPES.some(s=>s[0]===ev)) return layer==='tap'?ev:null;
+  if(ev==='ring'||ev==='ring_l'||ev==='ring_r') return layer==='tap'?'ring':null;
   let m=/^sector_(\d)_(turn|click)/.exec(ev);if(m) return layer==='mode'?'z'+m[1]:null;
   if(/^touch_(turn|click)/.test(ev)) return layer==='mode'?'rest':null;
   if(['tap','double_tap','triple_tap','tap_hold','long_press'].includes(ev)) return layer==='tap'?'center':'rest';
@@ -1224,6 +1240,7 @@ function targetOfEvent(ev,mode){
 }
 function onEvent(o){
   if(o.ev==='trace'){if(window.Drill)Drill.trace(o);return;}   // record mode lines feed the drills (drill.js)
+  if(o.ev==='target'){inputTo=o.to||'';updateUI();return;}   // 0.20: the dial switched computers
   if(o.ev==='config_changed'){if(conn&&!dirty) reloadFromDial(true);else if(conn) mergeDialOwn();return;}   // quick settings / tour changed the dial's config
   const log=$('log');
   log.append(h('li',null,o.ev+(o.sector!=null?' '+o.sector:'')+(o.why?'  '+o.why:'')+(o.ms!=null?'  '+o.ms+' ms':'')+(o.r!=null?'  r '+o.r:'')+(o.deg!=null?'  '+o.deg+'°':'')+(o.profile?'  ['+o.profile+']':'')));
@@ -1291,7 +1308,7 @@ const shippedPreset=name=>PRESETS.find(p=>p.name===name)||null;
 // A preset carries profile 0 (bindings, layout, timing); device settings and the other profiles stay as they are.
 // 0.17: screen sleep, recent strip, tick, night and the mouse-mode block are device settings too (0.18: the AJ + AHK
 // factory carries night and a mouse block; applying a preset still keeps the dial's own).
-const DEVICE_KEYS=['host','brightness','led_brightness','scroll_scale','touch_lock','tour_done','led_offset_deg','led_reverse','sleep','recent','tick','night','mouse'];
+const DEVICE_KEYS=['host','brightness','led_brightness','scroll_scale','touch_lock','tour_done','led_offset_deg','led_reverse','sleep','recent','tick','night','bt','mouse'];
 function presetOnto(pc,cur){
   const c=clone(pc);
   for(const k of DEVICE_KEYS) if(cur&&cur[k]!==undefined) c[k]=clone(cur[k]);
@@ -1307,7 +1324,7 @@ function stable(v){
 // One entry per setting / binding, so a diff counts "changes" the way a person would.
 function flatCfg(c){
   const o={},x=cleanConfig(c);
-  for(const k in x) if(!['profiles','preset','tour_done','mouse','sleep','recent','tick','night'].includes(k)) o['g.'+k]=x[k];
+  for(const k in x) if(!['profiles','preset','tour_done','mouse','sleep','recent','tick','night','bt'].includes(k)) o['g.'+k]=x[k];
   // 0.17 keys compare with their defaults filled in: a missing key and its default value are the same setting
   const mv=mouseView(x);for(const k in MOUSE_DEF) o['g.mouse.'+k]=mv[k];for(const k of MOUSE_KEYS) o['g.mouse.b.'+k]=mv.bind[k];
   o['g.sleep']=Object.assign({},SLEEP_DEF,x.sleep||{});o['g.recent']=x.recent??true;o['g.tick']=x.tick??false;o['g.night']=x.night??false;
@@ -1429,7 +1446,7 @@ function actionName(a){const c=catalogMatch(a);return c?c.n:'';}
 // ---------------------------------------------------------------- targets
 // Two layers on one dial (Q1): Tap & swipe = 8 swipe wedges + center tap (no ring taps); Hold & turn = 4 zone modes,
 // center = rest mode. The knob bezel is on both. Ring scroll and touch zones open from the buttons under the dial.
-const TAP_TARGETS=[...SWIPES.map(s=>s[0]),'center','knob'];
+const TAP_TARGETS=[...SWIPES.map(s=>s[0]),'center','ring','knob'];   // ring: the band, opens Ring scroll (no ring taps)
 const MODE_TARGETS=['z1','z2','z3','z4','rest','knob'];
 // Mouse layer (0.17): 4 hold-swipe zones, the trackpad (pad), the ring band (scroll, as on home) and the knob, all from cfg.mouse.
 const MOUSE_TARGETS=['m_u','m_r','m_d','m_l','m_pad','m_ring','m_knob'];
@@ -1466,6 +1483,7 @@ function targetTitle(t){
   if(t==='rest') return 'Rest mode';
   if(t==='knob') return 'Knob';
   if(t==='center') return 'Center tap';
+  if(t==='ring') return 'Ring scroll';
   const sw=SWIPES.find(s=>s[0]===t);return sw?sw[1]:t;
 }
 function targetLabel(t){
@@ -1473,6 +1491,7 @@ function targetLabel(t){
   if(isSwipe(t)){const sw=SWIPES.find(s=>s[0]===t);return sw[1]+' ('+sw[2]+'): '+(swipeLocked(t)?'scroll (locked)':shortLabel(b[t])||'unbound');}
   if(isZone(t)||t==='rest'||t==='knob'){const m=modeInfo(t);return targetTitle(t)+(isZone(t)?', '+ZONES[+t[1]-1]+', hold and turn':t==='rest'?', finger down and turn':', turn and press')+': '+(m.name||'no mode');}
   if(t==='center') return 'Center tap: '+(shortLabel(b.tap)||'unbound');
+  if(t==='ring') return 'Ring band: slide around the rim, '+ringModeName().toLowerCase()+'. Opens ring scroll settings';
   if(MZ[t]) return targetTitle(t)+', hold still then swipe: '+(shortLabel(mouseAct(MZ[t][0]))||'unbound');
   if(t==='m_pad') return 'Trackpad: tap to click, hold to right click, settings';
   if(t==='m_ring') return mouseRingOn()?'Ring band in mouse mode: scroll, as on the home screen':'Ring band in mouse mode: ring scroll is off, so it is trackpad too';
@@ -1512,23 +1531,29 @@ function renderDial(){
   const ticks=sv('g',{stroke:'#2c3128','stroke-width':2,'pointer-events':'none'});
   for(let a=0;a<360;a+=6){const [x1,y1]=pt(a,128),[x2,y2]=pt(a,144);ticks.append(sv('line',{x1,y1,x2,y2}));}
   const km=mL?(()=>{const l=mouseAct('turn_l'),r=mouseAct('turn_r'),m=bound(r)?r:l;
-      return {name:[l,r].map(a=>shortLabel(a)||'—').join(' / '),bound:bound(l)||bound(r),col:bound(m)?COL[cat(m)]:COL.none};})():modeInfo('knob');
+      return {name:mouseTurnName(),bound:bound(l)||bound(r),col:bound(m)?COL[cat(m)]:COL.none};})():modeInfo('knob');
   const kt='⟲⟳ '+fit(km.name||'none',mL?16:12),kw=kt.length*3.9+10;
   kg.append(ticks,sv('rect',{x:-kw/2,y:-143,width:kw,height:11,rx:5.5,fill:'#1c2019','pointer-events':'none'}),
     sv('rect',{x:-13,y:134,width:26,height:10,rx:5,fill:'#1c2019','pointer-events':'none'}),
     txt('KNOB',0,139,6.5,selT===kT?L:'#8a9380',700,BODY,{'letter-spacing':1,class:'lbl'}),
-    txt(kt,0,-137.5,6.5,km.bound?km.col:'#5f6857',700,DISP,{class:'lbl'}));
+    txt(kt,0,-137.5,6.5,km.bound?km.col:'#97a08c',700,DISP,{class:'lbl'}));
   svg.append(kg,sv('circle',{r:121,fill:'#0a0c08',stroke:'#000','pointer-events':'none'}));
   // ring zones
   // Ring taps are gone (AJ 2026-12-03: too cramped next to the swipes). On the Tap & swipe layer the ring is an inert band.
-  if(layer==='tap') svg.append(sv('circle',{r:100,fill:'none',stroke:'#11140f','stroke-width':36,'pointer-events':'none'}));
+  // The band is still drawn as a target here: selecting it opens Ring scroll (slide around the rim, as on the dial's home screen).
+  if(layer==='tap'){const rm=(p.ring&&p.ring.mode)||'none';
+    svg.append(sv('g',tgAttrs('ring','z'),sv('path',{class:'sh',d:RING_D,'fill-rule':'evenodd'}),
+      txt(rm==='none'?'RING · OFF':rm==='keys'?'RING KEYS':'RING SCROLL',0,-100,7,rm==='none'?'#97a08c':'#ffb547',700,BODY,{'letter-spacing':1,class:'lbl'}),
+      txt(rm==='none'?'ring scroll is off':'⟲  slide around the rim  ⟳',0,100,7,'#97a08c',500,BODY,{class:'lbl sm'})));}
   for(let i=0;i<4&&layer==='mode';i++){
-    const n=i+1,a=i*90,t='z'+n,[x,y]=pt(a,100);
+    const n=i+1,a=i*90,t='z'+n,[x,y]=pt(a,103);   // content a bit outward: the chevron sits at the inner edge
     const g=sv('g',tgAttrs(t,'z'),sv('path',{class:'sh',d:ann(82,118,a-43.5,a+43.5)}));
     const m=modeInfo(t);
     if(m.present){if(m.icon&&ICONS[m.icon]) g.append(iconG(m.icon,x,y-6,13,m.col));
       g.append(txt(fit(m.name||'·',8),x,m.icon&&ICONS[m.icon]?y+8:y,8.5,m.col,700,DISP,{class:'lbl'}));}
-    else g.append(txt('+ mode',x,y,8,'#5f6857',500,BODY,{class:'lbl'}));
+    else g.append(txt('+ mode',x,y,8,'#97a08c',500,BODY,{class:'lbl'}));
+    const c1=pt(a-4,83),c2=pt(a,86.5),c3=pt(a+4,83);   // hold in the middle, then swipe out toward the zone
+    g.append(sv('polyline',{points:`${c1} ${c2} ${c3}`,fill:'none',stroke:'#6f7766','stroke-width':1.4,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'}));
     svg.append(g);
   }
   // center
@@ -1540,22 +1565,22 @@ function renderDial(){
       else if(bound(act)){const [x,y]=pt(a,56),col=COL[cat(act)],ic=act.icon&&ICONS[act.icon];
         if(ic) g.append(iconG(act.icon,x,y-7,10,col));
         g.append(txt(fit(shortLabel(act),8),x,ic?y+5:y,i%2?7:8,col,700,DISP,{class:'lbl'}));}
-      else{const [x,y]=pt(a,55);g.append(txt('+',x,y,11,'#4a5243',500,BODY,{class:'lbl'}));}
+      else{const [x,y]=pt(a,55);g.append(txt('+',x,y,11,'#6f7766',500,BODY,{class:'lbl'}));}
       svg.append(g);
     });
     const tp=b.tap;
     svg.append(sv('g',tgAttrs('center','c'),sv('circle',{class:'sh',r:22}),txt('TAP',0,-6,5.5,'#8a9380',700,BODY,{'letter-spacing':.8,class:'lbl'}),
-      txt(bound(tp)?fit(shortLabel(tp),7):'+',0,5,bound(tp)?7:9,bound(tp)?COL[cat(tp)]:'#5f6857',700,DISP,{class:'lbl'})));
+      txt(bound(tp)?fit(shortLabel(tp),7):'+',0,5,bound(tp)?7:9,bound(tp)?COL[cat(tp)]:'#97a08c',700,DISP,{class:'lbl'})));
   }else if(mL) renderMouseLayer(svg);
   else{
     const m=modeInfo('rest'),g=sv('g',tgAttrs('rest','r'),sv('circle',{class:'sh',r:80}),
-      txt('REST MODE',0,-40,6.5,'#8a9380',700,BODY,{'letter-spacing':1,class:'lbl'}),txt('finger down + turn',0,-30,6,'#5f6857',500,BODY,{class:'lbl'}));
+      txt('REST MODE',0,-40,6.5,'#8a9380',700,BODY,{'letter-spacing':1,class:'lbl'}),txt('finger down + turn',0,-30,6.5,'#97a08c',500,BODY,{class:'lbl sm'}));
     if(m.present){
       if(m.icon&&ICONS[m.icon]) g.append(iconG(m.icon,0,-8,18,m.col));
       g.append(txt(fit(m.name||'·',11),0,14,12,m.col,700,DISP,{class:'lbl'}),
-        txt('⟲ '+fit(capsText(m.L)||'—',12)+' · ⟳ '+fit(capsText(m.R)||'—',12),0,28,5.8,'#8a9380',500,BODY,{class:'lbl'}));
-      if(bound(m.C)) g.append(txt('click · '+fit(shortLabel(m.C),12),0,38,5.8,COL[cat(m.C)],600,BODY,{class:'lbl'}));
-    }else g.append(txt('+ rest mode',0,8,9,'#5f6857',500,BODY,{class:'lbl'}));
+        txt('⟲ '+fit(capsText(m.L)||'—',12)+' · ⟳ '+fit(capsText(m.R)||'—',12),0,28,6.5,'#97a08c',500,BODY,{class:'lbl sm'}));
+      if(bound(m.C)) g.append(txt('click · '+fit(shortLabel(m.C),12),0,39,6.5,COL[cat(m.C)],600,BODY,{class:'lbl sm'}));
+    }else g.append(txt('+ rest mode',0,8,9,'#97a08c',500,BODY,{class:'lbl'}));
     svg.append(g);
   }
   // touch zones overlay (classifier radii, true px on the 240 px glass)
@@ -1582,12 +1607,13 @@ function renderDial(){
 // still for swipe_ms then a swipe picks one of 4 90-degree zones.
 const RING_D=`M0,-118A118,118 0 1 1 0,118A118,118 0 1 1 0,-118ZM0,-82A82,82 0 1 0 0,82A82,82 0 1 0 0,-82Z`;
 // ring mode off: the dial has no ring band in mouse mode (main.cpp applyMouse mRingR = 0), the whole glass is trackpad
+const ringModeName=()=>({scroll_v:'Scrolls up / down',scroll_h:'Scrolls sideways',keys:'Sends ring keys',none:'Off'})[(P().ring&&P().ring.mode)||'none']||'Off';
 const mouseRingOn=()=>((P().ring&&P().ring.mode)||'none')!=='none';
 function renderMouseLayer(svg){
   const mv=mouseView(),ringOn=mouseRingOn();
   svg.append(sv('g',tgAttrs('m_ring','z'),sv('path',{class:'sh',d:RING_D,'fill-rule':'evenodd'}),
     txt(ringOn?'RING SCROLL':'TRACKPAD · RING OFF',0,-100,7,ringOn?'#ffb547':'#62d0ff',700,BODY,{'letter-spacing':1,class:'lbl'}),
-    txt(ringOn?'⟲  slide around the rim, as on home  ⟳':'ring scroll is off: the whole glass is the trackpad',0,100,6,'#8a9380',500,BODY,{class:'lbl'})));
+    txt(ringOn?'⟲  slide around the rim, as on home  ⟳':'ring scroll is off: the whole glass is the trackpad',0,100,7,'#97a08c',500,BODY,{class:'lbl sm'})));
   svg.append(sv('circle',{r:80,fill:'#0f120d',stroke:'#262b21','pointer-events':'none'}));
   for(const t of ['m_u','m_r','m_d','m_l']){
     const [ev,a]=MZ[t],act=mv.bind[ev],g=sv('g',tgAttrs(t,'w'),sv('path',{class:'sh',d:ann(23,78,a-45,a+45)}));
@@ -1595,28 +1621,38 @@ function renderMouseLayer(svg){
     if(bound(act)){const col=COL[cat(act)],ic=act.icon&&ICONS[act.icon];
       if(ic) g.append(iconG(act.icon,x,y-8,13,col));
       g.append(txt(fit(shortLabel(act),9),x,ic?y+7:y,8.5,col,700,DISP,{class:'lbl'}));}
-    else g.append(txt('+',x,y,11,'#4a5243',500,BODY,{class:'lbl'}));
+    else g.append(txt('+',x,y,11,'#6f7766',500,BODY,{class:'lbl'}));
     svg.append(g);
   }
   svg.append(sv('g',tgAttrs('m_pad','c'),sv('circle',{class:'sh',r:22}),txt('PAD',0,-8,5.5,'#8a9380',700,BODY,{'letter-spacing':.8,class:'lbl'}),
-    txt('tap = click',0,1,5.2,'#62d0ff',600,BODY,{class:'lbl'}),txt('hold = right',0,9,5.2,'#62d0ff',600,BODY,{class:'lbl'})));
+    txt('tap = click',0,1,5.2,'#62d0ff',600,BODY,{class:'lbl xs'}),txt('hold = right',0,9,5.2,'#62d0ff',600,BODY,{class:'lbl xs'})));
   // the dial's mouse screen: small mouse icon at 12 o'clock
   if(ICONS.mouse) svg.append(iconG('mouse',0,-128,9,'#5f6857'));
 }
+// mouse-mode knob turn pair as one name: "Sideways" when both sides carry the same label, else "Left / Right"
+function mouseTurnName(){
+  const mv=mouseView(),l=shortLabel(mv.bind.turn_l),r=shortLabel(mv.bind.turn_r);
+  return l===r?(l||'none'):[l||'—',r||'—'].join(' / ');
+}
+// a binding key in words, for the cards and notes ("double_click" -> "knob double click")
+const EV_WORDS={click:'knob click',double_click:'knob double click',triple_click:'knob triple click',click_hold:'knob long press',
+  tap:'center tap',double_tap:'center double tap',triple_tap:'center triple tap'};
+const evWords=k=>EV_WORDS[k]||k.replace(/_/g,' ');
 function renderUnder(){
   if(layer==='mouse'){
     const mv=mouseView(),entry=Object.entries(B()).filter(([,a])=>a&&a.t==='mouse_mode').map(([k])=>k);
-    $('knobSum').replaceChildren(h('span',{class:'kick'},'Knob · mouse mode'),h('b',null,'⟲⟳ '+[mv.bind.turn_l,mv.bind.turn_r].map(a=>shortLabel(a)||'—').join(' / ')+' · click '+(shortLabel(mv.bind.click)||'none')),h('small',null,'tap the bezel to edit'));
+    $('knobSum').replaceChildren(h('span',{class:'kick'},'Knob · mouse mode'),h('b',null,'⟲⟳ '+mouseTurnName()+' · click '+(shortLabel(mv.bind.click)||'none')),h('small',null,'click the knob ring to edit'));
     $('dialStat').replaceChildren(h('span',{class:'kick'},'Mouse mode'),h('b',null,'speed '+(+mv.speed).toFixed(2)+' · accel '+(+mv.accel).toFixed(2)+(mv.glide?' · glide':'')+(mv.drag?' · drag':'')),
-      h('small',{class:entry.length?'':'uns'},entry.length?'on / off: '+entry.join(', ').replace(/_/g,' '):'no binding enters mouse mode (see Trackpad)'));
+      h('small',{class:entry.length?'':'uns'},entry.length?'on / off: '+entry.map(evWords).join(', '):'no binding enters mouse mode (see Trackpad)'));
     return;
   }
   const b=B(),km=modeInfo('knob');
-  $('knobSum').replaceChildren(h('span',{class:'kick'},'Knob'),h('b',{style:km.bound?'color:'+km.col:''},'⟲⟳ '+(km.name||'none')+' · click '+(shortLabel(b.click)||'none')),h('small',null,'tap the bezel to edit'));
+  const more=[['2x','double_click'],['3x','triple_click']].filter(([,k])=>bound(b[k])).map(([n,k])=>' · '+n+' '+shortLabel(b[k])).join('');
+  $('knobSum').replaceChildren(h('span',{class:'kick'},'Knob'),h('b',{style:km.bound?'color:'+km.col:''},'⟲⟳ '+(km.name||'none')+' · click '+(shortLabel(b.click)||'none')+more),h('small',null,'click the knob ring to edit'));
   const zm=[1,2,3,4].filter(n=>modeInfo('z'+n).bound).length, rest=modeInfo('rest').bound?1:0;
   const sw=SWIPES.filter(s=>bound(b[s[0]])&&!swipeLocked(s[0])).length;
   const uns=diffCount(cfg,savedSnap);
-  $('dialStat').replaceChildren(h('span',{class:'kick'},'Dial status'),h('b',null,plural(zm,'zone mode')+' · '+rest+' rest · '+plural(sw,'swipe')),
+  $('dialStat').replaceChildren(h('span',{class:'kick'},'Dial status'),h('b',null,plural(zm,'zone')+' · '+rest+' rest mode · '+plural(sw,'swipe')),
     h('small',{class:uns?'uns':''},uns?'unsaved changes: '+uns:conn?'all saved on the dial':'no unsaved changes'));
 }
 function svgPoint(e){const svg=$('dial'),m=svg.getScreenCTM().inverse();return new DOMPoint(e.clientX,e.clientY).matrixTransform(m);}
@@ -1637,6 +1673,7 @@ function openSheet(){if(isPhone()) document.body.classList.add('sheet');}
 function closeSheet(){document.body.classList.remove('sheet');if(sub){sub=null;renderPanel();}}
 function selectTarget(t,focus,keepSheet){
   selT=t;sub=null;actSlot=null;pickQ='';pickCat='all';iconCat=null;renderDial();renderPanel();
+  if(isPhone()) $('panel').scrollTop=0;
   if(!keepSheet) openSheet();
   if(focus){const n=document.querySelector('#dial [data-t="'+t+'"]');if(n) n.focus({preventScroll:true});}
 }
@@ -1646,7 +1683,15 @@ function setLayer(l){
   if(selT!=='ring'&&selT!=='zones'&&!TARGETS().includes(selT))
     selT=selT==='knob'||selT==='m_knob'?(l==='mouse'?'m_knob':'knob'):l==='tap'?'center':l==='mouse'?'m_pad':'rest';
   document.querySelectorAll('[data-layer]').forEach(bt=>bt.setAttribute('aria-pressed',String(bt.dataset.layer===layer)));
-  sub=null;actSlot=null;renderDial();renderPanel();renderUnder();
+  sub=null;actSlot=null;iconCat=null;pickQ='';pickCat='all';renderLayerChrome();renderDial();renderPanel();renderUnder();
+  if(isPhone()) $('panel').scrollTop=0;
+}
+// layer-dependent text and classes around the dial (phone hint, Hold & turn caption, body[data-layer] for the phone library)
+const PHINT={tap:'Tap a swipe, the center or the knob to edit.',mode:'Tap a zone, the rest mode or the knob to edit.',mouse:'Tap a swipe, the pad, the ring or the knob to edit.'};
+function renderLayerChrome(){
+  document.body.dataset.layer=layer;
+  $('phint').textContent=PHINT[layer];
+  $('layerCap').hidden=layer!=='mode';
 }
 
 // ---------------------------------------------------------------- undo toast (Q5: 6 s)
@@ -1856,7 +1901,7 @@ function wireDial(){
     const hd=e.target.closest('[data-h]');
     if(hd){e.preventDefault();drag=hd.getAttribute('data-h');return;}
     const g=e.target.closest('[data-t]');
-    if(g&&!placing&&!isMouseT(g.getAttribute('data-t'))) dialDown(e,g.getAttribute('data-t'));   // mouse-layer parts are not dragged
+    if(g&&!placing&&!isMouseT(g.getAttribute('data-t'))&&g.getAttribute('data-t')!=='ring') dialDown(e,g.getAttribute('data-t'));   // mouse-layer parts are not dragged
   });
   svg.addEventListener('click',e=>{
     if(noClick){noClick=false;return;}
@@ -1889,7 +1934,7 @@ function slotsFor(t){
     {k:k.c,label:'Knob click (optional, while holding)'}];}
   if(t==='rest') return [{k:'touch_turn_l',label:'Turn left ⟲',turn:1},{k:'touch_turn_r',label:'Turn right ⟳',turn:1},{k:'touch_click',label:'Knob click (optional, finger resting)'}];
   if(t==='knob') return [{k:'turn_l',label:'Turn left ⟲',turn:1},{k:'turn_r',label:'Turn right ⟳',turn:1},{k:'click',label:'Click'},
-    {k:'double_click',label:'Double click (optional)'},{k:'click_hold',label:'Long press: click, then hold (optional)'}];
+    {k:'double_click',label:'Double click (optional)'},{k:'triple_click',label:'Triple click (optional)'},{k:'click_hold',label:'Long press: click, then hold (optional; binding it replaces the workstation / Mac switch)'}];
   if(t==='center') return [{k:'tap',label:'Tap'},{k:'double_tap',label:'Double tap'},{k:'triple_tap',label:'Triple tap'}];
   if(isSwipe(t)) return [{k:t,label:'Action on lift'}];
   if(MZ[t]) return [{k:MZ[t][0],label:'Action on lift',mouse:1}];
@@ -1930,7 +1975,7 @@ function modePanel(t){
   const out=[panelTop(kickerFor(t),m.name||(t==='knob'?'Knob':'Empty '+(t==='rest'?'rest mode':'zone')),m.bound?m.col:null)];
   if(t==='rest') out.push(h('p',{class:'hint'},'Rest a finger on the glass and turn the knob. Also used on any zone that has no mode.'));
   else if(isZone(t)) out.push(h('p',{class:'hint'},'Rest a finger until the zone menu opens, swipe '+ZONES[+t[1]-1]+', then turn the knob.'));
-  else out.push(h('p',{class:'hint'},'The rotary ring around the screen, with no finger on the glass.'));
+  else out.push(h('p',{class:'hint'},'The knob (the outer ring you turn and press), with no finger on the glass.'));
   // name
   const nin=h('input',{type:'text',maxlength:12,value:m.name&&(m.L&&m.L.label||m.R&&m.R.label)?m.name:'',placeholder:m.name||'Name','aria-label':'Mode name, shown on the dial (max 12 characters)'});
   nin.addEventListener('input',()=>{setModeMeta(t,nin.value.slice(0,12),undefined);const h2=$('panel').querySelector('h2');if(h2) h2.textContent=nin.value||modeInfo(t).name||'Empty zone';});
@@ -1947,7 +1992,8 @@ function modePanel(t){
   const sh=b[k.l]&&b[k.r]&&b[k.l].t==='shuttle'&&b[k.r].t==='shuttle';
   if(t==='knob') out.push(h('div',{class:'fgrp'},chk(' Autoscroll: each detent changes the scroll speed; tap or press to stop',p.knob_autoscroll!==false,v=>{p.knob_autoscroll=v;touch();})));
   if(sh) out.push(h('details',{class:'adv fgrp'},h('summary',null,'Autoscroll speeds'),shuttleEditor([b[k.r],b[k.l]])));
-  if(t==='knob'&&(bound(b.double_click)||bound(b.click_hold))) out.push(h('p',{class:'note'},'With double click or long press bound, a single click waits the tap window ('+(cfg.tap_window_ms??200)+' ms).'));
+  if(t==='knob'&&(bound(b.double_click)||bound(b.triple_click)||bound(b.click_hold))) out.push(h('p',{class:'note'},'With double click, triple click or long press bound, a single click waits the tap window ('+(cfg.tap_window_ms??200)+' ms).'));
+  else if(t==='knob'&&cfg.bt!==false) out.push(h('p',{class:'note'},'With Bluetooth on and a Mac paired, a single click waits the tap window ('+(cfg.tap_window_ms??200)+' ms): click, then hold 2 s switches computers.'));
   out.push(h('div',{class:'foot'},
     h('button',{type:'button',class:'link',onclick:()=>saveLibraryMode(t)},'Save as library mode'),
     h('button',{type:'button',class:'link danger',onclick:()=>removeTarget(t)},t==='knob'?'Clear knob turn':t==='rest'?'Clear rest mode':'Clear zone')));
@@ -2281,6 +2327,7 @@ function zonesPanel(){
       slider('scroll_lock_ms','Scroll lock ms','After a ring scroll, swipes stay locked this long.',p.scroll_lock_ms??250,0,1000,10,ms(p,'scroll_lock_ms',0,1000)),
       slider('zone_hold_ms','Zone menu hold ms','Hold still this long and the zone menu opens: swipe to a zone, then turn the knob. 250-1500 (a tap is shorter).',Math.max(250,p.zone_hold_ms||300),250,1500,10,v=>{p.zone_hold_ms=Math.round(Math.max(250,Math.min(1500,v)));return p.zone_hold_ms;})),
     h('div',{class:'sec'},h('h3',null,'Timing (all profiles)'),
+      slider('hold_ms','Long press ms','Knob hold, knob click + hold, and a center touch held still (long press, tap + hold). Not the zone menu hold above.',cfg.hold_ms??450,100,1900,10,ms(cfg,'hold_ms',100,1900)),
       slider('numpad_wait_ms','Numpad wait ms','On the rotary numpad, the knob-picked digit types after this pause.',cfg.numpad_wait_ms??375,100,2000,10,ms(cfg,'numpad_wait_ms',100,2000)),
       slider('tap_window_ms','Tap window ms','How long a tap waits for a second tap (double tap).',cfg.tap_window_ms??200,50,1000,10,ms(cfg,'tap_window_ms',50,1000)))];
 }
@@ -2299,7 +2346,7 @@ function ringPanel(){
       h('div',{class:'row'},h('label',null,'Sensitivity',sens),sOut),
       h('div',{class:'row'},h('label',{title:'Slow circling is always one notch per 10 degrees (at sensitivity 1); this sets how much faster spins speed up'},'Acceleration',accl),aOut),
       h('div',{class:'row'},lab('Fling coast',sel('Ring fling coast',[['0','Off'],['1','Short'],['2','Medium'],['3','Long']],r.inertia,v=>{r.inertia=+v;touch();})),
-        lab('Direction',sel('Ring direction',[['1','Normal'],['-1','Reversed']],r.direction,v=>{r.direction=+v;touch();}))),
+        lab('Direction',sel('Ring direction',[['1','Normal (finger up = scroll up)'],['-1','Reversed']],r.direction,v=>{r.direction=+v;touch();}))),
       r.mode==='keys'?h('div',{class:'row'},lab('Step degrees',num('Ring step degrees',r.step_deg??15,1,90,1,v=>{r.step_deg=v;touch();}))):null),
     r.mode==='keys'?h('div',{class:'sec'},h('h3',null,'Ring step left'),bindEditor('ring_l')):null,
     r.mode==='keys'?h('div',{class:'sec'},h('h3',null,'Ring step right'),bindEditor('ring_r')):null,
@@ -2339,7 +2386,7 @@ function mousePanel(t){
     for(const s of slotsFor(t)) slots.append(slotBtn(s,mv.bind[s.k],false,()=>{sub={slot:s};pickQ='';renderPanel();if(isPhone()) $('panel').scrollTop=0;}));
     return [panelTop('Mouse mode · knob','Knob'),
       h('p',{class:'hint'},'In mouse mode the knob never moves the cursor. Turning while a finger is on the glass fires the finger-on-glass pair and cancels the touch gesture. By default turning scrolls sideways (turn right = scroll right), a finger on the glass + turn sends Left / Right, and press and hold + turn steps through fields (Tab / Shift+Tab).'),slots,
-      h('p',{class:'note'},'Knob double-press and triple-click keep their usual jobs in mouse mode (leave mouse mode, quick settings).')];
+      h('p',{class:'note'},'Knob double click and triple click keep their usual jobs in mouse mode (leave mouse mode, quick settings).')];
   }
   // trackpad
   const m=()=>MM();
@@ -2355,8 +2402,8 @@ function mousePanel(t){
       h('li',null,h('b',null,'Still '+mv.right_ms+' ms'),' right click, at once'),
       mv.drag?h('li',null,h('b',null,'Tap, then touch and slide'),' drags with the left button held'):null,
       mouseRingOn()?h('li',null,h('b',null,'Ring band'),' scrolls, as on home'):null)];
-  if(entry.length) out.push(h('p',{class:'note',style:'border-left-color:var(--lime)'},'On / off: '+entry.map(k=>k.replace(/_/g,' ')).join(', ')+'. Home also leaves mouse mode.'));
-  else out.push(h('p',{class:'note'},'Nothing turns mouse mode on. ',h('button',{type:'button',class:'link',onclick:()=>{B().double_click={t:'mouse_mode',label:'Mouse',icon:'mouse'};touch();renderPanel();renderUnder();}},'Bind knob double-press to Mouse')));
+  if(entry.length) out.push(h('p',{class:'note',style:'border-left-color:var(--lime)'},'On / off: '+entry.map(evWords).join(', ')+'. Home also leaves mouse mode.'));
+  else out.push(h('p',{class:'note'},'Nothing turns mouse mode on. ',h('button',{type:'button',class:'link',onclick:()=>{B().double_click={t:'mouse_mode',label:'Mouse',icon:'mouse'};touch();renderPanel();renderUnder();}},'Bind knob double click to Mouse')));
   const clampSw=v=>Math.round(Math.max(100,Math.min(900,Math.min(v,(m().right_ms??MOUSE_DEF.right_ms)-41))));
   out.push(h('div',{class:'sec'},h('h3',null,'Pointer'),
       slider('m_speed','Pointer speed','Cursor distance per finger distance. Quick settings can change it too.',mv.speed,0.25,4,0.05,v=>{const x=+Math.max(0.25,Math.min(4,v)).toFixed(2);m().speed=x;renderUnder();return x;}),
@@ -2446,8 +2493,9 @@ function renderMore(){
     h('div',{class:'row'},lab('Host',sel('Host',[['win','Windows (primary = Ctrl)'],['mac','macOS (primary = Cmd)']],cfg.host,v=>{cfg.host=v;touch();renderPanel();}))),
     h('div',{class:'row'},f(cfg,'brightness','Screen brightness',1,100,1,80),f(cfg,'led_brightness','LED brightness',0,100,1,40)),
     h('div',{class:'row'},lab('Profile name',name),lab('Color',color)),
-    h('div',{class:'row'},f(cfg,'hold_ms','Hold ms',100,1900,10,450),f(cfg,'switcher_idle_ms','Switcher idle ms',100,5000,10,700)),
-    h('div',{class:'row'},f(cfg,'ring_inner','Ring inner px (legacy layouts)',30,119,1,72)),
+    h('div',{class:'row'},f(cfg,'switcher_idle_ms','App switcher closes after ms',100,5000,10,700)),
+    h('div',{class:'row'},h('button',{type:'button',class:'link',onclick:()=>{zonesOn=true;updZonesBtn();selectTarget('zones');if(!isPhone()) $('panel').scrollIntoView({block:'start',behavior:'smooth'});}},'Timing: long press, tap window, numpad wait ›')),
+    p.layout!=='swipe8'?h('div',{class:'row'},f(cfg,'ring_inner','Ring inner px (legacy layouts)',30,119,1,72)):null,
     screenRows(),
     h('div',{class:'row'},h('span',{class:'mut'},'LED test'),...[0,1,2,3,4].map(i=>h('button',{type:'button',class:'small ledt',onclick:()=>ledTest(i)},String(i)))),
     cfg.profiles.length>1?h('p',{class:'mut',style:'font-size:12px;margin:4px 0'},'This config has '+cfg.profiles.length+' profiles. The page edits the first one and saves the others unchanged.'):null);
@@ -2476,7 +2524,9 @@ function screenRows(){
     h('div',{class:'row'},sec('dim_s','Dim after s'),sec('off_s','Off after s'),h('span',{class:'mut',style:'font-size:12px'},'0 = never; dim is 20% brightness, off turns the LEDs off too; a touch or knob wakes it and fires nothing')),
     h('div',{class:'row'},chk(' Last 3 actions on home',cfg.recent!==false,v=>{cfg.recent=v;touch();}),
       chk(' Tick sound',cfg.tick===true,v=>{cfg.tick=v;touch();}),
-      chk(' Night palette (amber, dimmer)',cfg.night===true,v=>{cfg.night=v;touch();})));
+      chk(' Night palette (amber, dimmer)',cfg.night===true,v=>{cfg.night=v;touch();}),
+      chk(' Bluetooth (Mac)',cfg.bt!==false,v=>{cfg.bt=v;touch();})),
+    h('p',{class:'note'},'Pair on the dial: quick settings › Mac. Click, then hold 2 s switches computers (home and mouse screens). Off = the radio stays silent.'));
 }
 function renderOther(){
   const b=B();
@@ -2509,6 +2559,7 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape') return;
   if(!$('pmenu').hidden){closeMenu();$('bPreset').focus();return;}
   if(placing){stopPlacing();return;}
+  if(sub&&!$('dlg').open&&!document.querySelector('#csOverlay:not([hidden])')&&!(document.activeElement&&document.activeElement.closest('.rec'))){sub=null;renderPanel();return;}
   if(document.body.classList.contains('sheet')&&!$('dlg').open&&!(document.activeElement&&document.activeElement.closest('.rec'))) closeSheet();
 });
 $('dlgExp').onclick=()=>{const pr=pendingPreset;$('dlg').close();exportPreset();applyPreset(pr);};
@@ -2520,13 +2571,12 @@ $('bMenu').onclick=()=>{const o=$('top').classList.toggle('open');$('bMenu').set
 $('bConnect').onclick=connect;$('bDisc').onclick=disconnect;$('bDemo').onclick=startDemo;
 $('bSave').onclick=save;$('bReload').onclick=()=>reloadFromDial(false);$('bReset').onclick=factoryReset;
 $('bExport').onclick=exportJson;$('bDfu').onclick=dfu;$('bFlash1').onclick=flashPrepare;$('bFlash2').onclick=flashWrite;loadFwInfo();
-$('bImport').onclick=()=>$('fImport').click();
 $('fImport').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importJson(f);};
 $('mon').onchange=toggleMonitor;
 $('logClear').onclick=()=>$('log').replaceChildren();
 $('live').onchange=()=>{if($('live').checked&&dirty) scheduleLive();};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
-renderAll();updateUI();
+renderLayerChrome();renderAll();updateUI();
 say('serial' in navigator?'Editing the factory config (AJ + AHK). Connect to load and live-edit your dial, or try Demo.':
   'This browser has no Web Serial. You can still edit and Export; use desktop Chrome or Edge to talk to the dial.');
 </script>

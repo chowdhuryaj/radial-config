@@ -63,9 +63,10 @@ function keyText(a){
     case 'numpad': return 'Numpad screen';
     case 'arrows': return 'Arrows screen';
     case 'quick': return 'Quick settings';
+    case 'mouse_mode': return 'Mouse mode on / off';
     case 'tour': return 'Tour';
     case 'wheel': return 'Wheel '+(a.v?(a.v>0?'up ':'down ')+Math.abs(a.v):(a.h>0?'right ':'left ')+Math.abs(a.h));
-    case 'mouse': return a.button+' '+a.action;
+    case 'mouse': return a.button[0].toUpperCase()+a.button.slice(1)+(a.action==='double'?' double click':' click');
     case 'profile': return 'Profile '+(a.dir>0?'next':'back');
     case 'delay': return '';
   }
@@ -124,10 +125,33 @@ function dialSvg(b){
     T(bound(dt)?shortLabel(dt):'—',C,C+17,9,{'font-weight':600,fill:bound(dt)?'#1b1e17':'#8a9380'}));
   // knob labels around the bezel
   const kt=pairName(b,'turn'), kc=b.click;
-  g.append(T('knob turn: '+(kt||'—')+'   ·   press: '+(bound(kc)?shortLabel(kc):'—'),C,-8,8,{fill:'#5d6455','font-family':'JetBrains Mono, monospace'}));
+  g.append(T('knob turn: '+(kt||'—')+'   ·   click: '+(bound(kc)?shortLabel(kc):'—'),C,-8,8,{fill:'#5d6455','font-family':'JetBrains Mono, monospace'}));
   return g;
 }
 
+// Numpad / Arrows screens bound anywhere in the profile: one line on how to leave them
+function screens(b){
+  const t=new Set(Object.values(b).flatMap(a=>a&&a.t==='os'?[a.mac&&a.mac.t,a.win&&a.win.t]:[a&&a.t]));
+  return [t.has('numpad')?'numpad':null,t.has('arrows')?'arrows':null].filter(Boolean).join(' / ');
+}
+// Mouse mode (0.17): fixed trackpad gestures plus the cfg.mouse bindings, as the dial reads them (mouseView fills defaults)
+function mouseBlock(b,ring){
+  const entry=Object.keys(b).filter(k=>b[k]&&b[k].t==='mouse_mode');
+  if(!entry.length||typeof mouseView!=='function') return null;
+  const mv=mouseView(), mb=mv.bind, fx=(when,t)=>row(when,null,h('b',null,t));
+  const words=k=>typeof evWords==='function'?evWords(k):k.replace(/_/g,' ');
+  return [h('h2',null,'Mouse mode'),
+    h('p',{class:'cs-sub',style:'margin:0 0 4px'},'On / off: '+entry.map(words).join(', ')+'. Home also leaves. The glass is a trackpad.'),
+    tbl2([fx('tap','Left click'),fx('two taps','Double click'),fx('still '+mv.right_ms+' ms','Right click'),
+      mv.drag?fx('tap, then slide','Drag'):null,
+      ...[['↑','swipe_u'],['→','swipe_r'],['↓','swipe_d'],['←','swipe_l']].map(([d,k])=>bound(mb[k])?row('still '+mv.swipe_ms+' ms, '+d,mb[k]):null),
+      (ring.mode||'none')!=='none'?fx('ring edge','Scroll, as on home'):null,
+      row('knob turn',mb.turn_r||mb.turn_l,pair(mb.turn_l,mb.turn_r)),
+      (bound(mb.touch_turn_l)||bound(mb.touch_turn_r))?row('finger + turn',mb.touch_turn_r||mb.touch_turn_l,pair(mb.touch_turn_l,mb.touch_turn_r)):null,
+      (bound(mb.press_turn_l)||bound(mb.press_turn_r))?row('press + turn',mb.press_turn_r||mb.press_turn_l,pair(mb.press_turn_l,mb.press_turn_r)):null,
+      bound(mb.click)?row('knob click',mb.click):null])];
+}
+function tbl2(rows){rows=rows.filter(Boolean);return rows.length?h('table',{class:'cs-t'},h('tbody',null,rows)):null;}
 function sheet(){
   const p=P(), b=B(), mac=cfg.host==='mac';
   const tbl=rows=>{rows=rows.filter(Boolean);return rows.length?h('table',{class:'cs-t'},h('tbody',null,rows)):null;};
@@ -151,15 +175,20 @@ function sheet(){
         h('p',{class:'cs-sub',style:'margin:0 0 4px'},'Rest a finger until the zone menu opens, swipe, keep it down, turn the knob.'),
         tbl(zones),
         h('h2',null,'Knob'),
-        tbl([row('turn',b.turn_r||b.turn_l,pair(b.turn_l,b.turn_r)),opt('press','click'),opt('2× press','double_click'),
-          opt('3× press','triple_click'),opt('4× press','quad_click'),opt('press + hold','click_hold'),
-          (bound(b.press_turn_l)||bound(b.press_turn_r))?row('press + turn',b.press_turn_r||b.press_turn_l,pair(b.press_turn_l,b.press_turn_r)):null]),
+        tbl([row('turn',b.turn_r||b.turn_l,pair(b.turn_l,b.turn_r)),opt('click','click'),opt('2× click','double_click'),
+          opt('3× click','triple_click'),opt('4× click','quad_click'),opt('click + hold','click_hold'),opt('hold','hold'),
+          (bound(b.press_turn_l)||bound(b.press_turn_r))?row('press + turn',b.press_turn_r||b.press_turn_l,pair(b.press_turn_l,b.press_turn_r)):null,
+          // 0.19 two computers (fixed, not a binding): only while click_hold is unbound and Bluetooth is on
+          !bound(b.click_hold)&&cfg.bt!==false?h('tr',null,h('td',{class:'i'}),h('td',{class:'w'},'click, then hold 2 s'),
+            h('td',null,h('b',null,'switch workstation (USB) / Mac (Bluetooth)'),' · home and mouse screens')):null]),
         h('h2',null,'Rest a finger, turn the knob'),
-        tbl([row('turn',b.touch_turn_r||b.touch_turn_l,pair(b.touch_turn_l,b.touch_turn_r)),opt('press','touch_click')]),
+        tbl([row('turn',b.touch_turn_r||b.touch_turn_l,pair(b.touch_turn_l,b.touch_turn_r)),opt('click','touch_click')]),
         h('h2',null,'Screen'),
         tbl([row('tap',b.tap),row('2× tap',b.double_tap),opt('3× tap','triple_tap'),opt('tap + hold','tap_hold'),
-          opt('long press','long_press'),opt('hold','hold'),
-          h('tr',null,h('td',{class:'i'}),h('td',{class:'w'},'ring edge'),h('td',null,h('b',null,ringName)))]))),
+          opt('long press','long_press'),
+          h('tr',null,h('td',{class:'i'}),h('td',{class:'w'},'ring edge'),h('td',null,h('b',null,ringName))),
+          screens(b)?h('tr',null,h('td',{class:'i'}),h('td',{class:'w'},screens(b)),h('td',null,h('b',null,'knob click = back'))):null]),
+        mouseBlock(b,ring))),
     h('p',{class:'cs-foot'},'Printed from the RaDial config page'+(conn==='serial'?' (live from the dial)':'')+', '+new Date().toLocaleDateString()+'.'));
 }
 

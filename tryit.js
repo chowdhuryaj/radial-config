@@ -232,11 +232,7 @@
     ov.append(sv('circle', { r: 120, fill: 'none', stroke: '#62d0ff', 'stroke-opacity': 0.25, 'stroke-width': 1 }));
     if (!mouse || p.ringOn) ov.append(sv('circle', { r: p.rr, fill: 'none', stroke: AMB, 'stroke-opacity': 0.5, 'stroke-width': 0.8, 'stroke-dasharray': '4 3' }));
     if (!mouse) ov.append(sv('circle', { r: p.sr, fill: 'none', stroke: LIME, 'stroke-opacity': 0.4, 'stroke-width': 0.8, 'stroke-dasharray': '2 3' }));
-    if (!t) {
-      ov.append(txt(mouse ? 'Mouse mode: drag on the glass' : 'Drag on the glass', 0, -134, 7, LIME, 700, BODY),
-        txt(cfg.touch_lock ? 'touch lock is on: the dial ignores touches' : mouse ? (p.ringOn ? 'inside the dashed circle = trackpad · outside = ring scroll' : 'ring scroll is off: the whole glass is the trackpad') : 'tap · swipe from the middle · hold still · circle the rim', 0, 134, 6, '#8a9380', 500, BODY));
-      return;
-    }
+    if (!t) return;   // the how-to text is in the box under the dial (#tryOut), not over the dial's own labels
     const hot = ended ? 0.22 : 0.3;
     if (t.kind === 'ring') {
       ov.append(sv('path', { d: ann(p.rr, 119, t.lastA - 14, t.lastA + 14), fill: AMB, 'fill-opacity': hot }));
@@ -278,12 +274,19 @@
   // ------------------------------------------------------------------ panel under the dial
   function setNow(s) {
     if (s !== null) now = s;
-    put(out, h('div', null, h('b', null, tch ? 'Now: ' : 'Try it: '), tch ? now : (hist.length ? 'last touch → ' + hist[0] : 'drag on the dial with the mouse. ' +
-      (isMouse() ? 'Mouse layer: the dial in mouse mode.' : 'Uses this profile as the dial would (no dial needed).'))),
+    put(out, h('div', null, h('b', null, tch ? 'Now: ' : 'Try it: '), tch ? now : (hist.length ? 'last touch → ' + hist[0] : intro())),
       hist.length ? h('ol', { 'aria-label': 'Last touches, newest first' }, hist.map(x => h('li', null, x))) : null);
+  }
+  // idle text: what to do on the drawing (it used to sit on the bezel, over the knob labels)
+  function intro() {
+    const p = prm(), how = matchMedia('(pointer:coarse)').matches ? 'drag a finger on the drawing' : 'drag on the drawing';
+    if (cfg.touch_lock) return how + '. Touch lock is on: the dial ignores touches.';
+    if (isMouse()) return how + ' (the dial in mouse mode). ' + (p.ringOn ? 'Inside the dashed circle = trackpad, outside = ring scroll.' : 'Ring scroll is off: the whole glass is the trackpad.');
+    return how + ': tap, swipe from the middle, hold still, or circle the rim. Uses this profile as the dial would (no dial needed).';
   }
   function setOn(v) {
     on = v; btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('dial').classList.toggle('try', on);   // dims the knob labels under the overlay's status line
     ov.toggleAttribute('hidden', !on); out.hidden = !on;   // an svg element has no hidden property
     if (on) { hist = []; lastTap = null; draw(null); setNow(''); } else { tch = null; cancelAnimationFrame(raf); }
   }

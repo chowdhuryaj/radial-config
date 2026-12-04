@@ -3,37 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RaDial config</title>
+<title>RaDial editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* Totem Flask look: the dial is always dark; the page follows the system theme. */
+/* Totem look, dark only (0.16 editor wireframe): library | dial | inspector on desktop, bottom sheets on a phone. */
 :root{
-  --bg:#f3f4ef;--fg:#1b1e17;--muted:#5d6455;--faint:#8a9380;--line:#d6d9cf;--card:#ffffff;--card2:#eceee6;
-  --lime:#b6f23a;--lime-ink:#4c7a00;--on-lime:#14200a;--err:#b3261e;--err-soft:#f8dedb;--ok:#2f7a12;
-  --scr:#0d0f0b;--scr2:#1a1d16;--scr-line:#2b3024;--scr-fg:#e9eee0;--scr-mut:#8a9380;
+  --bg:#0c0e0a;--fg:#e7ebe0;--muted:#97a08c;--faint:#6f7766;--line:#2a2f25;--card:#151912;--card2:#1b2017;
+  --rail:#10130e;--insp:#121510;--top:#0f120d;--field:#0f120d;
+  --lime:#b6f23a;--lime-ink:#b6f23a;--on-lime:#14200a;--err:#ff7a6e;--err-soft:#3a1b18;--ok:#9be05a;
+  --scr:#0b0d09;--scr2:#1a1d16;--scr-line:#2b3024;--scr-fg:#e9eee0;--scr-mut:#8a9380;
   --edit:#b6f23a;--nav:#62d0ff;--media:#ffb547;--fn:#c79bff;
   --display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
-  color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#111410;--fg:#e7ebe0;--muted:#9aa290;--faint:#6f7766;--line:#2a2f25;--card:#181c15;--card2:#20251c;--lime-ink:#b6f23a;
-  --err:#ff8a80;--err-soft:#3a1b18;--ok:#9be05a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#111410;--fg:#e7ebe0;--muted:#9aa290;--faint:#6f7766;--line:#2a2f25;--card:#181c15;--card2:#20251c;--lime-ink:#b6f23a;
-  --err:#ff8a80;--err-soft:#3a1b18;--ok:#9be05a;color-scheme:dark}
+  color-scheme:dark}
 *{box-sizing:border-box}
 html,body{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 var(--body)}
 h1,h2,h3{font-family:var(--display);margin:0}
 button,select,input{font:inherit;color:inherit}
-button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer;touch-action:manipulation}
+button{background:var(--card);border:1px solid #2f3529;border-radius:8px;padding:5px 12px;cursor:pointer;touch-action:manipulation}
 button:hover:not(:disabled){border-color:var(--faint)}
 button:disabled{opacity:.45;cursor:default}
 button.pri{background:var(--lime);border-color:var(--lime);color:var(--on-lime);font-weight:600}
 button.ghost{background:transparent}
 button.small{padding:2px 8px;font-size:12px}
 button.danger{color:var(--err)}
-input,select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 7px;min-width:0}
+button.link{background:none;border:0;padding:2px 0;color:var(--lime);font-weight:600}
+button.link.danger{color:var(--err)}
+input,select{background:var(--field);border:1px solid #3a4033;border-radius:6px;padding:4px 7px;min-width:0}
 input[type=number]{width:5.5em;font-family:var(--mono);font-size:13px}
 input[type=color]{padding:0;width:2.6em;height:1.9em}
 input[type=checkbox],input[type=range]{accent-color:var(--lime-ink)}
@@ -42,68 +40,121 @@ input[aria-invalid=true]{border-color:var(--err);background:var(--err-soft)}
 label{display:inline-flex;gap:6px;align-items:center}
 .mut{color:var(--muted)}
 .mono{font-family:var(--mono)}
-/* header */
-header{border-bottom:1px solid var(--line);background:var(--card);padding:10px 16px}
+/* top bar */
+header.top{position:sticky;top:0;z-index:25;background:var(--top);border-bottom:1px solid #262b21;padding:8px 16px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.brand{font-size:19px;letter-spacing:-.01em;margin-right:8px}
-.brand b{color:var(--lime-ink)}
-.brand span{font-weight:500;color:var(--muted)}
+.sec2{display:contents}
+.brand{font-size:21px;letter-spacing:-.01em;margin-right:4px;color:var(--lime)}
+.brand span{font-family:var(--body);font-weight:400;font-size:14px;color:var(--muted);margin-left:6px}
 .spacer{flex:1}
-#status{font-family:var(--mono);font-size:12px;padding:2px 10px;border-radius:99px;background:var(--card2);color:var(--muted)}
-#status.on{background:var(--scr);color:var(--lime)}
-#size{font-family:var(--mono);font-size:12px;color:var(--muted)}
-#msg{min-height:1.4em;margin:6px 0 0;white-space:pre-wrap;font-size:13px}
+header.top button{font-size:13px;padding:5px 11px}
+header.top label{font-size:13px}
+#status{font-size:11.5px;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid #2f3529;color:#aab39f;display:inline-flex;align-items:center;gap:6px}
+#status::before{content:"";width:8px;height:8px;border-radius:50%;background:#5f6857}
+#status.on::before{background:var(--lime)}
+#size{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+#bPreset{min-width:0;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#bPreset .pk{color:var(--muted)}
+#bPreset .ed{color:var(--media)}
+#bMenu{display:none}
+#msg{min-height:1.4em;margin:4px 0 0;white-space:pre-wrap;font-size:13px}
 #msg.ok{color:var(--ok)}#msg.err{color:var(--err)}
 .errs{margin:4px 0 0;padding-left:18px;color:var(--err);font-size:13px}
-/* main layout */
-main{max-width:1240px;margin:0 auto;padding:18px 16px 40px}
-.work{display:grid;grid-template-columns:minmax(300px,1fr) minmax(340px,440px);gap:24px;align-items:start}
-@media (max-width:900px){.work{grid-template-columns:1fr}}
-.work>*{min-width:0}
-.stage{display:grid;justify-items:center;gap:12px}
-svg.dial{width:100%;max-width:560px;aspect-ratio:1;display:block;user-select:none;-webkit-user-select:none;touch-action:none}
-.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.tools .trash{display:inline-flex;align-items:center;gap:5px}
-.dial.dragging~.tools .trash{border-color:var(--err);color:var(--err)}
-.tools .trash.drop,.dial.dragging~.tools .trash.drop{background:var(--err);border-color:var(--err);color:#fff}
-.tools button[aria-pressed=true]{background:var(--scr);color:var(--lime);border-color:var(--scr)}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:12px;color:var(--muted)}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-/* svg targets */
+.pwrap{position:relative}
+.pmenu{position:absolute;right:0;top:calc(100% + 6px);width:320px;max-width:calc(100vw - 32px);background:var(--card);border:1px solid #2f3529;border-radius:12px;padding:10px 8px;z-index:40;box-shadow:0 14px 30px #000a}
+.pmenu[hidden]{display:none}
+.pmenu .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:2px 10px 6px}
+.pmenu button{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 10px}
+.pmenu button:hover:not(:disabled),.pmenu button:focus-visible{background:#1f2716}
+.pmenu button[aria-current=true]{background:#1f2716}
+.pmenu button b{font-family:var(--display);font-weight:600;font-size:13.5px}
+.pmenu button small{grid-column:2;font-size:11px;color:var(--muted)}
+.pmenu button .g{color:var(--lime);font-size:14px;text-align:center;grid-row:span 2}
+.pmenu button .tag{font-size:10px;color:#5f6857;grid-row:span 2}
+.pmenu hr{border:0;border-top:1px solid #262b21;margin:6px 8px}
+/* three columns */
+main.ed{display:grid;grid-template-columns:260px minmax(0,1fr) minmax(360px,460px);align-items:stretch;min-height:calc(100vh - 58px)}
+main.ed>*{min-width:0}
+.lib{background:var(--rail);border-right:1px solid #262b21;padding:16px 18px 20px;display:grid;gap:10px;align-content:start}
+.lib .k,.kick{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lib .head{display:flex;justify-content:space-between;align-items:center}
+.lib input[type=search]{width:100%;border-radius:99px;padding:6px 14px;background:#0b0d09;border-color:#2f3529}
+#libList{display:grid;gap:8px}
+#libList .k{margin-top:6px}
+.mchip{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;padding:5px 8px 5px 5px;border:1px solid var(--line);border-radius:10px;background:#181c15;cursor:grab;user-select:none;-webkit-user-select:none;text-align:left}
+.mchip:hover{border-color:#3a4033}
+.mchip .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
+.mchip b{display:block;font-family:var(--display);font-weight:600;font-size:13px;line-height:1.2}
+.mchip small{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mchip .grip{color:#4a5243;font-size:11px;letter-spacing:-2px;padding:0 2px}
+.mchip[aria-pressed=true]{border-color:var(--lime);background:#20261b}
+.mchip.lifted{opacity:.35}
+.mine{position:relative}
+.mine .del{position:absolute;right:4px;top:4px;padding:0 6px;font-size:12px;line-height:18px;border-radius:6px;background:#0b0d09}
+.lib .tip{font-size:11.5px;color:var(--muted);margin:4px 0 0}
+.lib .tip2{font-size:11px;color:#5f6857;margin:0}
+#ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:70;transform:translate(-50%,-60%) rotate(-4deg);box-shadow:0 10px 24px #000b;width:180px;border-color:var(--lime);background:#20261b}
+#ghost.pill{width:auto;padding:5px 12px;border-radius:99px;font-family:var(--display);font-weight:700;font-size:13px;border:1px solid var(--lime);display:block}
+/* stage */
+.stage{padding:16px 16px 28px;display:grid;justify-items:center;align-content:start;gap:12px}
+.seg{display:inline-flex;border:1px solid #2f3529;border-radius:99px;padding:3px;background:var(--card)}
+.seg button{font:600 12.5px var(--body);color:var(--muted);background:none;border:0;border-radius:99px;padding:6px 16px}
+.seg button[aria-pressed=true]{background:var(--lime);color:var(--on-lime);font-weight:700}
+#placeBar{width:100%;max-width:520px;display:flex;align-items:center;gap:10px;border:1px solid var(--lime);background:rgba(182,242,58,.1);border-radius:12px;padding:8px 12px;color:var(--lime);font-weight:600;font-size:13px}
+#placeBar[hidden]{display:none}
+#placeBar span{flex:1}
+#placeBar button{background:none;border:0;color:#aab39f;font-weight:500}
+svg.dial{width:100%;max-width:540px;aspect-ratio:1;display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .dial text{pointer-events:none}
 .dial .t{cursor:pointer;outline:none}
-.dial .t .hs{fill:#ffffff;fill-opacity:0;stroke:none;transition:fill-opacity .12s}
-.dial .t:hover .hs{fill-opacity:.05}
-.dial .t.sel .hs{fill:#b6f23a;fill-opacity:.16;stroke:#b6f23a;stroke-width:1.2}
-.dial .t:focus-visible .hs{stroke:#ffffff;stroke-width:1.4;stroke-dasharray:3 2}
-.dial .t .hz{fill:none;stroke:#ffffff;stroke-opacity:0;stroke-width:15;stroke-linecap:round}
-.dial .t:hover .hz{stroke-opacity:.07}
-.dial .t.sel .hz{stroke:#b6f23a;stroke-opacity:.2}
-.dial.dragging{cursor:grabbing}
+.dial .t .sh{fill:#141811;stroke:#262b21;stroke-width:1;transition:fill .12s}
+.dial .t:hover .sh{fill:#1a2016}
+.dial .t.w .sh{fill:#0f120d;fill-opacity:0;stroke:#22271d;stroke-dasharray:3 3}
+.dial .t.w:hover .sh{fill:#1a2016;fill-opacity:1}
+.dial .t.r .sh{fill:#0f120d}
+.dial .t.c .sh{fill:#151912;stroke:#2f3529}
+.dial .t.k .sh{fill:#1c2019;stroke:#3a4033;stroke-width:1.5}
+.dial .t.k:hover .sh{fill:#20251c}
+.dial .t.sel .sh{fill:#1f2716;fill-opacity:1;stroke:var(--lime);stroke-width:2.5;stroke-dasharray:none}
+.dial .t.k.sel .sh{fill:#1c2019;stroke-width:3}
+.dial .t:focus-visible .sh{stroke:#fff;stroke-dasharray:3 2}
+.dial .t.can .sh{stroke:var(--lime);stroke-width:1.5;stroke-dasharray:5 4}
+.dial .t.over .sh{fill:rgba(182,242,58,.16);fill-opacity:1;stroke:var(--lime);stroke-width:2.2;stroke-dasharray:none}
+.dial .t.hit .sh{fill:#4a5c12;fill-opacity:1}
 .dial .t.from .lbl{opacity:.35}
-.dial .t.drop .hs{fill:#62d0ff;fill-opacity:.22;stroke:#62d0ff;stroke-width:1.4}
-.dial .t.drop .hz{stroke:#62d0ff;stroke-opacity:.45}
-.dial .ghost{pointer-events:none}
-.dial .t:focus-visible .hz{stroke-opacity:.25}
-.dial .t .kb{fill:none;stroke:#22261e;stroke-width:20;transition:stroke .12s}
-.dial .t:hover .kb{stroke:#2a2f25}
-.dial .t.sel .kb{stroke:#26301a}
-.dial .t .rim{fill:none;stroke:#3a4033;stroke-width:1}
-.dial .t.sel .rim{stroke:#b6f23a}
-.dial .t:focus-visible .rim{stroke:#ffffff;stroke-dasharray:3 2}
-.dial .t.hit .hs{fill:#b6f23a;fill-opacity:.45}
-.dial .t.hit .hz{stroke:#b6f23a;stroke-opacity:.5}
-.dial .t.hit .kb{stroke:#4a5c12}
-.dial.zon .lbl{opacity:.3}
 .dial .hd{cursor:grab}
 .dial .hd:active{cursor:grabbing}
-/* side panel */
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
-.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--lime-ink)}
-.panel h2{font-size:20px;margin:2px 0 4px}
+.dial.zon .lbl{opacity:.3}
+body.dragging,body.dragging *{cursor:grabbing!important}
+.trash{display:none;align-items:center;justify-content:center;gap:8px;width:220px;height:52px;border-radius:28px;border:1.5px dashed var(--err);background:rgba(255,122,110,.08);color:var(--err);font-weight:600;font-size:13px}
+body.dragmap .trash{display:flex}
+.trash.drop{background:rgba(255,122,110,.25);border-style:solid}
+.trash small{display:block;font-weight:400;color:var(--muted);font-size:10.5px}
+.under{width:100%;max-width:540px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.under>*{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:left;min-width:0}
+.under .kick{display:block}
+.under b{display:block;font-family:var(--display);font-size:13px;font-weight:600;color:var(--nav);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.under small{display:block;font-size:11px;color:#5f6857}
+#dialStat b{color:#aab39f}
+#dialStat small.uns{color:var(--media)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tools button{font-size:12.5px}
+.tools button[aria-pressed=true]{background:var(--scr);color:var(--lime);border-color:var(--lime)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.phint{display:none}
+/* inspector */
+.panel{background:var(--insp);border-left:1px solid #262b21;padding:18px 24px 28px;min-width:0}
+.ph{display:flex;align-items:flex-start;gap:8px}
+.ph>div{flex:1;min-width:0}
+.kicker{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.panel h2{font-size:22px;margin:2px 0 4px;overflow-wrap:anywhere}
 .panel .hint{margin:0 0 12px;color:var(--muted);font-size:13px}
-.sec{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:8px}
-.sec>h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px;font-weight:600}
+.ph .x{background:none;border:0;color:var(--muted);font-size:16px;padding:0 4px;line-height:1}
+.ph .back{background:none;border:0;color:var(--muted);font-size:22px;padding:0 6px 0 0;line-height:1}
+.ph .done{display:none;background:none;border:0;color:var(--lime);font-weight:700}
+.sec{border-top:1px solid #262b21;padding:12px 0 4px;margin-top:8px}
+.sec>h3,.fl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 6px;font-weight:700;font-family:var(--body);display:block}
 .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0}
 .act{display:grid;gap:8px}
 .act .row{margin:0}
@@ -113,15 +164,63 @@ svg.dial{width:100%;max-width:560px;aspect-ratio:1;display:block;user-select:non
 .chip{font-size:12px;padding:3px 9px;border-radius:99px}
 .chip[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--on-lime);font-weight:600}
 .keyin{width:7.5em;font-family:var(--mono)}
-.picks{display:flex;flex-wrap:wrap;gap:5px}
-.picks button{font-size:12px;padding:3px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:6px}
-.picks button i{width:7px;height:7px;border-radius:50%;display:inline-block}
-.fkeys{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
-.fkeys button{font-family:var(--mono);font-size:11px;padding:3px 0}
 .step{display:flex;gap:6px;align-items:flex-start}
 .step .n{font-family:var(--mono);font-size:11px;color:var(--muted);padding-top:6px;min-width:1.4em}
 .err-inline{color:var(--err);font-size:12px}
 .lblin{width:9.5em}
+.fgrp{margin:14px 0 0}
+.rep label{display:flex;align-items:center;gap:6px;margin:6px 0}
+.namein{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid #3a4033;border-radius:9px;padding:0 12px}
+.namein input{flex:1;border:0;background:none;padding:8px 0;font-size:15px;font-weight:600}
+.namein input:focus{outline:none}
+.namein:focus-within{outline:2px solid var(--lime-ink);outline-offset:1px}
+.namein small{font-size:10.5px;color:#5f6857;white-space:nowrap}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:4px}
+.icons button{aspect-ratio:1;padding:0;display:grid;place-items:center;border-radius:8px;background:#151912;border-color:#262b21;color:#aab39f}
+.icons button[aria-pressed=true]{background:#1f2716;border-color:var(--lime);color:var(--lime)}
+.slots{display:grid;gap:12px;margin-top:14px}
+.slot{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 12px;border-radius:9px;background:#181c15;border:1px solid #2f3529;text-align:left}
+.slot[aria-pressed=true]{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
+.slot.empty{border-style:dashed;color:var(--muted);font-weight:500}
+.slot .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.slot .caps{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.slot .nm{font-size:11.5px;color:var(--muted);margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
+.slot .go{color:var(--muted);font-size:16px}
+.kc{display:inline-block;min-width:24px;padding:1px 7px;border-radius:5px;background:#0f120d;border:1px solid #3a4033;font-size:12px;font-weight:600;text-align:center;line-height:18px}
+.plus{color:#6c7563;font-size:11px}
+.sepl{border-top:1px solid #262b21;margin:2px 0}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+.note{font-size:12.5px;color:var(--muted);border-left:3px solid var(--media);padding:4px 10px;margin:8px 0;background:var(--card2);border-radius:0 8px 8px 0}
+.note button{font-size:12.5px}
+/* action picker */
+.picker{display:grid;gap:12px;margin-top:12px}
+.rec{border:1.5px dashed #3a4033;border-radius:12px;padding:14px 12px;text-align:center;display:grid;gap:8px;justify-items:center;cursor:pointer;background:transparent}
+.rec .t1{font-weight:600;font-size:13px;color:var(--muted)}
+.rec.on,.rec.got{border-color:var(--lime);background:rgba(182,242,58,.06)}
+.rec.on .t1,.rec.got .t1{color:var(--lime)}
+.rec .t2{font-size:11.5px;color:var(--muted)}
+.rec .bt{display:flex;gap:8px}
+.rec .bt button{border-radius:99px;padding:3px 16px;font-size:12px}
+.search{width:100%;border-radius:99px;padding:7px 14px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{border-radius:99px;font-size:11.5px;padding:2px 11px;background:#151912;color:#aab39f}
+.cats button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--on-lime);font-weight:600}
+.alist{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;display:grid;gap:2px}
+.alist button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:8px;padding:8px 10px;text-align:left}
+.alist button:hover,.alist button:focus-visible{background:#1a2016}
+.alist button[aria-current=true]{background:#1f2716}
+.alist .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.alist .an{flex:1}
+.alist .ak{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+.alist .empty{color:var(--muted);font-size:12.5px;padding:6px 10px}
+.build{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.build .mt{min-width:52px;font-size:12px;background:#151912;color:#aab39f}
+.build .mt[aria-pressed=true]{background:#1f2716;border-color:var(--lime);color:var(--lime)}
+.build select{flex:1;min-width:110px;padding:5px 8px}
+details.adv{border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+details.adv>summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
+details.adv[open]>summary{margin-bottom:8px}
+.cur{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 /* sliders */
 .sl{display:grid;grid-template-columns:minmax(110px,1fr) minmax(90px,1.4fr) auto;gap:4px 10px;align-items:center;margin:8px 0}
 .sl .nm{font-weight:500}
@@ -134,8 +233,18 @@ svg.dial{width:100%;max-width:560px;aspect-ratio:1;display:block;user-select:non
 .steps10{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:4px}
 .steps10 input{width:100%;padding:3px 1px;text-align:center;font-size:11px;-moz-appearance:textfield}
 .steps10 input::-webkit-inner-spin-button,.steps10 input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* toast + dialog */
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;z-index:80;display:flex;align-items:center;gap:14px;background:var(--card2);border:1px solid #2f3529;border-radius:99px;padding:8px 10px 8px 18px;box-shadow:0 10px 30px #000b;max-width:calc(100vw - 32px);font-size:13px;color:#aab39f}
+#toast[hidden]{display:none}
+#toast button{background:none;border:0;color:var(--lime);font-weight:700}
+dialog#dlg{background:var(--card);color:var(--fg);border:1px solid #2f3529;border-radius:16px;padding:22px 24px;width:min(380px,calc(100vw - 32px))}
+dialog#dlg::backdrop{background:rgba(0,0,0,.55)}
+#dlg h2{font-size:19px;margin:0 0 8px}
+#dlg p{margin:0 0 16px;color:#aab39f;font-size:13px}
+#dlg .db{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dlg .db .pri{grid-column:1/-1;padding:9px}
 /* more */
-details.more{margin-top:28px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:10px 18px}
+details.more{margin:24px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:10px 18px}
 details.more>summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:15px;padding:4px 0}
 .moregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 28px;padding:6px 0 10px}
 .moregrid>section{min-width:0}
@@ -143,120 +252,204 @@ details.more>summary{cursor:pointer;font-family:var(--display);font-weight:600;f
 #log{height:180px;overflow:auto;background:var(--scr);color:var(--scr-fg);border-radius:10px;margin:6px 0;padding:8px 10px;font:12px/1.5 var(--mono);list-style:none}
 .other{display:grid;gap:10px}
 .other .ev{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.note{font-size:13px;color:var(--muted);border-left:3px solid var(--media);padding:4px 10px;margin:8px 0;background:var(--card2);border-radius:0 8px 8px 0}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:12.5px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sheetbg{display:none}
+/* medium: library becomes a strip above */
+@media (max-width:1100px) and (min-width:761px){
+  main.ed{grid-template-columns:minmax(0,1fr) minmax(340px,400px)}
+  .lib{grid-column:1/-1;border-right:0;border-bottom:1px solid #262b21}
+  #libList{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+  #libList .k{grid-column:1/-1}
+}
+/* phone: dial full width, library and editors as bottom sheets */
+@media (max-width:760px){
+  header.top{padding:8px 12px}
+  .brand span{display:none}
+  .sec2{display:none}
+  header.top.open .sec2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;order:10}
+  header.top.open .sec2+.sec2,header.top.open .spacer+.pwrap~.sec2{order:11}
+  #bMenu{display:inline-block;padding:4px 10px}
+  #bPreset{max-width:170px;border-radius:99px;font-size:12px}
+  #bPreset .pk{display:none}
+  #bSave{border-radius:99px}
+  main.ed{display:block}
+  body{padding-bottom:190px}
+  .stage{padding:12px 12px 20px}
+  .phint{display:block;font-size:12px;color:var(--muted);margin:0}
+  .lib{position:fixed;left:0;right:0;bottom:0;z-index:20;border:1px solid #262b21;border-radius:22px 22px 0 0;padding:10px 14px 12px;gap:8px;box-shadow:0 -10px 30px #0008}
+  .lib::before{content:"";width:40px;height:4px;border-radius:2px;background:#3a4033;justify-self:center}
+  .lib .tip,.lib .tip2{display:none}
+  .lib input[type=search]{padding:4px 12px}
+  #libList{grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:154px;overflow-x:auto;padding-bottom:4px}
+  #libList .k{display:none}
+  .mchip small,.mchip .grip{display:none}
+  .mchip{cursor:pointer}
+  .panel{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:66vh;overflow:auto;border:1px solid #262b21;border-radius:24px 24px 0 0;padding:14px 18px 24px;transform:translateY(105%);transition:transform .2s;box-shadow:0 -14px 40px #000a}
+  .panel::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#3a4033;margin:0 auto 10px}
+  body.sheet .panel{transform:none}
+  body.sheet .panel.full{top:0;max-height:none;border-radius:0}
+  body.sheet .sheetbg{display:block;position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.35)}
+  body.sheet svg.dial{max-width:200px}
+  body.sheet .stage .seg,body.sheet #msg,body.sheet #errs{display:none}
+  body.sheet .stage{padding-top:6px}
+  .ph .done{display:inline-block}
+  .ph .x{display:none}
+  .icons{display:flex;overflow-x:auto;padding-bottom:4px}
+  .icons button{flex:0 0 40px;height:40px}
+  .under{grid-template-columns:1fr}
+  .trash{position:fixed;left:16px;right:16px;bottom:16px;width:auto;height:64px;z-index:60;background:#2a1714}
+  #toast{bottom:200px}
+  details.more{margin:16px 12px}
+}
 </style>
 </head>
 <body>
-<header>
+<header class="top" id="top">
   <div class="bar">
-    <h1 class="brand"><b>Ra</b>Dial <span>config</span></h1>
-    <button id="bConnect" class="pri" type="button">Connect</button>
-    <button id="bDisc" type="button">Disconnect</button>
-    <button id="bDemo" type="button">Demo (no device)</button>
-    <span id="status" role="status" aria-live="polite"></span>
+    <h1 class="brand">RaDial<span>editor</span></h1>
+    <div class="sec2">
+      <span id="status" role="status" aria-live="polite"></span>
+      <button id="bConnect" class="pri" type="button">Connect</button>
+      <button id="bDisc" type="button">Disconnect</button>
+      <button id="bDemo" type="button" title="Try the editor without a dial">Demo</button>
+    </div>
     <span class="spacer"></span>
-    <label title="Send each change to the dial about 0.5 s after you stop editing. Save to dial keeps it after a restart."><input id="live" type="checkbox" checked> Live apply</label>
+    <div class="pwrap">
+      <button id="bPreset" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="pmenu"></button>
+      <div id="pmenu" class="pmenu" hidden role="menu" aria-label="Presets"></div>
+    </div>
+    <div class="sec2">
+      <button id="bExpPreset" type="button" title="Export the current setup as a preset file">⇩ Export</button>
+      <button id="bImpPreset" type="button" title="Import a preset file or a config JSON">⇧ Import</button>
+      <label title="Send each change to the dial about 0.5 s after you stop editing. Save to dial keeps it after a restart."><input id="live" type="checkbox" checked> Live apply</label>
+      <span id="size"></span>
+    </div>
     <button id="bSave" class="pri" type="button">Save to dial</button>
-    <span id="size"></span>
+    <button id="bMenu" type="button" aria-expanded="false" aria-label="More: connect, export, import">⋯</button>
   </div>
   <div id="msg" role="status" aria-live="polite"></div>
   <ul id="errs" class="errs" hidden></ul>
 </header>
-<main>
-  <div class="work">
-    <div class="stage">
-      <svg id="dial" class="dial" viewBox="-32 -32 304 304" role="group" aria-label="Dial drawing. Use arrow keys to move between parts; the selected part opens in the side panel."></svg>
-      <div class="tools" role="group" aria-label="Dial parts">
-        <button type="button" data-go="center">Center</button>
-        <button type="button" data-go="knob">Knob</button>
-        <button type="button" data-go="ring">Ring band</button>
-        <button type="button" id="bZones" aria-pressed="false">Touch zones</button>
-        <button type="button" id="trash" class="trash" title="Drag a swipe or zone here to remove its mapping. Click right after to put it back." aria-label="Trash: drag a mapping here to remove it"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Remove</span></button>
-      </div>
-      <div class="legend" aria-hidden="true">
-        <span><i style="background:var(--edit)"></i>Edit</span><span><i style="background:var(--nav)"></i>Navigate</span>
-        <span><i style="background:var(--media)"></i>Media / zoom</span><span><i style="background:var(--fn)"></i>F-keys / numpad</span>
-      </div>
+<main class="ed">
+  <aside class="lib" id="lib" aria-label="Mode library">
+    <div class="head"><span class="k">Mode library</span></div>
+    <input id="libQ" type="search" placeholder="⌕  Search modes" aria-label="Search modes">
+    <div id="libList"></div>
+    <p class="tip">Drag a mode onto a ring zone, the center (rest) or the knob. Or click it, then click a target.</p>
+    <p class="tip2">Tip: drag a mapping off the dial to the trash.</p>
+  </aside>
+  <section class="stage">
+    <div class="seg" role="group" aria-label="Layer">
+      <button type="button" data-layer="tap" aria-pressed="false">Tap &amp; swipe</button>
+      <button type="button" data-layer="mode" aria-pressed="true">Hold &amp; turn</button>
     </div>
-    <aside id="panel" class="panel" aria-live="polite"></aside>
-  </div>
-
-  <details class="more" id="more">
-    <summary>More: device, lighting, other bindings, data, firmware, event log</summary>
-    <div class="moregrid">
-      <section>
-        <h3>Device</h3><div id="mDevice"></div>
-        <h3>Lighting (5 LEDs)</h3><div id="mLight"></div>
-      </section>
-      <section>
-        <h3>Data</h3>
-        <div class="row">
-          <button id="bReload" type="button">Reload from dial</button>
-          <button id="bExport" type="button">Export JSON</button>
-          <button id="bImport" type="button">Import JSON</button>
-          <input id="fImport" type="file" accept=".json,application/json" hidden aria-label="Import JSON file">
-        </div>
-        <div class="row">
-          <button id="bReset" type="button" class="danger">Reset to factory</button>
-        </div>
-        <h3>Firmware</h3>
-        <p id="fwInfo" class="mut" style="margin:0 0 6px;font-size:13px">Checking for firmware...</p>
-        <div class="row">
-          <button id="bFlash1" type="button" class="pri">1. Back up config, reboot to bootloader</button>
-          <button id="bFlash2" type="button" class="pri">2. Pick bootloader port, flash</button>
-          <button id="bDfu" type="button" class="small">Reboot to bootloader only</button>
-        </div>
-        <progress id="fwProg" max="1" value="0" hidden style="width:100%"></progress>
-        <p class="note">Step 1 needs the dial connected: it saves your config as a JSON file, then restarts the dial in update mode (blank screen). Step 2: pick the port Chrome lists for the dial in update mode, then wait about 30 s. The dial restarts by itself; unplug and replug it if it stays blank, then Connect.<br>
-        <b>If step 1 fails</b> (dial not seen, or new firmware won't start): unplug the dial, push a toothpick into the left hole on the bottom to hold the boot button, plug it back in, let go, then press step 2.</p>
-        <h3>Live event log</h3>
-        <label><input id="mon" type="checkbox"> Stream events from the dial</label>
-        <ul id="log" tabindex="0" aria-label="Event log"></ul>
-        <button id="logClear" type="button" class="small">Clear</button>
-      </section>
-      <section>
-        <h3>Other bindings</h3>
-        <p class="mut" style="margin:0 0 6px;font-size:13px">Events in the config that the drawing does not show. They are kept and saved as they are.</p>
-        <div id="mOther" class="other"></div>
-      </section>
+    <div id="placeBar" role="status" hidden><span></span><button type="button" id="placeCancel">Cancel</button></div>
+    <svg id="dial" class="dial" viewBox="-160 -160 320 320" role="group" aria-label="Dial drawing. Use arrow keys to move between parts; the selected part opens in the inspector."></svg>
+    <div id="trash" class="trash" aria-label="Trash: drop a mapping here to remove it"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Drop here to remove<small>only shown while dragging</small></span></div>
+    <p class="phint">Tap a zone, the center or the bezel to edit.</p>
+    <div class="under">
+      <button type="button" id="knobSum" data-go="knob"></button>
+      <div id="dialStat"></div>
     </div>
-  </details>
+    <div class="tools" role="group" aria-label="More dial settings">
+      <button type="button" data-go="ring">Ring scroll</button>
+      <button type="button" id="bZones" aria-pressed="false">Touch zones</button>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i style="background:var(--edit)"></i>Edit</span><span><i style="background:var(--nav)"></i>Navigate</span>
+      <span><i style="background:var(--media)"></i>Media / zoom</span><span><i style="background:var(--fn)"></i>F-keys / numpad</span>
+    </div>
+  </section>
+  <div class="sheetbg" id="sheetbg"></div>
+  <aside id="panel" class="panel" aria-live="polite" aria-label="Inspector"></aside>
 </main>
-<footer>Use desktop Chrome or Edge for USB. Without a dial the page edits the default swipe config; Export JSON keeps your work. Close this page or press Disconnect before flashing firmware.</footer>
+
+<details class="more" id="more">
+  <summary>More: device, lighting, other bindings, data, firmware, event log, drills</summary>
+  <div class="moregrid">
+    <section>
+      <h3>Device</h3><div id="mDevice"></div>
+      <h3>Lighting (5 LEDs)</h3><div id="mLight"></div>
+    </section>
+    <section>
+      <h3>Data</h3>
+      <div class="row">
+        <button id="bReload" type="button">Reload from dial</button>
+        <button id="bExport" type="button">Export JSON</button>
+        <button id="bImport" type="button">Import JSON</button>
+        <input id="fImport" type="file" accept=".json,application/json" hidden aria-label="Import JSON file">
+      </div>
+      <div class="row">
+        <button id="bReset" type="button" class="danger">Reset to factory</button>
+        <button id="bCheat" type="button">Cheat sheet</button>
+      </div>
+      <h3>Firmware</h3>
+      <p id="fwInfo" class="mut" style="margin:0 0 6px;font-size:13px">Checking for firmware...</p>
+      <div class="row">
+        <button id="bFlash1" type="button" class="pri">1. Back up config, reboot to bootloader</button>
+        <button id="bFlash2" type="button" class="pri">2. Pick bootloader port, flash</button>
+        <button id="bDfu" type="button" class="small">Reboot to bootloader only</button>
+      </div>
+      <progress id="fwProg" max="1" value="0" hidden style="width:100%"></progress>
+      <p class="note">Step 1 needs the dial connected: it saves your config as a JSON file, then restarts the dial in update mode (blank screen). Step 2: pick the port Chrome lists for the dial in update mode, then wait about 30 s. The dial restarts by itself; unplug and replug it if it stays blank, then Connect.<br>
+      <b>If step 1 fails</b> (dial not seen, or new firmware won't start): unplug the dial, push a toothpick into the left hole on the bottom to hold the boot button, plug it back in, let go, then press step 2.</p>
+      <h3>Live event log</h3>
+      <label><input id="mon" type="checkbox"> Stream events from the dial</label>
+      <ul id="log" tabindex="0" aria-label="Event log"></ul>
+      <button id="logClear" type="button" class="small">Clear</button>
+    </section>
+    <section>
+      <h3>Other bindings</h3>
+      <p class="mut" style="margin:0 0 6px;font-size:13px">Events in the config that the drawing does not show. They are kept and saved as they are.</p>
+      <div id="mOther" class="other"></div>
+    </section>
+  </div>
+</details>
+<footer>Use desktop Chrome or Edge for USB. Without a dial the page edits the Plain HID preset; Export keeps your work. Close this page or press Disconnect before flashing firmware.</footer>
+<div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button" id="toastUndo">Undo</button></div>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT"></h2>
+  <p id="dlgP"></p>
+  <div class="db">
+    <button type="button" class="pri" id="dlgExp">⇩ Export mine, then switch</button>
+    <button type="button" id="dlgGo">Switch</button>
+    <button type="button" id="dlgNo">Cancel</button>
+  </div>
+</dialog>
+<script src="icons.js"></script>
 <script>
 "use strict";
 // ---------------------------------------------------------------- constants
-const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":200,"switcher_idle_ms":700,"ring_inner":72,"numpad_wait_ms":375,
+const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":200,"switcher_idle_ms":700,"ring_inner":72,"numpad_wait_ms":375,"preset":"Plain HID",
 "profiles":[{"name":"RaDial","color":"#b6f23a","layout":"swipe8","sectors":0,"center":"gestures","swipe_scroll":false,
 "swipe_r":60,"ring_r":72,"arm_px":30,"cancel_px":15,"scroll_lock_ms":250,"knob_autoscroll":true,
 "bind":{
-"turn_l":{"t":"shuttle","label":"Scroll","steps":[2,5,9,15,24,38,60,95,160,300]},
-"turn_r":{"t":"shuttle","label":"Scroll","steps":[2,5,9,15,24,38,60,95,160,300]},
-"touch_turn_l":{"t":"consumer","key":"vol_down","label":"Vol"},
-"touch_turn_r":{"t":"consumer","key":"vol_up","label":"Vol"},
-"click":{"t":"home","label":"Home"},
-"tap":{"t":"key","key":"F14"},
-"double_tap":{"t":"numpad","label":"Numpad"},
-"swipe_u":{"t":"os","label":"Redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},
-"swipe_ur":{"t":"macro","label":"Del line","steps":[{"t":"key","key":"Home"},{"t":"key","mods":["shift"],"key":"End"},{"t":"key","key":"Delete"}]},
-"swipe_r":{"t":"key","key":"F15"},
-"swipe_dr":{"t":"key","mods":["primary"],"key":"V","label":"Paste"},
-"swipe_d":{"t":"key","mods":["primary"],"key":"C","label":"Copy"},
-"swipe_dl":{"t":"key","mods":["primary"],"key":"X","label":"Cut"},
-"swipe_l":{"t":"key","key":"F13"},
-"swipe_ul":{"t":"key","mods":["primary"],"key":"Z","label":"Undo"},
-"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs"},
-"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs"},
-"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields"},
-"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields"},
-"sector_3_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom"},
-"sector_3_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom"},
-"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps"},
-"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps"}},
+"turn_l":{"t":"shuttle","label":"Scroll","icon":"scroll","steps":[2,5,9,15,24,38,60,95,160,300]},
+"turn_r":{"t":"shuttle","label":"Scroll","icon":"scroll","steps":[2,5,9,15,24,38,60,95,160,300]},
+"touch_turn_l":{"t":"consumer","key":"vol_down","label":"Vol","icon":"volume"},
+"touch_turn_r":{"t":"consumer","key":"vol_up","label":"Vol","icon":"volume"},
+"click":{"t":"home","label":"Home","icon":"home"},
+"double_tap":{"t":"numpad","label":"Numpad","icon":"numpad"},
+"triple_click":{"t":"quick","label":"Settings","icon":"custom"},
+"swipe_u":{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},
+"swipe_ur":{"t":"macro","label":"Del line","icon":"dellin","steps":[{"t":"key","key":"Home"},{"t":"key","mods":["shift"],"key":"End"},{"t":"key","key":"Delete"}]},
+"swipe_r":{"t":"key","mods":["alt"],"key":"Right","label":"Fwd","icon":"fwd"},
+"swipe_dr":{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},
+"swipe_d":{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},
+"swipe_dl":{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},
+"swipe_l":{"t":"key","mods":["alt"],"key":"Left","label":"Back","icon":"back"},
+"swipe_ul":{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"},
+"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs","icon":"tabs"},
+"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs","icon":"tabs"},
+"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields","icon":"fields"},
+"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields","icon":"fields"},
+"sector_3_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom","icon":"zoom"},
+"sector_3_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom","icon":"zoom"},
+"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps","icon":"apps"},
+"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps","icon":"apps"}},
 "ring":{"mode":"scroll_v","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true},
-"lighting":{"effect":"solid","ring_follow":true,"click_flash":true,"host_locks":true}}]};  // = configs/radial-swipe.json
+"lighting":{"effect":"solid","ring_follow":true,"click_flash":true,"host_locks":true}}]};  // = configs/plain-hid.json "config"
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 const MODS=['ctrl','shift','alt','gui','primary'];          // storage order (same as the old page)
@@ -282,7 +475,7 @@ const FILTERS=[['slice_min_ms','Shortest tap ms',40,0,200],['slice_max_ms','Long
 const MAX_PROFILES=8, MAX_STEPS=8, MAX_BYTES=16*1024, SHUTTLE_MIN=0.5, SHUTTLE_MAX=1000;
 const DEFAULT_STEPS=[2,5,9,15,24,38,60,95,160,300];
 const TYPE_NAME={none:'Nothing',key:'Key',consumer:'Media key',os:'Per OS (Mac / Win)',switcher:'App switcher',macro:'Macro',
-  shuttle:'Autoscroll',home:'Home screen',numpad:'Numpad',wheel:'Wheel',mouse:'Mouse button',profile:'Profile switch',delay:'Delay'};
+  shuttle:'Autoscroll',home:'Home screen',numpad:'Numpad',wheel:'Wheel',mouse:'Mouse button',profile:'Profile switch',delay:'Delay',quick:'Quick settings',tour:'Tour'};
 const TOP_TYPES=['key','consumer','os','switcher','macro','shuttle','home','numpad','wheel','none'];
 const EXTRA_TYPES=['mouse','profile'];   // kept for old configs
 
@@ -290,12 +483,11 @@ const SWIPES=[['swipe_u','Swipe up','12 o\'clock'],['swipe_ur','Swipe up-right',
   ['swipe_dr','Swipe down-right','4:30'],['swipe_d','Swipe down','6 o\'clock'],['swipe_dl','Swipe down-left','7:30'],
   ['swipe_l','Swipe left','9 o\'clock'],['swipe_ul','Swipe up-left','10:30']];
 const ZONES=['up','right','down','left'];
-const TARGETS=[...SWIPES.map(s=>s[0]),'z1','z2','z3','z4','center','ring','knob'];
-const COVERED=new Set([...SWIPES.map(s=>s[0]),...[1,2,3,4].flatMap(n=>['sector_'+n+'_turn_l','sector_'+n+'_turn_r']),
-  'tap','double_tap','turn_l','turn_r','touch_turn_l','touch_turn_r','click','ring_l','ring_r']);
+const COVERED=new Set([...SWIPES.map(s=>s[0]),...[1,2,3,4].flatMap(n=>['sector_'+n+'_turn_l','sector_'+n+'_turn_r','sector_'+n+'_click']),
+  'tap','double_tap','triple_tap','turn_l','turn_r','touch_turn_l','touch_turn_r','touch_click','click','double_click','click_hold','ring_l','ring_r']);
 const ALL_EVENTS=['turn_l','turn_r','press_turn_l','press_turn_r','touch_turn_l','touch_turn_r','click','double_click','triple_click','quad_click',
   'click_hold','hold','tap','double_tap','triple_tap','tap_hold','long_press',...SWIPES.map(s=>s[0]),'press_tap','touch_click',
-  ...[1,2,3,4].flatMap(n=>['sector_'+n,'sector_'+n+'_double','sector_'+n+'_turn_l','sector_'+n+'_turn_r']),'ring_l','ring_r'];
+  ...[1,2,3,4].flatMap(n=>['sector_'+n,'sector_'+n+'_double','sector_'+n+'_turn_l','sector_'+n+'_turn_r','sector_'+n+'_click']),'ring_l','ring_r'];
 
 const COL={edit:'#b6f23a',nav:'#62d0ff',media:'#ffb547',fn:'#c79bff',none:'#5d6455'};
 const K=(key,mods,label)=>{const a={t:'key'};if(mods)a.mods=mods;a.key=key;if(label)a.label=label;return a;};
@@ -351,11 +543,20 @@ function keyFromEvent(e){
 function modsFromEvent(e){return MODS.filter(m=>({ctrl:e.ctrlKey,shift:e.shiftKey,alt:e.altKey,gui:e.metaKey})[m]);}
 function normKey(s){s=String(s||'').trim();if(!s)return null;if(KEYSET.has(s))return s;return KEYLOWER.get(s.toLowerCase())||null;}
 function inRange(v,lo,hi){return typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi;}
+const ICON_NAME=/^[a-z0-9_]{1,16}$/;
+const utf8Len=s=>new TextEncoder().encode(s).length;   // the firmware measures labels and names with strlen
 const HEX=/^#[0-9a-fA-F]{6}$/;
 function validateAction(a,path,inMacro,errs,inOs){
   if(!a||typeof a!=='object'){errs.push(path+': not an action');return;}
   const bad=m=>errs.push(path+': '+m);
-  if(a.label!==undefined&&!(typeof a.label==='string'&&a.label.length<=12)) bad('label must be text of at most 12 characters');
+  if(a.label!==undefined&&!(typeof a.label==='string'&&utf8Len(a.label)<=12)) bad('label must be text of at most 12 bytes (accented letters count 2)');
+  if(a.icon!==undefined&&!(typeof a.icon==='string'&&ICON_NAME.test(a.icon))) bad('icon must be 1-16 characters a-z 0-9 _');
+  if(a.repeat!==undefined||a.repeat_ms!==undefined||a.hold_mods!==undefined){   // 0.16 swipe repeat
+    if(inMacro) bad('repeat cannot be set on a macro step');
+    else if(a.repeat!==undefined&&typeof a.repeat!=='boolean') bad('repeat must be on or off');
+    else if(a.hold_mods!==undefined&&typeof a.hold_mods!=='boolean') bad('hold modifiers must be on or off');
+    else if(a.repeat_ms!==undefined&&!(Number.isInteger(a.repeat_ms)&&inRange(a.repeat_ms,100,2000))) bad('repeat interval must be 100 to 2000 ms');
+  }
   switch(a.t){
     case 'key':
       if(!a.key||!(KEYSET.has(a.key)||KEYSET.has(String(a.key).toUpperCase()))) bad('key "'+(a.key||'')+'" is not a known key');
@@ -375,6 +576,7 @@ function validateAction(a,path,inMacro,errs,inOs){
     case 'switcher': if(![1,-1].includes(a.dir)||!['app','window'].includes(a.kind)) bad('bad switcher dir/kind'); break;
     case 'profile': if(![1,-1].includes(a.dir)) bad('bad profile dir'); break;
     case 'home': case 'none': break;
+    case 'quick': case 'tour': if(inMacro) bad(a.t+' cannot be in a macro'); break;   // 0.16 contract
     case 'numpad':
       if(inMacro) bad('numpad cannot be in a macro');
       else if(a.keypad!==undefined&&typeof a.keypad!=='boolean') bad('numpad keypad must be on or off');
@@ -419,7 +621,10 @@ function validateConfig(cfg){
   if(cfg.led_offset_deg!==undefined&&!(Number.isInteger(cfg.led_offset_deg)&&inRange(cfg.led_offset_deg,0,359))) errs.push('led_offset_deg must be a whole number from 0 to 359');
   [['brightness',1,100],['led_brightness',0,100],['hold_ms',100,1900],['tap_window_ms',50,1000],
    ['switcher_idle_ms',100,5000],['ring_inner',30,119]].forEach(([k,lo,hi])=>{
-    if(!inRange(cfg[k],lo,hi)) errs.push(k+' must be a number from '+lo+' to '+hi);});
+    if(!(Number.isInteger(cfg[k])&&inRange(cfg[k],lo,hi))) errs.push(k+' must be a whole number from '+lo+' to '+hi);});
+  if(cfg.scroll_scale!==undefined&&!inRange(cfg.scroll_scale,0.25,4)) errs.push('scroll_scale must be a number from 0.25 to 4');
+  for(const k of ['touch_lock','tour_done','led_reverse']) if(cfg[k]!==undefined&&typeof cfg[k]!=='boolean') errs.push(k+' must be true or false');
+  if(cfg.preset!==undefined&&!(typeof cfg.preset==='string'&&utf8Len(cfg.preset)<=24)) errs.push('preset name must be text of at most 24 bytes');
   for(const p of cfg.profiles||[]) if(p.zone_hold_ms!==undefined&&!(Number.isInteger(p.zone_hold_ms)&&(p.zone_hold_ms===0||inRange(p.zone_hold_ms,250,1500)))) errs.push('zone_hold_ms must be 0 or 250 to 1500');
   if(cfg.numpad_wait_ms!==undefined&&!(Number.isInteger(cfg.numpad_wait_ms)&&inRange(cfg.numpad_wait_ms,100,2000))) errs.push('numpad_wait_ms must be a whole number from 100 to 2000');
   for(const [k,l,d,lo,hi] of FILTERS) if(cfg[k]!==undefined&&!(Number.isInteger(cfg[k])&&inRange(cfg[k],lo,hi))) errs.push(l+' ('+k+') must be a whole number from '+lo+' to '+hi);
@@ -429,7 +634,7 @@ function validateConfig(cfg){
   cfg.profiles.forEach((p,i)=>{
     const pre='Profile '+(i+1)+(p.name?' ('+p.name+')':'');
     if(!p.name||!p.name.trim()) errs.push(pre+': name is empty');
-    else if(p.name.length>15||/["\\\n\r]/.test(p.name)) errs.push(pre+': name must be 15 characters or fewer, no quotes or backslashes');
+    else if(utf8Len(p.name)>15||/["\\\n\r]/.test(p.name)) errs.push(pre+': name must be 15 bytes or fewer (accented letters count 2), no quotes or backslashes');
     if(!HEX.test(p.color||'')) errs.push(pre+': color must look like #3fa9f5');
     const r=p.ring||{};
     if(!['scroll_v','scroll_h','keys','none'].includes(r.mode)) errs.push(pre+': bad ring mode');
@@ -444,7 +649,8 @@ function validateConfig(cfg){
     [['swipe_r',20,100,'swipe start radius'],['ring_r',40,119,'ring start radius'],['arm_px',10,80,'arm distance'],
      ['cancel_px',5,40,'cancel distance'],['scroll_lock_ms',0,1000,'scroll lock']].forEach(([k,lo,hi,l])=>{
       if(p[k]!==undefined&&!(Number.isInteger(p[k])&&inRange(p[k],lo,hi))) errs.push(pre+': '+l+' ('+k+') must be a whole number from '+lo+' to '+hi);});
-    if(p.swipe_r!==undefined&&p.ring_r!==undefined&&!(p.ring_r>p.swipe_r)) errs.push(pre+': ring start radius (ring_r) must be larger than swipe start radius (swipe_r)');
+    if(!((p.ring_r??72)>(p.swipe_r??60))) errs.push(pre+': ring start radius (ring_r) must be larger than swipe start radius (swipe_r)');
+    if(!((p.cancel_px??15)<(p.arm_px??30))) errs.push(pre+': cancel distance (cancel_px) must be smaller than arm distance (arm_px)');
     if(p.knob_autoscroll!==undefined&&typeof p.knob_autoscroll!=='boolean') errs.push(pre+': knob autoscroll must be on or off');
     if(p.swipe_scroll!==undefined&&typeof p.swipe_scroll!=='boolean') errs.push(pre+': swipe to scroll must be on or off');
     const L=p.lighting;
@@ -538,17 +744,22 @@ function chk(text,value,onchange){
   return h('label',null,c,text);
 }
 function lab(text,control){return h('label',null,text,control);}
+// replaceChildren that skips null/false (a bare null would show as the text "null")
+function put(el,...kids){el.replaceChildren(...kids.flat().filter(c=>c!=null&&c!==false));}
 
 // ---------------------------------------------------------------- state
 let cfg=clone(DEFAULT_CONFIG), dirty=false, conn=null /* null|'serial'|'demo' */, fw='';
 let port=null, reader=null, queue=Promise.resolve(), waiter=null, demoStored=clone(DEFAULT_CONFIG), demoTimer=null;
-let selT='swipe_u', zonesOn=false;
+let selT='z2', zonesOn=false, layer='mode';
+// presetBase: the preset the config came from ("(edited)" = differs from it); savedSnap: what the dial holds;
+// exportedClean: the current edits are in an exported file (no confirm when switching presets).
+let presetBase=clone(DEFAULT_CONFIG), savedSnap=clone(DEFAULT_CONFIG), exportedClean=true;
 const P=()=>cfg.profiles[0];            // this page edits profiles[0] only; others are kept as they are
 const B=()=>(P().bind=P().bind||{});
 
 function say(text,cls){const m=$('msg');m.textContent=text;m.className=cls||'';}
 function showErrors(list){const u=$('errs');u.replaceChildren(...list.map(t=>h('li',null,t)));u.hidden=!list.length;}
-function touch(){dirty=true;updateUI();renderDial();scheduleLive();}
+function touch(){dirty=true;exportedClean=false;updateUI();renderDial();scheduleLive();}
 // Live apply: push the edited config to the dial without saving it to flash (set with persist:false).
 let liveTimer=null, liveOnDial=false;
 function scheduleLive(){
@@ -578,6 +789,7 @@ function updateUI(){
   const bytes=payloadBytes(cfg);
   $('size').textContent=(dirty?(liveOnDial&&conn?'Unsaved on dial · ':'Unsaved · '):'')+bytes+' / '+MAX_BYTES+' B';
   $('size').style.color=bytes>=MAX_BYTES?'var(--err)':'';
+  renderPresetUI();renderUnder();
 }
 
 // ---------------------------------------------------------------- serial (unchanged protocol)
@@ -668,13 +880,21 @@ function startDemoTimer(){
   },900);
 }
 async function startDemo(){
-  if(dirty&&!confirm('Demo mode starts from the default config. Discard your edits?')) return;
+  if(dirty&&!confirm('Demo mode starts from the factory config (Plain HID). Discard your edits?')) return;
   demoStored=clone(DEFAULT_CONFIG);conn='demo';fw='';
-  loadConfig(clone(demoStored));updateUI();say('Demo mode: default swipe config loaded. Live apply and Save are simulated.');
+  loadConfig(clone(demoStored));updateUI();say('Demo mode: the Plain HID factory config is loaded. Live apply and Save are simulated.');
 }
 
 // ---------------------------------------------------------------- device commands
-function loadConfig(c){cfg=c;if(!P().bind)P().bind={};dirty=false;showErrors([]);renderAll();updateUI();}
+function loadConfig(c,o){
+  o=o||{};cfg=c;if(!P().bind)P().bind={};dirty=false;showErrors([]);
+  undoSnap=null;clearTimeout(toastTimer);$('toast').hidden=true;   // an Undo snapshot belongs to the config it was taken from
+  if(!o.keepBase){const sp=shippedPreset(c.preset);presetBase=clone(sp?sp.file.config:c);}
+  if(!o.keepSaved) savedSnap=clone(c);
+  exportedClean=!isEdited();
+  if(!TARGETS().includes(selT)&&selT!=='ring'&&selT!=='zones') selT=layer==='tap'?'center':'z2';
+  sub=null;renderAll();updateUI();
+}
 async function reloadFromDial(skipConfirm){
   if(!skipConfirm&&dirty&&!confirm('Discard unsaved changes and reload from the dial?')) return;
   try{
@@ -684,13 +904,26 @@ async function reloadFromDial(skipConfirm){
     say('Loaded config from dial'+(P().layout==='swipe8'?'.':' (it is not a swipe8 profile; the drawing shows the swipe layout anyway).'),'ok');
   }catch(e){say('Reload failed: '+e.message,'err');}
 }
+// Keys the dial edits itself (settings screen, quick settings, tour; main.cpp OWN_KEYS). With unsaved page edits,
+// config_changed merges only these into the page's copy, so a later Save does not undo what the dial just changed.
+const DIAL_OWN=['host','brightness','led_brightness','scroll_scale','tap_window_ms','touch_lock','tour_done'];
+function mergeOwn(dst,src){if(dst) for(const k of DIAL_OWN){if(src[k]===undefined) delete dst[k];else dst[k]=clone(src[k]);}}
+async function mergeDialOwn(){
+  try{
+    const r=await call({cmd:'get'});
+    if(!r.ok||!r.config) throw new Error(r.error||'bad reply');
+    mergeOwn(cfg,r.config);mergeOwn(savedSnap,r.config);mergeOwn(undoSnap,r.config);
+    renderAll();updateUI();
+    say('The dial changed its own settings (quick settings, settings screen or tour). They are merged in; your other edits are kept.','ok');
+  }catch(e){say('The dial changed its own settings but reading them failed ('+e.message+'). Reload from dial before saving.','err');}
+}
 async function save(){
   const errs=validateConfig(cfg);showErrors(errs);
   if(errs.length){say('Not sent: fix '+errs.length+' problem'+(errs.length>1?'s':'')+' below.','err');return;}
   try{
     clearTimeout(liveTimer);
     const r=await call({cmd:'set',config:cleanConfig(cfg),persist:true});
-    if(r.ok){dirty=false;liveOnDial=false;say('Saved to the dial'+(conn==='demo'?' (demo, nothing sent)':'')+'.','ok');}
+    if(r.ok){dirty=false;liveOnDial=false;savedSnap=clone(cfg);say('Saved to the dial'+(conn==='demo'?' (demo, nothing sent)':'')+'.','ok');}
     else say('Dial rejected the config: '+(r.error||'unknown error'),'err');
   }catch(e){say('Save failed: '+e.message,'err');}
   updateUI();
@@ -796,9 +1029,15 @@ async function flashWrite(){
 }
 async function importJson(file){
   try{
-    let c=JSON.parse(await file.text());if(c&&c.config) c=c.config;
+    const f=JSON.parse(await file.text());let c=f,lib=[];
+    if(f&&f.config){c=f.config;   // preset file {"radial_preset":1,"name","config"} (or any {config:...})
+      if(f.radial_preset&&typeof f.name==='string'&&!c.preset) c.preset=f.name.slice(0,24);
+      if(Array.isArray(f.library)) lib=f.library.filter(okMode);}
     const errs=validateConfig(c);if(errs.length){showErrors(errs);say('Import rejected: '+errs[0],'err');return;}
-    loadConfig(c);dirty=true;updateUI();scheduleLive();say('Imported '+file.name+'. Not saved to the dial yet.','ok');
+    const have=new Set([...LIBRARY,...userModes].map(m=>m.n)),added=lib.filter(m=>!have.has(m.n));
+    if(added.length){userModes.push(...added.map(m=>({n:m.n,i:m.i||'custom',l:m.l||null,r:m.r||null,c:m.c||null})));storeUserModes();}
+    loadConfig(c,{keepSaved:true});dirty=true;exportedClean=true;updateUI();scheduleLive();
+    say('Imported '+file.name+(added.length?' and '+plural(added.length,'library mode'):'')+'. Not saved to the dial yet.','ok');
   }catch(e){say('Import failed: '+e.message,'err');}
 }
 async function toggleMonitor(){
@@ -813,14 +1052,16 @@ async function ledTest(i){
 
 // ---------------------------------------------------------------- live event log
 function targetOfEvent(ev){
-  if(SWIPES.some(s=>s[0]===ev)) return ev;
-  const m=/^sector_(\d)_turn/.exec(ev);if(m) return 'z'+m[1];
-  if(['tap','double_tap','triple_tap','tap_hold','long_press'].includes(ev)) return 'center';
-  if(ev==='ring'||ev==='ring_l'||ev==='ring_r') return 'ring';
+  if(SWIPES.some(s=>s[0]===ev)) return layer==='tap'?ev:null;
+  let m=/^sector_(\d)_(turn|click)/.exec(ev);if(m) return layer==='mode'?'z'+m[1]:null;
+  if(/^touch_(turn|click)/.test(ev)) return layer==='mode'?'rest':null;
+  if(['tap','double_tap','triple_tap','tap_hold','long_press'].includes(ev)) return layer==='tap'?'center':'rest';
   if(/turn|click|^hold$|press_tap/.test(ev)) return 'knob';
   return null;
 }
 function onEvent(o){
+  if(o.ev==='trace'){if(window.Drill)Drill.trace(o);return;}   // record mode lines feed the drills (drill.js)
+  if(o.ev==='config_changed'){if(conn&&!dirty) reloadFromDial(true);else if(conn) mergeDialOwn();return;}   // quick settings / tour changed the dial's config
   const log=$('log');
   log.append(h('li',null,o.ev+(o.sector!=null?' '+o.sector:'')+(o.why?'  '+o.why:'')+(o.ms!=null?'  '+o.ms+' ms':'')+(o.r!=null?'  r '+o.r:'')+(o.deg!=null?'  '+o.deg+'°':'')+(o.profile?'  ['+o.profile+']':'')));
   while(log.children.length>200) log.firstChild.remove();log.scrollTop=log.scrollHeight;
@@ -830,120 +1071,324 @@ function onEvent(o){
   g.classList.add('hit');setTimeout(()=>{const n=document.querySelector('#dial [data-t="'+t+'"]');if(n)n.classList.remove('hit');},600);
 }
 
-// ---------------------------------------------------------------- the dial drawing
-const C=120;
-const pt=(a,r)=>[+(C+r*Math.sin(a*Math.PI/180)).toFixed(2),+(C-r*Math.cos(a*Math.PI/180)).toFixed(2)];
-function wedge(a,r0,r1,w){const p1=pt(a-w/2,r1),p2=pt(a+w/2,r1),p3=pt(a+w/2,r0),p4=pt(a-w/2,r0);
-  return `M${p1}A${r1},${r1} 0 0 1 ${p2}L${p3}A${r0},${r0} 0 0 0 ${p4}Z`;}
-function arc(a,r,w){const p1=pt(a-w/2,r),p2=pt(a+w/2,r);return `M${p1}A${r},${r} 0 ${w>180?1:0} 1 ${p2}`;}
-const DISP='Space Grotesk, system-ui, sans-serif', MONO='JetBrains Mono, ui-monospace, monospace';
-function txt(s,x,y,size,fill,weight,fam,extra){return sv('text',Object.assign({x,y,'font-size':size,fill,'text-anchor':'middle','dominant-baseline':'central','font-family':fam||DISP,'font-weight':weight||500},extra||{}),s);}
-function tspan(s,fill,extra){return sv('tspan',Object.assign({fill},extra||{}),s);}
+// ---------------------------------------------------------------- icons
+// The shared icon library (web/icons.js, generated from icons/icons.json; the dial draws the same names).
+// If icons.js did not load the page still works: icons are left out and the labels carry the meaning.
+const ICONS=window.RADIAL_ICONS||{};
+const ICON_CATS=window.RADIAL_ICON_CATS||{};
+const LOCK_ICON='<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+function iconSvg(n,size,col){
+  const s=sv('svg',{viewBox:'0 0 24 24',width:size,height:size,fill:'none',stroke:col||'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
+  if(col) s.style.color=col;   // a few icons fill with currentColor
+  s.innerHTML=ICONS[n]||'';return s;
+}
+function iconG(n,x,y,size,col,paths){
+  const g=sv('g',{transform:`translate(${(x-size/2).toFixed(1)} ${(y-size/2).toFixed(1)}) scale(${(size/24).toFixed(3)})`,fill:'none',stroke:col,color:col,'stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none',class:'lbl'});
+  g.innerHTML=paths||ICONS[n]||'';return g;
+}
+function hexA(c,a){const n=parseInt(String(c).slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
+
+// ---------------------------------------------------------------- presets (embedded copies of configs/*.json; tools/check_factory.py checks them)
+const AHK_PRESET = {"radial_preset":1,"name":"AJ + AHK","config":
+{"v":1,"host":"win","brightness":80,"led_brightness":40,"hold_ms":450,"tap_window_ms":200,"switcher_idle_ms":700,"ring_inner":72,"numpad_wait_ms":375,"preset":"AJ + AHK",
+"profiles":[{"name":"RaDial","color":"#b6f23a","layout":"swipe8","sectors":0,"center":"gestures","swipe_scroll":false,
+"swipe_r":60,"ring_r":72,"arm_px":30,"cancel_px":15,"scroll_lock_ms":250,"knob_autoscroll":true,
+"bind":{
+"turn_l":{"t":"shuttle","label":"Scroll","icon":"scroll","steps":[2,5,9,15,24,38,60,95,160,300]},
+"turn_r":{"t":"shuttle","label":"Scroll","icon":"scroll","steps":[2,5,9,15,24,38,60,95,160,300]},
+"touch_turn_l":{"t":"consumer","key":"vol_down","label":"Vol","icon":"volume"},
+"touch_turn_r":{"t":"consumer","key":"vol_up","label":"Vol","icon":"volume"},
+"click":{"t":"home","label":"Home","icon":"home"},
+"tap":{"t":"key","key":"F14","icon":"custom"},
+"double_tap":{"t":"numpad","label":"Numpad","icon":"numpad"},
+"triple_click":{"t":"quick","label":"Settings","icon":"custom"},
+"swipe_u":{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},
+"swipe_ur":{"t":"macro","label":"Del line","icon":"dellin","steps":[{"t":"key","key":"Home"},{"t":"key","mods":["shift"],"key":"End"},{"t":"key","key":"Delete"}]},
+"swipe_r":{"t":"key","key":"F15","icon":"custom"},
+"swipe_dr":{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},
+"swipe_d":{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},
+"swipe_dl":{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},
+"swipe_l":{"t":"key","key":"F13","icon":"custom"},
+"swipe_ul":{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"},
+"sector_1_turn_l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs","icon":"tabs"},
+"sector_1_turn_r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs","icon":"tabs"},
+"sector_2_turn_l":{"t":"key","mods":["shift"],"key":"Tab","label":"Fields","icon":"fields"},
+"sector_2_turn_r":{"t":"key","key":"Tab","label":"Fields","icon":"fields"},
+"sector_3_turn_l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom","icon":"zoom"},
+"sector_3_turn_r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom","icon":"zoom"},
+"sector_4_turn_l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps","icon":"apps"},
+"sector_4_turn_r":{"t":"switcher","dir":1,"kind":"app","label":"Apps","icon":"apps"}},
+"ring":{"mode":"scroll_v","sensitivity":1.0,"inertia":2,"direction":1,"adaptive":true},
+"lighting":{"effect":"solid","ring_follow":true,"click_flash":true,"host_locks":true}}]}};  // = configs/aj-ahk.json
+const PRESETS=[
+  {name:'Plain HID',sub:'factory · Windows shortcuts only',file:{radial_preset:1,name:'Plain HID',config:DEFAULT_CONFIG}},
+  {name:'AJ + AHK',sub:'F13-F24 for the AHK script',file:AHK_PRESET}];
+const shippedPreset=name=>PRESETS.find(p=>p.name===name)||null;
+// A preset carries profile 0 (bindings, layout, timing); device settings and the other profiles stay as they are.
+const DEVICE_KEYS=['host','brightness','led_brightness','scroll_scale','touch_lock','tour_done','led_offset_deg','led_reverse'];
+function presetOnto(pc,cur){
+  const c=clone(pc);
+  for(const k of DEVICE_KEYS) if(cur&&cur[k]!==undefined) c[k]=clone(cur[k]);
+  c.profiles=[c.profiles[0],...clone(((cur&&cur.profiles)||[]).slice(1))];
+  return c;
+}
+const presetCmp=()=>presetOnto(presetBase,cfg);   // the preset as it would look on this dial
+function stable(v){
+  if(Array.isArray(v)) return '['+v.map(stable).join(',')+']';
+  if(v&&typeof v==='object') return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}';
+  return JSON.stringify(v);
+}
+// One entry per setting / binding, so a diff counts "changes" the way a person would.
+function flatCfg(c){
+  const o={},x=cleanConfig(c);
+  for(const k in x) if(!['profiles','preset','tour_done'].includes(k)) o['g.'+k]=x[k];
+  (x.profiles||[]).forEach((p,i)=>{for(const k in p) if(k!=='bind') o[i+'.'+k]=p[k];for(const k in p.bind||{}) o[i+'.b.'+k]=p.bind[k];});
+  return o;
+}
+function diffCount(a,b){const x=flatCfg(a),y=flatCfg(b);let n=0;for(const k of new Set([...Object.keys(x),...Object.keys(y)])) if(stable(x[k])!==stable(y[k])) n++;return n;}
+const isEdited=()=>diffCount(cfg,presetCmp())>0;
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+// ---------------------------------------------------------------- mode library
+// A mode = name, icon, turn left, turn right, optional knob click. Dropping one copies it onto the target (Q2).
+const KM=(n,i,l,r,c,d)=>({n,i,l,r,c:c||null,d:d||''});
+const CON=key=>({t:'consumer',key});
+const LIBRARY=[
+  KM('Tabs','tabs',K('Tab',['ctrl','shift']),K('Tab',['ctrl'])),
+  KM('Fields','fields',K('Tab',['shift']),K('Tab')),
+  KM('Zoom','zoom',K('-',['primary']),K('=',['primary']),K('0',['primary'])),
+  KM('Apps','apps',{t:'switcher',dir:-1,kind:'app'},{t:'switcher',dir:1,kind:'app'}),
+  KM('Volume','volume',CON('vol_down'),CON('vol_up'),CON('mute')),
+  KM('Undo/Redo','undo',K('Z',['primary']),{t:'os',mac:K('Z',['gui','shift']),win:K('Y',['ctrl'])},null,'scrub through undo history'),
+  KM('Page up/dn','pageud',K('PageUp'),K('PageDown')),
+  KM('Arrows','arrows',K('Left'),K('Right')),
+  KM('Window snap','snap',K('Left',['gui']),K('Right',['gui'])),
+  KM('Brightness','bright',K('F14'),K('F15'),null,'F14 / F15: screen brightness on a Mac; on Windows map them in AHK'),
+  KM('Media','media',CON('prev'),CON('next'),CON('play_pause')),
+  KM('Custom','custom',null,null,null,'empty: pick your own actions')];
+const LIB_KEY='radial.libModes';
+function okMode(m){
+  if(!m||typeof m.n!=='string'||!m.n.trim()||m.n.length>12) return false;
+  if(m.i!=null&&!/^[a-z0-9_]{1,16}$/.test(m.i)) return false;
+  const errs=[];for(const k of ['l','r','c']) if(m[k]) validateAction(m[k],k,false,errs);
+  return !errs.length;
+}
+function loadUserModes(){try{const a=JSON.parse(localStorage.getItem(LIB_KEY)||'[]');return Array.isArray(a)?a.filter(okMode):[];}catch(e){return [];}}
+function storeUserModes(){try{localStorage.setItem(LIB_KEY,JSON.stringify(userModes));return true;}catch(e){return false;}}
+let userModes=loadUserModes();
+
+// ---------------------------------------------------------------- action catalog (picker list)
+const A=(n,a,g,i,lbl)=>({n,a,g,i:i||null,lbl:lbl||null});
+const CATS=[['all','All'],['keys','Keys'],['mouse','Mouse'],['media','Media'],['window','Window'],['fkeys','F13-F24']];
+const CATALOG=[
+  A('Undo',K('Z',['primary']),'keys','undo','Undo'),
+  A('Redo',{t:'os',mac:K('Z',['gui','shift']),win:K('Y',['ctrl'])},'keys','redo','Redo'),
+  A('Cut',K('X',['primary']),'keys','cut','Cut'),A('Copy',K('C',['primary']),'keys','copy','Copy'),A('Paste',K('V',['primary']),'keys','paste','Paste'),
+  A('Select all',K('A',['primary']),'keys',null,'Select all'),
+  A('Delete line',{t:'macro',steps:[K('Home'),K('End',['shift']),K('Delete')]},'keys','dellin','Del line'),
+  A('Enter',K('Enter'),'keys',null,'Enter'),A('Escape',K('Esc'),'keys',null,'Esc'),
+  A('Next field',K('Tab'),'keys','fields','Next field'),A('Previous field',K('Tab',['shift']),'keys','fields','Prev field'),
+  A('Back',K('Left',['alt']),'keys','back','Back'),A('Forward',K('Right',['alt']),'keys','fwd','Fwd'),
+  A('Find',K('F',['primary']),'keys',null,'Find'),A('Save',K('S',['primary']),'keys',null,'Save'),
+  A('Page up',K('PageUp'),'keys','pageud','Page up'),A('Page down',K('PageDown'),'keys','pageud','Page down'),
+  A('Arrow up',K('Up'),'keys','arrows','Up'),A('Arrow down',K('Down'),'keys','arrows','Down'),
+  A('Arrow left',K('Left'),'keys','arrows','Left'),A('Arrow right',K('Right'),'keys','arrows','Right'),
+  A('Home key',K('Home'),'keys',null,'Home key'),A('End key',K('End'),'keys',null,'End'),
+  A('Zoom in',K('=',['primary']),'keys','zoom','Zoom in'),A('Zoom out',K('-',['primary']),'keys','zoom','Zoom out'),A('Zoom 100%',K('0',['primary']),'keys','zoom','Zoom 100%'),
+  A('Screenshot',{t:'os',mac:K('4',['gui','shift']),win:K('S',['gui','shift'])},'keys',null,'Screenshot'),
+  A('Next tab',K('Tab',['ctrl']),'window','tabs','Next tab'),A('Previous tab',K('Tab',['ctrl','shift']),'window','tabs','Prev tab'),
+  A('Close tab',K('W',['primary']),'window','tabs','Close tab'),A('New tab',K('T',['primary']),'window','tabs','New tab'),
+  A('App switcher, next',{t:'switcher',dir:1,kind:'app'},'window','apps','Apps'),A('App switcher, previous',{t:'switcher',dir:-1,kind:'app'},'window','apps','Apps'),
+  A('Window switcher, next',{t:'switcher',dir:1,kind:'window'},'window','apps','Windows'),A('Window switcher, previous',{t:'switcher',dir:-1,kind:'window'},'window','apps','Windows'),
+  A('Snap window left',K('Left',['gui']),'window','snap','Snap left'),A('Snap window right',K('Right',['gui']),'window','snap','Snap right'),
+  A('Maximize window',K('Up',['gui']),'window','snap','Maximize'),A('Minimize window',K('Down',['gui']),'window','snap','Minimize'),
+  A('Show desktop',K('D',['gui']),'window','home','Desktop'),A('Task view',K('Tab',['gui']),'window','apps','Task view'),
+  A('Volume up',CON('vol_up'),'media','volume','Vol+'),A('Volume down',CON('vol_down'),'media','volume','Vol-'),A('Mute',CON('mute'),'media','volume','Mute'),
+  A('Play / pause',CON('play_pause'),'media','media','Play'),A('Next track',CON('next'),'media','media','Next'),A('Previous track',CON('prev'),'media','media','Prev'),
+  A('Wheel up',{t:'wheel',v:3,h:0},'mouse','scroll','Wheel up'),A('Wheel down',{t:'wheel',v:-3,h:0},'mouse','scroll','Wheel down'),
+  A('Pan left',{t:'wheel',v:0,h:-3},'mouse','scroll','Pan left'),A('Pan right',{t:'wheel',v:0,h:3},'mouse','scroll','Pan right'),
+  A('Left click',{t:'mouse',button:'left',action:'click'},'mouse',null,'Click'),A('Double click',{t:'mouse',button:'left',action:'double'},'mouse',null,'Dbl click'),
+  A('Right click',{t:'mouse',button:'right',action:'click'},'mouse',null,'Right click'),A('Middle click',{t:'mouse',button:'middle',action:'click'},'mouse',null,'Mid click'),
+  ...FHI.map(k=>A(k,K(k),'fkeys','custom',null)),
+  A('Home screen (dial)',{t:'home'},'dial','home','Home'),A('Rotary numpad (dial)',{t:'numpad'},'dial','numpad','Numpad'),
+  A('Autoscroll (turn slots)',{t:'shuttle',steps:DEFAULT_STEPS.slice()},'dial','scroll','Scroll'),
+  A('Quick settings (dial)',{t:'quick'},'dial','custom','Settings'),A('Tour (dial)',{t:'tour'},'dial','custom','Tour')];
+const bare=a=>{if(!a) return a;const x=clone(a);delete x.label;delete x.icon;return x;};
+const normMods=a=>{const x=bare(a);if(x&&Array.isArray(x.mods)) x.mods=[...x.mods].sort();return x;};   // modifier order does not matter
+function catalogMatch(a){if(!a||a.t==='none') return null;const s=stable(normMods(a));return CATALOG.find(c=>stable(normMods(c.a))===s)||null;}
+// A recorded Ctrl+C on Windows (Cmd+C on a Mac) is the host-aware "primary" shortcut: store it that way when the catalog knows it.
+function primaryForm(a){
+  const pk=cfg.host==='mac'?'gui':'ctrl';
+  if(!a||a.t!=='key'||!(a.mods||[]).includes(pk)) return a;
+  const v=K(a.key,a.mods.map(m=>m===pk?'primary':m));
+  return !catalogMatch(a)&&catalogMatch(v)?v:a;
+}
+function fromCatalog(c){const x=clone(c.a);if(c.lbl) x.label=c.lbl;if(c.i) x.icon=c.i;return x;}
+
+// key caps text for an action (host-aware), e.g. ["Ctrl","Shift","Tab"]
+const KEYTXT={'-':'−',Left:'←',Right:'→',Up:'↑',Down:'↓',PageUp:'PgUp',PageDown:'PgDn'};
+function capsOf(a){
+  if(!a||!a.t||a.t==='none') return [];
+  const mac=cfg.host==='mac';
+  if(a.t==='os') return capsOf(a[mac?'mac':'win']);
+  if(a.t==='key'){
+    const m={primary:mac?'⌘':'Ctrl',gui:mac?'⌘':'Win',ctrl:'Ctrl',shift:'Shift',alt:mac?'⌥':'Alt'};
+    return [...(a.mods||[]).map(x=>m[x]),KEYTXT[a.key]||a.key];
+  }
+  if(a.t==='shuttle') return ['Autoscroll'];
+  if(a.t==='macro') return ['Macro · '+plural((a.steps||[]).length,'step')];
+  if(a.t==='switcher') return [(a.kind==='window'?'Windows ':'Apps ')+(a.dir>0?'›':'‹')];
+  if(a.t==='quick') return ['Quick settings'];
+  if(a.t==='tour') return ['Tour'];
+  return [shortLabel(bare(a))];
+}
+const capsText=a=>capsOf(a).join('+');
+function capsEl(a){
+  const box=h('span',{class:'caps'});
+  capsOf(a).forEach((k,i)=>{if(i) box.append(h('span',{class:'plus'},'+'));box.append(h('span',{class:'kc'},k));});
+  return box;
+}
+function actionName(a){const c=catalogMatch(a);return c?c.n:'';}
+
+// ---------------------------------------------------------------- targets
+// Two layers on one dial (Q1): Tap & swipe = 8 swipe wedges + center tap (no ring taps); Hold & turn = 4 zone modes,
+// center = rest mode. The knob bezel is on both. Ring scroll and touch zones open from the buttons under the dial.
+const TAP_TARGETS=[...SWIPES.map(s=>s[0]),'center','knob'];
+const MODE_TARGETS=['z1','z2','z3','z4','rest','knob'];
+const TARGETS=()=>layer==='tap'?TAP_TARGETS:MODE_TARGETS;
+const CLOCK=['12 o’clock','3 o’clock','6 o’clock','9 o’clock'];
+const isZone=t=>/^z\d$/.test(t), isSwipe=t=>/^swipe_/.test(t);
+const isMode=t=>isZone(t)||t==='rest'||t==='knob';
+function modeKeys(t){
+  if(isZone(t)){const n=t[1];return {l:'sector_'+n+'_turn_l',r:'sector_'+n+'_turn_r',c:'sector_'+n+'_click'};}
+  if(t==='rest') return {l:'touch_turn_l',r:'touch_turn_r',c:'touch_click'};
+  return {l:'turn_l',r:'turn_r',c:'click'};
+}
+const bound=a=>!!(a&&a.t&&a.t!=='none');
+function modeInfo(t){
+  const k=modeKeys(t),b=B(),L=b[k.l],R=b[k.r],Cl=b[k.c];
+  const main=bound(R)?R:L;
+  const name=(R&&R.label)||(L&&L.label)||(bound(R)||bound(L)?shortLabel(bare(main)).replace(/[+\-<>‹› ]+$/,''):'');
+  return {L,R,C:Cl,name,icon:(R&&R.icon)||(L&&L.icon)||'',col:bound(main)?COL[cat(main)]:COL.none,present:!!(L||R),bound:bound(L)||bound(R)};
+}
+function targetTitle(t){
+  if(isZone(t)) return 'Zone '+t[1];
+  if(t==='rest') return 'Rest mode';
+  if(t==='knob') return 'Knob';
+  if(t==='center') return 'Center tap';
+  const sw=SWIPES.find(s=>s[0]===t);return sw?sw[1]:t;
+}
 function targetLabel(t){
   const b=B();
-  const sw=SWIPES.find(s=>s[0]===t);
-  if(sw) return sw[1]+' ('+sw[2]+'): '+(shortLabel(b[t])||'unbound');
-  if(/^z\d$/.test(t)) return 'Hold and turn, '+ZONES[+t[1]-1]+' zone: '+(pairName(b,'sector_'+t[1]+'_turn')||'unbound');
-  if(t==='center') return 'Center: tap '+(shortLabel(b.tap)||'unbound')+', double tap '+(shortLabel(b.double_tap)||'unbound');
-  if(t==='ring') return 'Ring band: ring scroll settings';
-  if(t==='knob') return 'Knob: turn, rest finger and turn, press';
+  if(isSwipe(t)){const sw=SWIPES.find(s=>s[0]===t);return sw[1]+' ('+sw[2]+'): '+(swipeLocked(t)?'scroll (locked)':shortLabel(b[t])||'unbound');}
+  if(isZone(t)||t==='rest'||t==='knob'){const m=modeInfo(t);return targetTitle(t)+(isZone(t)?', '+ZONES[+t[1]-1]+', hold and turn':t==='rest'?', finger down and turn':', turn and press')+': '+(m.name||'no mode');}
+  if(t==='center') return 'Center tap: '+(shortLabel(b.tap)||'unbound');
   return t;
 }
-function tgAttrs(t){
-  const s=selT===t;
-  const tabT=TARGETS.includes(selT)?selT:TARGETS[0];
-  return {class:'t'+(s?' sel':''),'data-t':t,tabindex:t===tabT?0:-1,role:'button','aria-pressed':s?'true':'false','aria-label':targetLabel(t)};
+// swipe to scroll only exists outside the swipe layout: the firmware forces it off for swipe8 (main.cpp applyProfile)
+const swipeLocked=t=>P().layout!=='swipe8'&&P().swipe_scroll===true&&(t==='swipe_u'||t==='swipe_d');
+// what a picked-up mapping can be dropped on (swap partners); the trash takes any of them
+function canSwap(from,t){return from!==t&&((isSwipe(from)&&isSwipe(t)&&!swipeLocked(t))||(isZone(from)&&isZone(t)));}
+function dropOK(t){
+  if(placing||(dnd&&dnd.src==='lib')) return isMode(t);
+  if(dnd&&dnd.src==='dial') return canSwap(dnd.from,t);
+  return false;
+}
+
+// ---------------------------------------------------------------- the dial drawing (true proportions: 240 px glass, center r80, zones 80-120)
+const C=0;
+const pt=(a,r)=>[+(C+r*Math.sin(a*Math.PI/180)).toFixed(2),+(C-r*Math.cos(a*Math.PI/180)).toFixed(2)];
+function ann(r0,r1,a0,a1){const p1=pt(a0,r1),p2=pt(a1,r1),p3=pt(a1,r0),p4=pt(a0,r0),lg=a1-a0>180?1:0;
+  return `M${p1}A${r1},${r1} 0 ${lg} 1 ${p2}L${p3}A${r0},${r0} 0 ${lg} 0 ${p4}Z`;}
+const DISP='Space Grotesk, system-ui, sans-serif', MONO='JetBrains Mono, ui-monospace, monospace', BODY='Inter, system-ui, sans-serif';
+function txt(s,x,y,size,fill,weight,fam,extra){return sv('text',Object.assign({x,y,'font-size':size,fill,'text-anchor':'middle','dominant-baseline':'central','font-family':fam||DISP,'font-weight':weight||500},extra||{}),s);}
+function tgAttrs(t,kind){
+  const s=selT===t, tl=TARGETS(), tabT=tl.includes(selT)?selT:tl[0];
+  return {class:'t '+kind+(s?' sel':'')+((placing||dnd&&dnd.on)&&dropOK(t)?' can':''),'data-t':t,tabindex:t===tabT?0:-1,role:'button','aria-pressed':s?'true':'false','aria-label':targetLabel(t)};
 }
 function renderDial(){
-  const svg=$('dial'), p=P(), b=B();
+  const svg=$('dial'), p=P(), b=B(), L='#b6f23a';
   const focused=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#dial [data-t]');
   const focusT=focused?focused.getAttribute('data-t'):null;
   svg.textContent='';
   svg.classList.toggle('zon',zonesOn);
-  const sr=p.swipe_r??60, rr=p.ring_r??72, zr=sr+4;          // firmware draws the zone ring at swipe_r+2..+6
-  const sIn=Math.min(zr+9,96), cR=Math.max(zr-9,14);
-  // knob text paths
-  svg.append(sv('defs',null,
-    sv('path',{id:'kTop',d:`M${pt(-75,133)}A133,133 0 0 1 ${pt(75,133)}`}),
-    sv('path',{id:'kBot',d:`M${pt(-105,133)}A133,133 0 0 0 ${pt(105,133)}`})));
-  // knob
-  const turnA=b.turn_r||b.turn_l, kc=COL[cat(turnA)], tc=COL[cat(b.touch_turn_r||b.touch_turn_l)], cc=COL[cat(b.click)];
-  const auto=p.knob_autoscroll!==false;
-  const turnName=pairName(b,'turn')||'none';
-  svg.append(sv('g',tgAttrs('knob'),
-    sv('circle',{class:'kb',cx:C,cy:C,r:133}),
-    sv('circle',{class:'rim',cx:C,cy:C,r:143.5}),sv('circle',{class:'rim',cx:C,cy:C,r:122.5}),
-    sv('text',{'font-size':7.5,'font-family':MONO,'font-weight':500,'dominant-baseline':'central',class:'lbl'},
-      sv('textPath',{href:'#kTop',startOffset:'50%','text-anchor':'middle'},
-        tspan('↺ ',kc),tspan('turn: ','#8a9380'),tspan(turnName+(turnA&&turnA.t==='shuttle'&&auto?' (autoscroll)':''),kc),tspan(' ↻',kc))),
-    sv('text',{'font-size':7.5,'font-family':MONO,'font-weight':500,'dominant-baseline':'central',class:'lbl'},
-      sv('textPath',{href:'#kBot',startOffset:'50%','text-anchor':'middle'},
-        tspan('press: ','#8a9380'),tspan(shortLabel(b.click)||'none',cc),tspan('   finger+turn: ','#8a9380'),tspan(pairName(b,'touch_turn')||'none',tc)))));
-  // glass
-  svg.append(sv('circle',{cx:C,cy:C,r:121,fill:'#000'}),sv('circle',{cx:C,cy:C,r:120,fill:'#0d0f0b'}));
-  // touch zones overlay (classifier)
-  if(zonesOn){
-    svg.append(sv('circle',{cx:C,cy:C,r:120,fill:'#62d0ff',opacity:.10}),
-      sv('circle',{cx:C,cy:C,r:rr,fill:'#0d0f0b'}),sv('circle',{cx:C,cy:C,r:rr,fill:'#ffb547',opacity:.14}),
-      sv('circle',{cx:C,cy:C,r:sr,fill:'#0d0f0b'}),sv('circle',{cx:C,cy:C,r:sr,fill:'#b6f23a',opacity:.12}),
-      sv('circle',{cx:C,cy:C,r:rr,fill:'none',stroke:'#ffb547','stroke-width':1}),
-      sv('circle',{cx:C,cy:C,r:sr,fill:'none',stroke:'#b6f23a','stroke-width':1}),
-      sv('circle',{cx:C,cy:C,r:p.arm_px??30,fill:'none',stroke:'#e9eee0','stroke-width':.8,'stroke-dasharray':'3 2'}),
-      sv('circle',{cx:C,cy:C,r:p.cancel_px??15,fill:'none',stroke:'#ff8a80','stroke-width':.8,'stroke-dasharray':'2 2'}));
+  // knob bezel
+  const kg=sv('g',tgAttrs('knob','k'),sv('circle',{class:'sh',r:148}));
+  const ticks=sv('g',{stroke:'#2c3128','stroke-width':2,'pointer-events':'none'});
+  for(let a=0;a<360;a+=6){const [x1,y1]=pt(a,128),[x2,y2]=pt(a,144);ticks.append(sv('line',{x1,y1,x2,y2}));}
+  const km=modeInfo('knob');
+  const kt='⟲⟳ '+fit(km.name||'none',12),kw=kt.length*3.9+10;
+  kg.append(ticks,sv('rect',{x:-kw/2,y:-143,width:kw,height:11,rx:5.5,fill:'#1c2019','pointer-events':'none'}),
+    sv('rect',{x:-13,y:134,width:26,height:10,rx:5,fill:'#1c2019','pointer-events':'none'}),
+    txt('KNOB',0,139,6.5,selT==='knob'?L:'#8a9380',700,BODY,{'letter-spacing':1,class:'lbl'}),
+    txt(kt,0,-137.5,6.5,km.bound?km.col:'#5f6857',700,DISP,{class:'lbl'}));
+  svg.append(kg,sv('circle',{r:121,fill:'#0a0c08',stroke:'#000','pointer-events':'none'}));
+  // ring zones
+  // Ring taps are gone (AJ 2026-12-03: too cramped next to the swipes). On the Tap & swipe layer the ring is an inert band.
+  if(layer!=='mode') svg.append(sv('circle',{r:100,fill:'none',stroke:'#11140f','stroke-width':36,'pointer-events':'none'}));
+  for(let i=0;i<4&&layer==='mode';i++){
+    const n=i+1,a=i*90,t='z'+n,[x,y]=pt(a,100);
+    const g=sv('g',tgAttrs(t,'z'),sv('path',{class:'sh',d:ann(82,118,a-43.5,a+43.5)}));
+    const m=modeInfo(t);
+    if(m.present){if(m.icon&&ICONS[m.icon]) g.append(iconG(m.icon,x,y-6,13,m.col));
+      g.append(txt(fit(m.name||'·',8),x,m.icon&&ICONS[m.icon]?y+8:y,8.5,m.col,700,DISP,{class:'lbl'}));}
+    else g.append(txt('+ mode',x,y,8,'#5f6857',500,BODY,{class:'lbl'}));
+    svg.append(g);
   }
-  // ring band (outer edge)
-  const r=p.ring||{};
-  const ringName=({scroll_v:'scroll',scroll_h:'pan',keys:'keys',none:'off'})[r.mode]||'?';
-  svg.append(sv('g',tgAttrs('ring'),
-    sv('path',{class:'hs','fill-rule':'evenodd',d:`M${C-120},${C}a120,120 0 1 0 240,0a120,120 0 1 0 -240,0ZM${C-110},${C}a110,110 0 1 0 220,0a110,110 0 1 0 -220,0Z`}),
-    sv('circle',{cx:C,cy:C,r:115,fill:'none',stroke:'#2b3024','stroke-width':.8,'stroke-dasharray':'2 3'}),
-    sv('defs',null,sv('path',{id:'rBot',d:`M${pt(-150,115)}A115,115 0 0 0 ${pt(150,115)}`})),
-    sv('text',{'font-size':5.5,'font-family':MONO,'dominant-baseline':'central',fill:r.mode==='none'?'#5d6455':'#62d0ff',class:'lbl','letter-spacing':'.6'},
-      sv('textPath',{href:'#rBot',startOffset:'50%','text-anchor':'middle'},'RING '+ringName.toUpperCase()))));
-  // inner ring: 4 hold + turn zones
-  for(let i=0;i<4;i++){
-    const t='z'+(i+1), base='sector_'+(i+1)+'_turn', a=b[base+'_r']||b[base+'_l'], col=COL[cat(a)], on=selT===t;
-    const nm=pairName(b,base), [x,y]=pt(i*90,zr), w=Math.max(16,fit(nm||'·',9).length*4.6+6);
-    svg.append(sv('g',tgAttrs(t),
-      sv('path',{class:'hz',d:arc(i*90,zr,80)}),
-      sv('path',{d:arc(i*90,zr,80),stroke:a?col:'#2b3024','stroke-opacity':on?1:.5,'stroke-width':on?6:4,fill:'none','stroke-linecap':'round','pointer-events':'none'}),
-      sv('g',{transform:i%2?`rotate(${i===1?90:-90} ${x} ${y})`:null,'pointer-events':'none'},   // 3 / 9 o'clock labels run along the ring
-        sv('rect',{x:x-w/2,y:y-5.5,width:w,height:11,rx:3,fill:'#0d0f0b'}),
-        txt(fit(nm||'·',9),x,y,7.5,a?(on?col:'#c9d0bd'):'#5d6455',600,MONO,{class:'lbl'}))));
-  }
-  // 8 swipe slices
-  SWIPES.forEach(([ev],i)=>{
-    const a=b[ev]; let [x,y]=pt(i*45,i%2?98:99), anchor='middle';
-    if(i===2){x=231;anchor='end';} else if(i===6){x=9;anchor='start';}   // 3 / 9 o'clock: kept inside the glass like the dial
-    svg.append(sv('g',tgAttrs(ev),
-      sv('path',{class:'hs',d:wedge(i*45,sIn,110,45)}),
-      txt(fit(shortLabel(a)||'+',11),x,y,i%2?9.5:10.5,a&&a.t!=='none'?COL[cat(a)]:'#5d6455',selT===ev?700:500,DISP,{class:'lbl','text-anchor':anchor})));
-  });
   // center
-  const tapA=b.tap, dA=b.double_tap;
-  svg.append(sv('g',tgAttrs('center'),
-    sv('circle',{class:'hs',cx:C,cy:C,r:cR}),
-    sv('text',{x:C,y:C-12,'font-size':11.5,'text-anchor':'middle','dominant-baseline':'central','font-family':DISP,'font-weight':600,class:'lbl'},
-      tspan('tap  ','#8a9380',{'font-size':8,'font-family':MONO}),tspan(fit(shortLabel(tapA)||'none',9),COL[cat(tapA)])),
-    sv('text',{x:C,y:C+3,'font-size':9,'text-anchor':'middle','dominant-baseline':'central','font-family':DISP,'font-weight':500,class:'lbl'},
-      tspan('2×  ','#8a9380',{'font-size':7.5,'font-family':MONO}),tspan(fit(shortLabel(dA)||'none',9),dA?COL[cat(dA)]:'#5d6455')),
-    txt('knob  '+fit(turnName.toLowerCase(),10),C,C+17,7,'#62d0ff',500,MONO,{class:'lbl'})));
-  // drag handles for the classifier radii
+  if(layer==='tap'){
+    svg.append(sv('circle',{r:80,fill:'#0f120d',stroke:'#262b21','pointer-events':'none'}));
+    SWIPES.forEach(([ev],i)=>{
+      const a=i*45,g=sv('g',tgAttrs(ev,'w'),sv('path',{class:'sh',d:ann(23,78,a-22.5,a+22.5)})),act=b[ev];
+      if(swipeLocked(ev)){const [x,y]=pt(a,52);g.append(iconG('',x,y-7,9,'#6c7563',LOCK_ICON),txt('Scroll',x,y+5,7,'#6c7563',700,DISP,{class:'lbl'}));}
+      else if(bound(act)){const [x,y]=pt(a,56),col=COL[cat(act)],ic=act.icon&&ICONS[act.icon];
+        if(ic) g.append(iconG(act.icon,x,y-7,10,col));
+        g.append(txt(fit(shortLabel(act),8),x,ic?y+5:y,i%2?7:8,col,700,DISP,{class:'lbl'}));}
+      else{const [x,y]=pt(a,55);g.append(txt('+',x,y,11,'#4a5243',500,BODY,{class:'lbl'}));}
+      svg.append(g);
+    });
+    const tp=b.tap;
+    svg.append(sv('g',tgAttrs('center','c'),sv('circle',{class:'sh',r:22}),txt('TAP',0,-6,5.5,'#8a9380',700,BODY,{'letter-spacing':.8,class:'lbl'}),
+      txt(bound(tp)?fit(shortLabel(tp),7):'+',0,5,bound(tp)?7:9,bound(tp)?COL[cat(tp)]:'#5f6857',700,DISP,{class:'lbl'})));
+  }else{
+    const m=modeInfo('rest'),g=sv('g',tgAttrs('rest','r'),sv('circle',{class:'sh',r:80}),
+      txt('REST MODE',0,-40,6.5,'#8a9380',700,BODY,{'letter-spacing':1,class:'lbl'}),txt('finger down + turn',0,-30,6,'#5f6857',500,BODY,{class:'lbl'}));
+    if(m.present){
+      if(m.icon&&ICONS[m.icon]) g.append(iconG(m.icon,0,-8,18,m.col));
+      g.append(txt(fit(m.name||'·',11),0,14,12,m.col,700,DISP,{class:'lbl'}),
+        txt('⟲ '+fit(capsText(m.L)||'—',12)+' · ⟳ '+fit(capsText(m.R)||'—',12),0,28,5.8,'#8a9380',500,BODY,{class:'lbl'}));
+      if(bound(m.C)) g.append(txt('click · '+fit(shortLabel(m.C),12),0,38,5.8,COL[cat(m.C)],600,BODY,{class:'lbl'}));
+    }else g.append(txt('+ rest mode',0,8,9,'#5f6857',500,BODY,{class:'lbl'}));
+    svg.append(g);
+  }
+  // touch zones overlay (classifier radii, true px on the 240 px glass)
   if(zonesOn){
+    const sr=p.swipe_r??60, rr=p.ring_r??72;
+    svg.append(sv('g',{'pointer-events':'none'},
+      sv('circle',{r:120,fill:'#62d0ff',opacity:.08}),sv('circle',{r:rr,fill:'#ffb547',opacity:.10}),sv('circle',{r:sr,fill:'#b6f23a',opacity:.10}),
+      sv('circle',{r:rr,fill:'none',stroke:'#ffb547','stroke-width':1}),sv('circle',{r:sr,fill:'none',stroke:'#b6f23a','stroke-width':1}),
+      sv('circle',{r:p.arm_px??30,fill:'none',stroke:'#e9eee0','stroke-width':.8,'stroke-dasharray':'3 2'}),
+      sv('circle',{r:p.cancel_px??15,fill:'none',stroke:'#ff8a80','stroke-width':.8,'stroke-dasharray':'2 2'})));
     const hs=[['swipe_r',sr,135,'#b6f23a'],['ring_r',rr,45,'#ffb547'],['arm_px',p.arm_px??30,225,'#e9eee0'],['cancel_px',p.cancel_px??15,315,'#ff8a80']];
     for(const [k,rad,ang,col] of hs){
-      const [x,y]=pt(ang,rad), [lx,ly]=pt(ang,rad+(ang===135||ang===45?-11:11));
+      const [x,y]=pt(ang,rad),[lx,ly]=pt(ang,rad+(ang===135||ang===45?-11:11));
       svg.append(sv('g',{class:'hd','data-h':k},
         sv('circle',{cx:x,cy:y,r:11,fill:'#fff','fill-opacity':0}),
         sv('circle',{cx:x,cy:y,r:4.5,fill:col,stroke:'#0d0f0b','stroke-width':1.5}),
         txt(k.replace('_px','').replace('_r','')+' '+rad,lx,ly,5.5,col,500,MONO)));
     }
   }
+  if(dnd&&dnd.on&&dnd.src==='dial'){const n=svg.querySelector('[data-t="'+dnd.from+'"]');if(n) n.classList.add('from');}
   if(focusT){const n=svg.querySelector('[data-t="'+focusT+'"]');if(n) n.focus({preventScroll:true});}
 }
-function selectTarget(t,focus){
-  selT=t;renderDial();renderPanel();
-  if(focus){const n=document.querySelector('#dial [data-t="'+t+'"]');if(n) n.focus({preventScroll:true});}
+function renderUnder(){
+  const b=B(),km=modeInfo('knob');
+  $('knobSum').replaceChildren(h('span',{class:'kick'},'Knob'),h('b',{style:km.bound?'color:'+km.col:''},'⟲⟳ '+(km.name||'none')+' · click '+(shortLabel(b.click)||'none')),h('small',null,'tap the bezel to edit'));
+  const zm=[1,2,3,4].filter(n=>modeInfo('z'+n).bound).length, rest=modeInfo('rest').bound?1:0;
+  const sw=SWIPES.filter(s=>bound(b[s[0]])&&!swipeLocked(s[0])).length;
+  const uns=diffCount(cfg,savedSnap);
+  $('dialStat').replaceChildren(h('span',{class:'kick'},'Dial status'),h('b',null,plural(zm,'zone mode')+' · '+rest+' rest · '+plural(sw,'swipe')),
+    h('small',{class:uns?'uns':''},uns?'unsaved changes: '+uns:conn?'all saved on the dial':'no unsaved changes'));
 }
 function svgPoint(e){const svg=$('dial'),m=svg.getScreenCTM().inverse();return new DOMPoint(e.clientX,e.clientY).matrixTransform(m);}
 function setRadius(k,v){
@@ -952,104 +1397,468 @@ function setRadius(k,v){
   v=Math.max(lim[0],Math.min(lim[1],v));
   if(k==='swipe_r') v=Math.min(v,(p.ring_r??72)-1);
   if(k==='ring_r') v=Math.max(v,(p.swipe_r??60)+1);
+  if(k==='cancel_px') v=Math.min(v,(p.arm_px??30)-1);
+  if(k==='arm_px') v=Math.max(v,(p.cancel_px??15)+1);
   p[k]=v;
 }
-// Drag and swap: a swipe dropped on another swipe (or a hold+turn zone on another zone) trades bindings.
-const swappable=(a,b)=>a!==b&&((/^swipe_/.test(a)&&/^swipe_/.test(b))||(/^z\d$/.test(a)&&/^z\d$/.test(b)));
-function swapTargets(a,b2,sel){
-  const b=B();
-  const keys=/^z\d$/.test(a)?[['sector_'+a[1]+'_turn_l','sector_'+b2[1]+'_turn_l'],['sector_'+a[1]+'_turn_r','sector_'+b2[1]+'_turn_r']]:[[a,b2]];
-  for(const [x,y] of keys){const vx=b[x],vy=b[y];if(vy===undefined)delete b[x];else b[x]=vy;if(vx===undefined)delete b[y];else b[y]=vx;}
-  say('Swapped '+targetName(a)+' and '+targetName(b2)+'.','ok');
-  touch();if(sel) selectTarget(b2,true);else renderPanel();
+
+// ---------------------------------------------------------------- selection, layers, phone sheets
+const isPhone=()=>matchMedia('(max-width:760px)').matches;
+function openSheet(){if(isPhone()) document.body.classList.add('sheet');}
+function closeSheet(){document.body.classList.remove('sheet');if(sub){sub=null;renderPanel();}}
+function selectTarget(t,focus,keepSheet){
+  selT=t;sub=null;actSlot=null;pickQ='';pickCat='all';iconCat=null;renderDial();renderPanel();
+  if(!keepSheet) openSheet();
+  if(focus){const n=document.querySelector('#dial [data-t="'+t+'"]');if(n) n.focus({preventScroll:true});}
 }
-function targetName(t){const sw=SWIPES.find(s=>s[0]===t);return sw?sw[2]:ZONES[+t[1]-1]+' zone';}
-let drag=null, mv=null, noClick=false;   // drag: radius handle; mv: binding being dragged {from,x0,y0,on,ghost,over}
-// Trash: a swipe or zone dropped on it (or Delete on a focused one) loses its mapping; clicking the trash within
-// 10 s puts the last one back.
-let lastRemoved=null;
+function setLayer(l){
+  if(l===layer) return;
+  layer=l;
+  if(l==='tap'){if(isZone(selT)||selT==='rest') selT='center';}
+  else if(selT==='center'||isSwipe(selT)) selT='rest';
+  document.querySelectorAll('[data-layer]').forEach(bt=>bt.setAttribute('aria-pressed',String(bt.dataset.layer===layer)));
+  sub=null;actSlot=null;renderDial();renderPanel();
+}
+
+// ---------------------------------------------------------------- undo toast (Q5: 6 s)
+let toastTimer=null, undoSnap=null;
+function toast(text,snap){
+  if(snap) undoSnap=snap;   // a plain message keeps a pending Undo
+  const t=$('toast');t.firstChild.textContent=text;$('toastUndo').hidden=!undoSnap;t.hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true;undoSnap=null;},6000);
+}
+function undo(){
+  if(!undoSnap) return;
+  cfg=undoSnap;undoSnap=null;$('toast').hidden=true;clearTimeout(toastTimer);
+  renderAll();touch();say('Undone.','ok');
+}
+
+// ---------------------------------------------------------------- editing operations
+function placeMode(t,m){
+  const snap=clone(cfg),b=B(),k=modeKeys(t),before=modeInfo(t);
+  const meta={label:m.n.slice(0,12)};if(m.i) meta.icon=m.i;
+  b[k.l]=Object.assign(m.l?bare(m.l):{t:'none'},meta);
+  b[k.r]=Object.assign(m.r?bare(m.r):{t:'none'},meta);
+  if(t!=='knob'){if(m.c) b[k.c]=clone(m.c); else delete b[k.c];}   // the knob keeps its own press
+  touch();selectTarget(t,false);
+  toast(targetTitle(t)+': '+m.n+(before.present&&before.name?' replaced '+before.name:' placed'),snap);
+}
+function targetKeys(t){
+  if(isSwipe(t)) return [t];
+  if(isZone(t)){const k=modeKeys(t);return [k.l,k.r,k.c];}
+  if(t==='rest'){const k=modeKeys(t);return [k.l,k.r,k.c];}
+  if(t==='knob') return ['turn_l','turn_r'];
+  if(t==='center') return ['tap','double_tap','triple_tap'];
+  return [];
+}
 function removeTarget(t){
-  const b=B(),keys=/^z\d$/.test(t)?['sector_'+t[1]+'_turn_l','sector_'+t[1]+'_turn_r']:[t];
-  if(keys.every(k=>b[k]===undefined||b[k].t==='none')){say(targetName(t)+' has no mapping to remove.');return;}
-  lastRemoved={t,at:Date.now(),v:keys.map(k=>[k,b[k]])};
+  const b=B(),keys=targetKeys(t);
+  if(keys.every(k=>b[k]===undefined)){say(targetTitle(t)+' has no mapping to remove.');return;}
+  const snap=clone(cfg),was=isMode(t)?modeInfo(t).name:shortLabel(b[keys[0]]);
   for(const k of keys) delete b[k];
-  say('Removed '+targetName(t)+'. Click the trash can within 10 s to put it back.','ok');
-  touch();selectTarget(t,true);
+  touch();selectTarget(t,true,true);
+  toast(targetTitle(t)+(was?': '+was:'')+' removed',snap);
 }
-function restoreRemoved(){
-  if(!lastRemoved||Date.now()-lastRemoved.at>10000){say('Drag a swipe or zone onto the trash can to remove its mapping.');return;}
-  const b=B();for(const [k,v] of lastRemoved.v) if(v!==undefined) b[k]=v;
-  say('Put back '+targetName(lastRemoved.t)+'.','ok');
-  const t=lastRemoved.t;lastRemoved=null;touch();selectTarget(t,true);
+function swapTargets(a,b2,sel){
+  const b=B(),ka=targetKeys(a),kb=targetKeys(b2),snap=clone(cfg);
+  ka.forEach((x,i)=>{const y=kb[i],vx=b[x],vy=b[y];if(vy===undefined)delete b[x];else b[x]=vy;if(vx===undefined)delete b[y];else b[y]=vx;});
+  touch();if(sel) selectTarget(b2,true,true);else renderPanel();
+  toast('Swapped '+targetTitle(a)+' and '+targetTitle(b2),snap);
 }
-function dropTargetAt(e){
+function setModeMeta(t,label,icon){
+  const b=B(),k=modeKeys(t);
+  if(!b[k.l]&&!b[k.r]) b[k.r]={t:'none'};
+  for(const kk of [k.l,k.r]) if(b[kk]){
+    if(label!==undefined){if(label) b[kk].label=label;else delete b[kk].label;}
+    if(icon!==undefined){if(icon) b[kk].icon=icon;else delete b[kk].icon;}
+  }
+  touch();
+}
+// put an action in a slot; turn slots keep the mode's name and icon (on the _r binding, and _l to match)
+function setSlot(t,slot,n){
+  const b=B();
+  if(slot.turn){
+    const m=modeInfo(t),k=modeKeys(t),meta={};
+    if(m.name&&(m.L&&m.L.label||m.R&&m.R.label)) meta.label=m.name.slice(0,12);
+    if(m.icon) meta.icon=m.icon;
+    if(n.t==='shuttle'){for(const kk of [k.l,k.r]) b[kk]=Object.assign(bare(n),{label:meta.label||'Scroll',icon:meta.icon||'scroll'});}
+    else{
+      const x=Object.assign(bare(n),meta);
+      if(!meta.label&&n.label) x.label=n.label;
+      b[slot.k]=x;
+      const o=slot.k===k.l?k.r:k.l;   // breaking an autoscroll pair: the other side stops being autoscroll
+      if(b[o]&&b[o].t==='shuttle') b[o]=Object.assign({t:'none'},meta);
+    }
+  }else{
+    const old=b[slot.k];
+    if(n.t!=='none'&&isSwipe(t)&&old){   // a new action keeps the swipe's repeat settings
+      n=Object.assign({},n);
+      for(const f of REPEAT_FIELDS) if(old[f]!==undefined&&n[f]===undefined) n[f]=old[f];
+    }
+    if(n.t==='none') delete b[slot.k];else b[slot.k]=n;
+  }
+  touch();
+}
+function saveLibraryMode(t){
+  const m=modeInfo(t);
+  if(!m.present){say('This '+(isZone(t)?'zone':'target')+' has no mode to save.');return;}
+  let n=(m.name||'My mode').slice(0,12);
+  const all=[...LIBRARY,...userModes].map(x=>x.n);
+  for(let i=2;all.includes(n);i++) n=((m.name||'My mode').slice(0,9)+' '+i).slice(0,12);
+  const um={n,i:m.icon&&ICON_NAME.test(m.icon)?m.icon:'custom',l:bound(m.L)?bare(m.L):null,r:bound(m.R)?bare(m.R):null,c:bound(m.C)&&t!=='knob'?bare(m.C):null};
+  userModes.push(um);
+  const kept=storeUserModes();
+  renderLib();
+  toast('Saved '+n+' to your library'+(kept?'':' (this browser does not keep it; Export keeps it)'));
+}
+
+// ---------------------------------------------------------------- library column
+let placing=null;
+function modeSub(m){return '⟲ '+(m.l?capsText(m.l):'—')+'  ⟳ '+(m.r?capsText(m.r):'—');}
+function modeChip(m,mine,idx){
+  const col=m.r?COL[cat(m.r)]:COL.fn;
+  const bt=h('button',{type:'button',class:'mchip','aria-pressed':placing===m?'true':'false','data-mode':m.n,
+    title:(m.d?m.d+'. ':'')+'Drag onto a zone, the center or the knob, or click then click a target.','aria-label':m.n+' mode: '+modeSub(m)},
+    h('span',{class:'ic',style:'background:'+hexA(col,.16)},iconSvg(m.i,17,col)),
+    h('span',null,h('b',null,m.n),h('small',null,modeSub(m))),
+    h('span',{class:'grip','aria-hidden':'true'},'⋮⋮'));
+  bt.addEventListener('pointerdown',e=>libDown(e,m,bt));
+  bt.addEventListener('click',()=>{if(noLibClick){noLibClick=false;return;}placing===m?stopPlacing():startPlacing(m);});
+  if(!mine) return bt;
+  return h('div',{class:'mine'},bt,h('button',{type:'button',class:'del small','aria-label':'Delete '+m.n+' from your library',title:'Delete from your library',
+    onclick:()=>{userModes.splice(idx,1);storeUserModes();renderLib();toast('Deleted '+m.n+' from your library');}},'×'));
+}
+function renderLib(){
+  const q=$('libQ').value.trim().toLowerCase();
+  const hit=m=>!q||m.n.toLowerCase().includes(q)||modeSub(m).toLowerCase().includes(q)||(m.d||'').toLowerCase().includes(q);
+  const std=LIBRARY.filter(hit), mine=userModes.map((m,i)=>[m,i]).filter(([m])=>hit(m));
+  put($('libList'),...std.map(m=>modeChip(m,false)),
+    mine.length?h('span',{class:'k'},'Your modes'):null,...mine.map(([m,i])=>modeChip(m,true,i)),
+    !std.length&&!mine.length?h('p',{class:'tip'},'No mode matches “'+q+'”.'):null);
+}
+function startPlacing(m){
+  placing=m;setLayer('mode');
+  const bar=$('placeBar');bar.querySelector('span').textContent='Tap a target to place  '+m.n;bar.hidden=false;
+  renderLib();renderDial();
+}
+function stopPlacing(){if(!placing) return;placing=null;$('placeBar').hidden=true;renderLib();renderDial();}
+
+// ---------------------------------------------------------------- drag and drop (library -> dial, dial -> dial / trash)
+let dnd=null, noClick=false, noLibClick=false, drag=null;
+function libDown(e,m,el){
+  if(e.button!==0||e.pointerType==='touch'||dnd) return;   // phones: tap a mode, then tap a target
+  dnd={src:'lib',mode:m,el,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,over:null};
+}
+function dialDown(e,t){
+  if(dnd||e.button!==0) return;
+  dnd={src:'dial',from:t,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,over:null,touch:e.pointerType==='touch'};
+  if(dnd.touch){const d=dnd;d.timer=setTimeout(()=>{if(dnd===d&&!d.on) startDrag(e);},380);}   // long-press to pick up
+}
+function startDrag(e){
+  const d=dnd;d.on=true;clearTimeout(d.timer);
+  document.body.classList.add('dragging');
+  if(d.src==='lib'){stopPlacing();setLayer('mode');d.el.classList.add('lifted');}
+  else document.body.classList.add('dragmap');
+  let g;
+  if(d.src==='lib'){g=d.el.cloneNode(true);g.classList.remove('lifted');}
+  else{const b=B(),nm=isMode(d.from)?modeInfo(d.from).name:d.from==='center'?shortLabel(b.tap):shortLabel(b[d.from]);
+    g=h('div',{class:'mchip pill'},nm||targetTitle(d.from));}
+  g.id='ghost';g.removeAttribute('aria-pressed');document.body.append(g);d.ghost=g;
+  if(navigator.vibrate&&d.touch) try{navigator.vibrate(15);}catch(_){}
+  renderDial();moveDrag(e);
+}
+function dropAt(e){
   const el=document.elementFromPoint(e.clientX,e.clientY);
-  if(el&&el.closest&&el.closest('#trash')) return 'trash';
-  const g=el&&el.closest&&el.closest('#dial [data-t]');
-  const t=g&&g.getAttribute('data-t');return t&&swappable(mv.from,t)?t:null;
+  if(!el||!el.closest) return null;
+  if(dnd.src==='dial'&&el.closest('#trash')) return 'trash';
+  const g=el.closest('#dial [data-t]'),t=g&&g.getAttribute('data-t');
+  return t&&dropOK(t)?t:null;
 }
-function endMove(e,drop){
-  const svg=$('dial'),m=mv;mv=null;
-  try{svg.releasePointerCapture(e.pointerId);}catch(_){}
-  noClick=true;   // the click that follows this pointerup is handled here (capture retargets it to the svg)
-  if(!m.on){if(drop) selectTarget(m.from,false);return;}
-  svg.classList.remove('dragging');
-  $('trash').classList.remove('drop');
-  if(drop&&m.over==='trash') removeTarget(m.from);
-  else if(drop&&m.over) swapTargets(m.from,m.over,true);
-  else{const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest&&el.closest('#dial [data-t]');
-    if(drop&&g&&g.getAttribute('data-t')===m.from) selectTarget(m.from,false);else renderDial();}   // a sloppy tap still selects
+function moveDrag(e){
+  const d=dnd;d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';
+  const over=dropAt(e);
+  if(over!==d.over){
+    document.querySelectorAll('#dial .over').forEach(n=>n.classList.remove('over'));
+    $('trash').classList.toggle('drop',over==='trash');
+    d.over=over;if(over&&over!=='trash'){const n=document.querySelector('#dial [data-t="'+over+'"]');if(n) n.classList.add('over');}
+  }
 }
+function endDrag(e,drop){
+  const d=dnd;dnd=null;clearTimeout(d.timer);
+  if(!d.on) return;
+  if(d.src==='lib') noLibClick=true; else noClick=true;   // the click after this pointerup belongs to the drag
+  setTimeout(()=>{noLibClick=false;noClick=false;},0);
+  d.ghost.remove();if(d.el) d.el.classList.remove('lifted');
+  document.body.classList.remove('dragging','dragmap');$('trash').classList.remove('drop');
+  if(drop&&d.over){
+    if(d.src==='lib') placeMode(d.over,d.mode);
+    else if(d.over==='trash') removeTarget(d.from);
+    else swapTargets(d.from,d.over,true);
+  }else renderDial();
+}
+document.addEventListener('pointermove',e=>{
+  if(drag){const q=svgPoint(e);setRadius(drag,Math.hypot(q.x-C,q.y-C));touch();syncZoneSliders();return;}
+  if(!dnd||e.pointerId!==dnd.id) return;
+  if(!dnd.on){
+    const dist=Math.hypot(e.clientX-dnd.x0,e.clientY-dnd.y0);
+    if(dnd.touch){if(dist>10){clearTimeout(dnd.timer);dnd=null;}return;}   // moved before the long-press: a scroll
+    if(dist<6) return;
+    startDrag(e);
+  }
+  e.preventDefault();moveDrag(e);
+});
+document.addEventListener('pointerup',e=>{if(drag){drag=null;return;}if(dnd&&e.pointerId===dnd.id) endDrag(e,true);});
+document.addEventListener('pointercancel',e=>{if(drag){drag=null;return;}if(dnd&&e.pointerId===dnd.id) endDrag(e,false);});
 function wireDial(){
   const svg=$('dial');
-  $('trash').addEventListener('click',restoreRemoved);
+  // a picked-up mapping (or a radius handle) must not scroll the page under a finger
+  svg.addEventListener('touchmove',e=>{if(drag||(dnd&&dnd.on)) e.preventDefault();},{passive:false});
   svg.addEventListener('pointerdown',e=>{
-    if(mv||drag) return;   // one pointer at a time
+    if(dnd||drag) return;
     noClick=false;
     const hd=e.target.closest('[data-h]');
-    if(hd){e.preventDefault();drag=hd.getAttribute('data-h');svg.setPointerCapture(e.pointerId);return;}
-    const g=e.target.closest('[data-t]'),t=g&&g.getAttribute('data-t');
-    if(t&&(/^swipe_/.test(t)||/^z\d$/.test(t))&&e.button===0){mv={from:t,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,ghost:null,over:null};svg.setPointerCapture(e.pointerId);}
+    if(hd){e.preventDefault();drag=hd.getAttribute('data-h');return;}
+    const g=e.target.closest('[data-t]');
+    if(g&&!placing) dialDown(e,g.getAttribute('data-t'));
   });
-  svg.addEventListener('pointermove',e=>{
-    if(mv){
-      if(e.pointerId!==mv.id) return;
-      if(!mv.on){
-        if(Math.hypot(e.clientX-mv.x0,e.clientY-mv.y0)<(e.pointerType==='touch'?10:6)) return;
-        mv.on=true;svg.classList.add('dragging');
-        const g=svg.querySelector('[data-t="'+mv.from+'"]');if(g) g.classList.add('from');
-        const b=B(),z=/^z/.test(mv.from),base='sector_'+mv.from[1]+'_turn',a=z?b[base+'_r']||b[base+'_l']:b[mv.from];
-        const name=z?pairName(b,base)||'·':shortLabel(a)||'+';
-        mv.ghost=txt(fit(name,11),0,0,11,a&&a.t!=='none'?COL[cat(a)]:'#5d6455',700,DISP,{class:'ghost'});
-        svg.append(mv.ghost);
-      }
-      e.preventDefault();
-      const q=svgPoint(e);mv.ghost.setAttribute('x',q.x.toFixed(1));mv.ghost.setAttribute('y',(q.y-18).toFixed(1));
-      const over=dropTargetAt(e);
-      if(over!==mv.over){
-        svg.querySelectorAll('.drop').forEach(n=>n.classList.remove('drop'));
-        $('trash').classList.toggle('drop',over==='trash');
-        mv.over=over;if(over&&over!=='trash'){const n=svg.querySelector('[data-t="'+over+'"]');if(n) n.classList.add('drop');}
-      }
-      return;
-    }
-    if(!drag) return;
-    const q=svgPoint(e);setRadius(drag,Math.hypot(q.x-C,q.y-C));touch();syncZoneSliders();
+  svg.addEventListener('click',e=>{
+    if(noClick){noClick=false;return;}
+    const g=e.target.closest('[data-t]');if(!g) return;
+    const t=g.getAttribute('data-t');
+    if(placing){if(isMode(t)){const m=placing;stopPlacing();placeMode(t,m);}return;}
+    selectTarget(t,false);
   });
-  const end=e=>{if(mv){if(e.pointerId===mv.id) endMove(e,e.type==='pointerup');return;}if(drag){drag=null;try{svg.releasePointerCapture(e.pointerId);}catch(_){}}};
-  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
-  svg.addEventListener('click',e=>{if(noClick){noClick=false;return;}const g=e.target.closest('[data-t]');if(g) selectTarget(g.getAttribute('data-t'),false);});
   svg.addEventListener('keydown',e=>{
     const g=e.target.closest('[data-t]');if(!g) return;
-    const i=TARGETS.indexOf(g.getAttribute('data-t'));
+    const tl=TARGETS(),i=tl.indexOf(g.getAttribute('data-t'));
     let n=null;
-    if(e.key==='ArrowRight'||e.key==='ArrowDown') n=(i+1)%TARGETS.length;
-    else if(e.key==='ArrowLeft'||e.key==='ArrowUp') n=(i-1+TARGETS.length)%TARGETS.length;
-    else if(e.key==='Home') n=0; else if(e.key==='End') n=TARGETS.length-1;
-    else if((e.key==='Delete'||e.key==='Backspace')&&/^(swipe_|z\d$)/.test(TARGETS[i])){e.preventDefault();removeTarget(TARGETS[i]);return;}
-    else if(e.key==='Enter'||e.key===' '){e.preventDefault();selectTarget(TARGETS[i],true);const f=$('panel').querySelector('select,input,button');if(f&&e.key==='Enter')f.focus();return;}
-    if(n!=null){e.preventDefault();selectTarget(TARGETS[n],true);}
+    if(e.key==='ArrowRight'||e.key==='ArrowDown') n=(i+1)%tl.length;
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp') n=(i-1+tl.length)%tl.length;
+    else if(e.key==='Home') n=0; else if(e.key==='End') n=tl.length-1;
+    else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeTarget(tl[i]);return;}
+    else if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();
+      if(placing&&isMode(tl[i])){const m=placing;stopPlacing();placeMode(tl[i],m);return;}
+      selectTarget(tl[i],true);const f=$('panel').querySelector('input,button,select');if(f&&e.key==='Enter') f.focus();return;}
+    if(n!=null){e.preventDefault();selectTarget(tl[n],true,true);}
   });
+}
+
+// ---------------------------------------------------------------- inspector: slots
+let sub=null, actSlot=null, pickCat='all', pickQ='', advOpen=false;
+function slotsFor(t){
+  const b=B();
+  if(isZone(t)){const n=t[1],k=modeKeys(t);return [{k:k.l,label:'Turn left ⟲',turn:1},{k:k.r,label:'Turn right ⟳',turn:1},
+    {k:k.c,label:'Knob click (optional, while holding)'}];}
+  if(t==='rest') return [{k:'touch_turn_l',label:'Turn left ⟲',turn:1},{k:'touch_turn_r',label:'Turn right ⟳',turn:1},{k:'touch_click',label:'Knob click (optional, finger resting)'}];
+  if(t==='knob') return [{k:'turn_l',label:'Turn left ⟲',turn:1},{k:'turn_r',label:'Turn right ⟳',turn:1},{k:'click',label:'Click'},
+    {k:'double_click',label:'Double click (optional)'},{k:'click_hold',label:'Long press: click, then hold (optional)'}];
+  if(t==='center') return [{k:'tap',label:'Tap'},{k:'double_tap',label:'Double tap'},{k:'triple_tap',label:'Triple tap'}];
+  if(isSwipe(t)) return [{k:t,label:'Action on lift'}];
+  return [];
+}
+function slotBtn(slot,a,pressed,onclick){
+  const empty=!bound(a);
+  const bt=h('button',{type:'button',class:'slot'+(empty?' empty':''),'aria-pressed':pressed?'true':'false','aria-label':slot.label.replace(/[⟲⟳]/g,'')+': '+(empty?'none, add an action':capsText(a))});
+  if(empty) bt.append('+ Add action');
+  else{const nm=slot.turn?actionName(a):a.label||actionName(a);bt.append(h('span',{class:'dot',style:'background:'+COL[cat(a)]}),capsEl(a));if(nm&&nm!==capsText(a)) bt.append(h('span',{class:'nm'},nm));}
+  bt.append(h('span',{class:'go','aria-hidden':'true'},'›'));
+  bt.addEventListener('click',onclick);
+  return h('div',null,h('span',{class:'fl'},slot.label),bt);
+}
+function panelTop(kicker,title,col,opts){
+  opts=opts||{};
+  const head=h('div',{class:'ph'},
+    opts.back?h('button',{type:'button',class:'back','aria-label':'Back to the mode',onclick:opts.back},'‹'):null,
+    h('div',null,h('div',{class:'kicker'},kicker),h('h2',{style:col?'color:'+col:''},title)),
+    h('button',{type:'button',class:'done',onclick:opts.back||closeSheet},opts.back?'Back':'Done'),
+    opts.back?h('button',{type:'button',class:'x','aria-label':'Close the picker',onclick:opts.back},'✕'):null);
+  return head;
+}
+function kickerFor(t){
+  if(isZone(t)){const n=+t[1];return 'Zone '+n+' · '+CLOCK[n-1]+' · hold + turn';}
+  if(t==='rest') return 'Rest mode · finger down + turn';
+  if(t==='knob') return 'Knob · turn and press';
+  if(t==='center') return 'Center · tap';
+  const sw=SWIPES.find(s=>s[0]===t);return 'Swipe · '+sw[2];
+}
+
+// mode editor: zone mode, rest mode, knob
+function modePanel(t){
+  const m=modeInfo(t),b=B(),p=P(),k=modeKeys(t);
+  const out=[panelTop(kickerFor(t),m.name||(t==='knob'?'Knob':'Empty '+(t==='rest'?'rest mode':'zone')),m.bound?m.col:null)];
+  if(t==='rest') out.push(h('p',{class:'hint'},'Rest a finger on the glass and turn the knob. Also used on any zone that has no mode.'));
+  else if(isZone(t)) out.push(h('p',{class:'hint'},'Rest a finger until the zone menu opens, swipe '+ZONES[+t[1]-1]+', then turn the knob.'));
+  else out.push(h('p',{class:'hint'},'The rotary ring around the screen, with no finger on the glass.'));
+  // name
+  const nin=h('input',{type:'text',maxlength:12,value:m.name&&(m.L&&m.L.label||m.R&&m.R.label)?m.name:'',placeholder:m.name||'Name','aria-label':'Mode name, shown on the dial (max 12 characters)'});
+  nin.addEventListener('input',()=>{setModeMeta(t,nin.value.slice(0,12),undefined);const h2=$('panel').querySelector('h2');if(h2) h2.textContent=nin.value||modeInfo(t).name||'Empty zone';});
+  out.push(h('div',{class:'fgrp'},h('span',{class:'fl'},'Name'),h('label',{class:'namein'},nin,h('small',null,'max 12 · dial shows ~6'))));
+  // icon
+  out.push(iconPicker(t,m.icon));
+  // slots
+  const slots=h('div',{class:'slots'});
+  for(const s of slotsFor(t)){
+    if(s.sep) slots.append(h('div',{class:'sepl'}));
+    slots.append(slotBtn(s,b[s.k],false,()=>{sub={slot:s};pickQ='';renderPanel();if(isPhone()) $('panel').scrollTop=0;}));
+  }
+  out.push(slots);
+  const sh=b[k.l]&&b[k.r]&&b[k.l].t==='shuttle'&&b[k.r].t==='shuttle';
+  if(t==='knob') out.push(h('div',{class:'fgrp'},chk(' Autoscroll: each detent changes the scroll speed; tap or press to stop',p.knob_autoscroll!==false,v=>{p.knob_autoscroll=v;touch();})));
+  if(sh) out.push(h('details',{class:'adv fgrp'},h('summary',null,'Autoscroll speeds'),shuttleEditor([b[k.r],b[k.l]])));
+  if(t==='knob'&&(bound(b.double_click)||bound(b.click_hold))) out.push(h('p',{class:'note'},'With double click or long press bound, a single click waits the tap window ('+(cfg.tap_window_ms??200)+' ms).'));
+  out.push(h('div',{class:'foot'},
+    h('button',{type:'button',class:'link',onclick:()=>saveLibraryMode(t)},'Save as library mode'),
+    h('button',{type:'button',class:'link danger',onclick:()=>removeTarget(t)},t==='knob'?'Clear knob turn':t==='rest'?'Clear rest mode':'Clear zone')));
+  if(isZone(t)) out.push(swapRow(t));
+  return out;
+}
+// icon picker: the shared library by category (RADIAL_ICON_CATS), one category at a time
+let iconCat=null;
+function iconPicker(t,cur){
+  const cats=Object.keys(ICON_CATS);
+  if(!cats.length) return h('div',{class:'fgrp'},h('span',{class:'fl'},'Icon'),h('p',{class:'note'},'The icon library (icons.js) did not load'+(cur?'; this mode keeps the icon "'+cur+'"':'')+'.'));
+  if(!cats.includes(iconCat)) iconCat=cats.find(c=>ICON_CATS[c].includes(cur))||cats[0];
+  const nice=c=>c[0].toUpperCase()+c.slice(1);
+  return h('div',{class:'fgrp'},h('span',{class:'fl'},'Icon'+(cur?' · '+cur:'')),
+    h('div',{class:'cats',role:'group','aria-label':'Icon groups',style:'margin-bottom:6px'},cats.map(c=>h('button',{type:'button','aria-pressed':c===iconCat?'true':'false',onclick:()=>{iconCat=c;renderPanel();}},nice(c)))),
+    h('div',{class:'icons',role:'group','aria-label':'Icon, '+iconCat},ICON_CATS[iconCat].map(n=>{
+      const on=cur===n;
+      return h('button',{type:'button','aria-pressed':on?'true':'false','aria-label':'Icon '+n,title:n,onclick:()=>{setModeMeta(t,undefined,on?'':n);renderPanel();}},iconSvg(n,18));})));
+}
+// picker sub-view for one slot of a mode
+function modePickerPanel(t){
+  const s=sub.slot,m=modeInfo(t);
+  const back=()=>{sub=null;renderPanel();};
+  return [panelTop(s.label.toUpperCase()+' · '+targetTitle(t)+(m.name?' · '+m.name:''),'Choose an action',null,{back}),
+    picker(t,s,{after:back})];
+}
+// single-action targets: swipe, center tap. Slots on top, picker for the chosen slot below.
+function actionPanel(t){
+  const b=B(),p=P(),slots=slotsFor(t);
+  if(!actSlot||!slots.some(s=>s.k===actSlot)) actSlot=slots[0].k;
+  const s=slots.find(x=>x.k===actSlot);
+  const title=isSwipe(t)?SWIPES.find(x=>x[0]===t)[1]:targetTitle(t);
+  const out=[panelTop(kickerFor(t),title,null)];
+  if(isSwipe(t)&&swipeLocked(t)){
+    out.push(h('p',{class:'hint'},'Up and down swipes scroll while swipe to scroll is on.'),
+      h('p',{class:'note'},'Locked: Scroll. ',h('button',{type:'button',class:'link',onclick:()=>{p.swipe_scroll=false;touch();renderPanel();}},'Turn swipe to scroll off'),' to bind them.'));
+    return out;
+  }
+  if(isSwipe(t)) out.push(h('p',{class:'hint'},'Start near the middle, swipe toward '+SWIPES.find(x=>x[0]===t)[2]+' and lift. Drag it onto another swipe to swap, or onto the trash to remove.'));
+  if(t==='center') out.push(h('p',{class:'hint'},'Tap the middle of the screen.'));
+  if(slots.length>1){const box=h('div',{class:'slots'});for(const x of slots) box.append(slotBtn(x,b[x.k],x.k===actSlot,()=>{actSlot=x.k;pickQ='';renderPanel();}));out.push(box);}
+  if(t==='center'&&(bound(b.double_tap)||bound(b.triple_tap))) out.push(h('p',{class:'note'},'Double or triple tap bound: a single tap waits the tap window ('+(cfg.tap_window_ms??200)+' ms). ',
+    h('button',{type:'button',class:'link',onclick:()=>{zonesOn=true;updZonesBtn();selectTarget('zones',false,true);}},'Timing ›')));
+  if(isSwipe(t)&&p.layout!=='swipe8'&&/^swipe_(u|d)[lr]$/.test(t)) out.push(h('p',{class:'note'},'Binding a diagonal switches the dial to 8-way swipes.'));
+  if(isSwipe(t)&&bound(b[t])) out.push(repeatEditor(t));
+  out.push(h('div',{class:'sec'},h('h3',null,'Choose an action · '+s.label),picker(t,s,{})));
+  if(isSwipe(t)) out.push(swapRow(t));
+  return out;
+}
+
+// Swipe repeat (0.16): "repeat" / "repeat_ms" / "hold_mods" on the swipe's action (outer object for a per-OS action).
+const REPEAT_FIELDS=['repeat','repeat_ms','hold_mods'];
+const REPEAT_TYPES=['key','consumer','mouse','macro','switcher','wheel'];
+function repeatable(a){return a&&REPEAT_TYPES.includes(a.t)&&!(a.t==='wheel'&&a.flick);}
+function repeatEditor(t){
+  const b=B(),p=P(),a=b[t];
+  const sides=a.t==='os'?[a.mac,a.win]:[a];
+  const box=h('div',{class:'fgrp rep'});
+  if(!sides.some(repeatable)){box.append(h('p',{class:'note'},'Repeat while held works for keys, media keys, mouse, wheel and macros.'));return box;}
+  box.append(h('span',{class:'fl'},'While held'));
+  box.append(chk(' Repeat while held',a.repeat===true,v=>{
+    if(v){a.repeat=true;if(a.repeat_ms===undefined) a.repeat_ms=350;}
+    else for(const f of REPEAT_FIELDS) delete a[f];
+    touch();renderPanel();}));
+  if(a.repeat===true){
+    const ms=num('Repeat every, milliseconds',a.repeat_ms??350,100,2000,10,v=>{
+      if(Number.isInteger(v)&&v>=100&&v<=2000){a.repeat_ms=v;touch();}});
+    ms.style.width='6em';
+    box.append(h('label',null,'every ',ms,' ms'));
+    const chord=sides.some(x=>x&&x.t==='key'&&Array.isArray(x.mods)&&x.mods.length);
+    if(chord) box.append(chk(' Hold modifiers (app switcher)',a.hold_mods!==false,v=>{a.hold_mods=v;touch();}));
+    box.append(h('p',{class:'hint'},'Keep the finger down past the swipe: it fires every '+(a.repeat_ms??350)+' ms until you lift (a quick swipe still fires once).'+
+      (chord?' Hold modifiers keeps the modifiers pressed until the lift, like holding Cmd+Tab and tapping Tab.':'')));
+    if(p.layout!=='swipe8') box.append(h('p',{class:'note'},'Repeat while held needs the swipe layout.'));
+  }
+  return box;
+}
+
+// ---------------------------------------------------------------- action picker (Q4: record + builder)
+const KEY_GROUPS=[['Navigation',NAV],['F13-F24',FHI],['F1-F12',FLO],['Letters',[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']],['Digits',[...'0123456789']],['Punctuation',PUNCT],['Keypad',KEYPAD]];
+const BMODS=()=>{const mac=cfg.host==='mac';return [['primary',mac?'Primary (Cmd)':'Primary (Ctrl)'],['ctrl','Ctrl'],['shift','Shift'],['alt',mac?'Option':'Alt'],['gui',mac?'Cmd':'Win']];};
+function picker(t,slot,opts){
+  const b=B(),cur=b[slot.k];
+  const box=h('div',{class:'picker'});
+  const pick=(n,how)=>{
+    setSlot(t,slot,n);
+    say((how||'Set')+' '+slot.label.replace(/[⟲⟳]/g,'').trim().toLowerCase()+' of '+targetTitle(t).toLowerCase()+': '+(capsText(n)||'nothing')+'.','ok');
+    if(opts.after) opts.after(); else renderPanel();
+  };
+  const withMeta=a=>{const c=catalogMatch(a);if(c) return fromCatalog(c);return a;};
+  // current
+  box.append(h('div',{class:'cur'},h('span',{class:'mut',style:'font-size:12px'},'Current:'),
+    bound(cur)?capsEl(cur):h('span',{class:'mut'},'nothing'),
+    bound(cur)?h('button',{type:'button',class:'small',onclick:()=>pick({t:'none'},'Cleared')},'Clear'):null));
+  // record
+  let st='idle',got=null,why='';
+  const rec=h('div',{class:'rec',tabindex:0,role:'button','aria-label':'Record a shortcut: activate, then press the keys'});
+  const drawRec=live=>{
+    rec.className='rec'+(st==='on'?' on':st==='got'?' got':'');
+    if(st==='idle') put(rec,h('span',{class:'t1'},'● Click here, then press the shortcut'),why?h('span',{class:'t2'},why):null);
+    else if(st==='on') put(rec,h('span',{class:'t1'},'● Press the shortcut to record it'),live&&live.length?capsEl(K('…',live)):h('span',{class:'t2'},'Esc and Tab are recorded too; click outside to stop'));
+    else{const c=catalogMatch(got);
+      put(rec,h('span',{class:'t1'},'● Recorded'),capsEl(got),h('span',{class:'t2'},'caught: '+(c?c.n:'shortcut')+' ('+cat(got)+')'),
+        h('span',{class:'bt'},h('button',{type:'button',class:'pri',onclick:e=>{e.stopPropagation();pick(withMeta(got),'Recorded');}},'Use this'),
+          h('button',{type:'button',onclick:e=>{e.stopPropagation();st='on';drawRec();rec.focus();}},'Again')));}
+  };
+  rec.addEventListener('click',()=>{if(st!=='on'){st='on';why='';drawRec();rec.focus();}});
+  rec.addEventListener('keydown',e=>{
+    if(st!=='on'){if(e.key==='Enter'||e.key===' '){e.preventDefault();st='on';why='';drawRec();}return;}
+    e.preventDefault();e.stopPropagation();
+    const mods=modsFromEvent(e);
+    if(['Control','Shift','Alt','Meta','OS'].includes(e.key)){drawRec(mods);return;}
+    const k=keyFromEvent(e);
+    if(!k){st='idle';why='That key can’t be sent by the dial. Use the builder below.';drawRec();return;}
+    got=primaryForm(K(k,mods.length?mods:null));st='got';drawRec();
+  });
+  rec.addEventListener('blur',()=>{if(st==='on'){st='idle';drawRec();}});
+  drawRec();
+  box.append(rec);
+  // search + categories + list
+  const q=h('input',{type:'search',class:'search',placeholder:'⌕  Search actions','aria-label':'Search actions',value:pickQ});
+  const cats=h('div',{class:'cats',role:'group','aria-label':'Action groups'});
+  const list=h('ul',{class:'alist','aria-label':'Actions'});
+  const curS=bound(cur)?stable(bare(cur)):null;
+  const drawList=()=>{
+    const qq=pickQ.trim().toLowerCase();
+    const items=CATALOG.filter(c=>(slot.turn||c.a.t!=='shuttle')&&(pickCat==='all'||c.g===pickCat)&&(!qq||c.n.toLowerCase().includes(qq)||capsText(c.a).toLowerCase().includes(qq)));
+    put(list,...items.map(c=>h('li',null,h('button',{type:'button','aria-current':curS&&stable(bare(c.a))===curS?'true':'false',onclick:()=>pick(fromCatalog(c),'Set')},
+      h('span',{class:'dot',style:'background:'+COL[cat(c.a)]}),h('span',{class:'an'},c.n),h('span',{class:'ak'},capsText(c.a))))),
+      items.length?null:h('li',{class:'empty'},'Nothing matches. Record it or build it below.'));
+  };
+  q.addEventListener('input',()=>{pickQ=q.value;drawList();});
+  const drawCats=()=>cats.replaceChildren(...CATS.map(([id,nm])=>h('button',{type:'button','aria-pressed':pickCat===id?'true':'false',onclick:()=>{pickCat=id;drawCats();drawList();}},nm)));
+  drawCats();drawList();
+  box.append(q,cats,list);
+  // builder
+  const ba=cur&&cur.t==='key'?cur:null;
+  const bm=new Set(ba?(ba.mods||[]):[]);
+  const ks=h('select',{'aria-label':'Key'},KEY_GROUPS.map(([g,keys])=>h('optgroup',{label:g},keys.map(k=>h('option',{value:k},KEYTXT[k]&&KEYTXT[k]!==k?k+' '+KEYTXT[k]:k)))));
+  ks.value=ba?ba.key:'Left';
+  box.append(h('div',{class:'sepl'}),h('span',{class:'fl'},'Can’t record it? Build it'),
+    h('div',{class:'build'},...BMODS().map(([m,nm])=>{const bt=h('button',{type:'button',class:'mt','aria-pressed':bm.has(m)?'true':'false',onclick:()=>{bm.has(m)?bm.delete(m):bm.add(m);bt.setAttribute('aria-pressed',bm.has(m)?'true':'false');}},nm);return bt;}),
+      h('span',{class:'plus'},'+'),ks,
+      h('button',{type:'button',class:'pri',onclick:()=>{const mods=MODS.filter(m=>bm.has(m));pick(withMeta(K(ks.value,mods.length?mods:null)),'Built');}},'Use')));
+  // everything else the old editor could do
+  const adv=h('details',{class:'adv'},h('summary',null,'More action types: macro, per-OS, wheel, autoscroll, mouse…'),
+    actionEditor(cur?cur:{t:'none'},n=>{advOpen=true;setSlot(t,slot,n);renderPanel();},{noLabel:true}));
+  if(advOpen) adv.open=true;
+  adv.addEventListener('toggle',()=>{advOpen=adv.open;});
+  box.append(adv);
+  if(!slot.turn&&bound(cur)) box.append(labelInput(cur.label||'',v=>{if(v)cur.label=v;else delete cur.label;touch();},shortLabel(bare(cur))));
+  return box;
 }
 
 // ---------------------------------------------------------------- action editor
@@ -1196,46 +2005,6 @@ function nextUp(v){return v<10?Math.floor(v*2)/2+0.5:v<100?Math.floor(v)+1:Math.
 function nextDown(v){return v<=10?Math.ceil(v*2)/2-0.5:v<=100?Math.ceil(v)-1:Math.ceil(v/5)*5-5;}
 function fmt(v){return v>=100?String(Math.round(v)):String(+v.toFixed(1));}
 
-// ---- a turn pair (left / right share one label)
-function pairEditor(base,picks){
-  const b=B(), L=base+'_l', R=base+'_r';
-  const box=h('div',{class:'act'});
-  const rerender=()=>box.replaceWith(pairEditor(base,picks));
-  const cur=(b[R]&&b[R].label)||(b[L]&&b[L].label)||'';
-  const setLabel=v=>{for(const k of [L,R]) if(b[k]&&b[k].t!=='none'){if(v)b[k].label=v;else delete b[k].label;}touch();};
-  if(picks){
-    box.append(h('div',null,h('div',{class:'who mut',style:'font-size:12px;margin-bottom:4px'},'Common modes'),
-      h('div',{class:'picks'},picks.map(([name,l,r])=>h('button',{type:'button',title:shortLabel(l)+' / '+shortLabel(r),onclick:()=>{
-        b[L]=Object.assign(clone(l),{label:name});b[R]=Object.assign(clone(r),{label:name});touch();rerender();}},
-        h('i',{style:'background:'+COL[cat(r)]}),name)))));
-  }
-  box.append(labelInput(cur,setLabel,pairName(b,base)));
-  const bothShuttle=b[L]&&b[R]&&b[L].t==='shuttle'&&b[R].t==='shuttle';
-  if(bothShuttle){
-    box.append(h('div',{class:'sub'},h('div',{class:'who'},'Both directions: autoscroll'),
-      h('div',{class:'row'},h('button',{type:'button',class:'small',onclick:()=>{b[L]=K('Up');b[R]=K('Down');if(cur){b[L].label=cur;b[R].label=cur;}touch();rerender();}},'Use separate left / right actions')),
-      shuttleEditor([b[R],b[L]])));
-    return box;
-  }
-  for(const [k,name] of [[L,'Turn left ↺'],[R,'Turn right ↻']]){
-    box.append(h('div',{class:'sub'},h('div',{class:'who'},name),
-      actionEditor(b[k],n=>{if(n.t==='none')b[k]=n;else{const lb=(b[R]&&b[R].label)||(b[L]&&b[L].label);b[k]=n;if(lb)n.label=lb;else delete n.label;}touch();rerender();},{noLabel:true})));
-  }
-  return box;
-}
-function bindEditor(ev,opts){
-  const b=B(), box=h('div');
-  const draw=()=>box.replaceChildren(actionEditor(b[ev]||{t:'none'},n=>{b[ev]=n;touch();draw();},opts));
-  draw();return box;
-}
-function picksBlock(ev){
-  const b=B();
-  const apply=a=>{b[ev]=clone(a);touch();renderPanel();};
-  return h('div',{class:'sec'},h('h3',null,'Common picks'),
-    h('div',{class:'picks'},PICKS.map(([name,a])=>h('button',{type:'button',title:shortLabel(Object.assign({},a,{label:undefined})),onclick:()=>apply(a)},h('i',{style:'background:'+COL[cat(a)]}),name))),
-    h('div',{class:'fkeys',role:'group','aria-label':'F13 to F24'},FHI.map(k=>h('button',{type:'button',onclick:()=>apply(K(k))},k))));
-}
-
 // ---------------------------------------------------------------- side panel
 function panelHead(kicker,title,hint){return [h('div',{class:'kicker'},kicker),h('h2',null,title),hint?h('p',{class:'hint'},hint):null];}
 function slider(id,label,help,value,min,max,step,onv,color){
@@ -1262,80 +2031,121 @@ function zonesPanel(){
       slider('arm_px','Arm distance','Finger travel before a swipe is armed (lift fires it).',p.arm_px??30,10,80,1,ip('arm_px'),'#e9eee0'),
       slider('cancel_px','Cancel distance','Sliding back this close to where you landed cancels the swipe.',p.cancel_px??15,5,40,1,ip('cancel_px'),'#ff8a80'),
       slider('scroll_lock_ms','Scroll lock ms','After a ring scroll, swipes stay locked this long.',p.scroll_lock_ms??250,0,1000,10,ms(p,'scroll_lock_ms',0,1000)),
-      slider('zone_hold_ms','Zone menu hold ms','Hold still this long and the zone menu opens: swipe to a zone, then turn the knob. At least 250 (a tap is shorter). 0 = the old way (swipe, keep holding, turn).',p.zone_hold_ms??300,0,1500,10,v=>{v=Math.round(Math.max(0,Math.min(1500,v)));p.zone_hold_ms=v>0&&v<250?250:v;return p.zone_hold_ms;})),
+      slider('zone_hold_ms','Zone menu hold ms','Hold still this long and the zone menu opens: swipe to a zone, then turn the knob. 250-1500 (a tap is shorter).',Math.max(250,p.zone_hold_ms||300),250,1500,10,v=>{p.zone_hold_ms=Math.round(Math.max(250,Math.min(1500,v)));return p.zone_hold_ms;})),
     h('div',{class:'sec'},h('h3',null,'Timing (all profiles)'),
       slider('numpad_wait_ms','Numpad wait ms','On the rotary numpad, the knob-picked digit types after this pause.',cfg.numpad_wait_ms??375,100,2000,10,ms(cfg,'numpad_wait_ms',100,2000)),
       slider('tap_window_ms','Tap window ms','How long a tap waits for a second tap (double tap).',cfg.tap_window_ms??200,50,1000,10,ms(cfg,'tap_window_ms',50,1000)))];
 }
+function ringPanel(){
+  const p=P(),r=p.ring=p.ring||{mode:'scroll_v',sensitivity:1,inertia:2,direction:1,adaptive:true};
+  const sOut=h('span',{class:'mono'},(+r.sensitivity).toFixed(2));
+  const sens=h('input',{type:'range',min:0.25,max:4,step:0.05,value:r.sensitivity,'aria-label':'Ring sensitivity'});
+  sens.addEventListener('input',()=>{r.sensitivity=+sens.value;sOut.textContent=(+sens.value).toFixed(2);touch();});
+  const accV=r.adaptive===false?0:(r.accel??1), aTxt=v=>v>0?(+v).toFixed(2):'Off';
+  const aOut=h('span',{class:'mono'},aTxt(accV));
+  const accl=h('input',{type:'range',min:0,max:3,step:0.25,value:accV,'aria-label':'Ring acceleration'});
+  accl.addEventListener('input',()=>{const v=+accl.value;r.accel=v;r.adaptive=v>0;aOut.textContent=aTxt(v);touch();});
+  return [panelTop('Ring band','Ring scroll'),h('p',{class:'hint'},'Start a touch near the edge (outside the ring start radius) and slide around it.'),
+    h('div',{class:'sec'},
+      h('div',{class:'row'},lab('Mode',sel('Ring mode',[['scroll_v','Scroll vertical'],['scroll_h','Scroll horizontal'],['keys','Keys (ring left / right)'],['none','Off']],r.mode,v=>{r.mode=v;if(v==='keys'&&r.step_deg==null)r.step_deg=15;touch();renderPanel();}))),
+      h('div',{class:'row'},h('label',null,'Sensitivity',sens),sOut),
+      h('div',{class:'row'},h('label',{title:'Slow circling is always one notch per 10 degrees (at sensitivity 1); this sets how much faster spins speed up'},'Acceleration',accl),aOut),
+      h('div',{class:'row'},lab('Fling coast',sel('Ring fling coast',[['0','Off'],['1','Short'],['2','Medium'],['3','Long']],r.inertia,v=>{r.inertia=+v;touch();})),
+        lab('Direction',sel('Ring direction',[['1','Normal'],['-1','Reversed']],r.direction,v=>{r.direction=+v;touch();}))),
+      r.mode==='keys'?h('div',{class:'row'},lab('Step degrees',num('Ring step degrees',r.step_deg??15,1,90,1,v=>{r.step_deg=v;touch();}))):null),
+    r.mode==='keys'?h('div',{class:'sec'},h('h3',null,'Ring step left'),bindEditor('ring_l')):null,
+    r.mode==='keys'?h('div',{class:'sec'},h('h3',null,'Ring step right'),bindEditor('ring_r')):null,
+    p.layout!=='swipe8'?h('div',{class:'sec'},h('h3',null,'Swipe to scroll'),
+      chk(' Up / down swipes scroll (locks swipe up and down)',p.swipe_scroll===true,v=>{p.swipe_scroll=v;touch();renderPanel();})):null];
+}
+function bindEditor(ev,opts){
+  const b=B(), box=h('div');
+  const draw=()=>box.replaceChildren(actionEditor(b[ev]||{t:'none'},n=>{b[ev]=n;touch();draw();},opts));
+  draw();return box;
+}
 function renderPanel(){
-  const pn=$('panel'), p=P(), b=B();
+  const pn=$('panel');
   let out;
-  const sw=SWIPES.find(s=>s[0]===selT);
-  if(selT==='zones') out=zonesPanel();
-  else if(sw){
-    out=[...panelHead('Swipe · '+sw[2],sw[1],'Start near the middle, swipe toward '+sw[2]+' and lift. Drag it onto the trash can to remove it.'),
-      h('div',{class:'sec'},h('h3',null,'Action on lift'),bindEditor(sw[0])),
-      swapRow(sw[0]),
-      picksBlock(sw[0])];
-  } else if(/^z\d$/.test(selT)){
-    const n=+selT[1];
-    out=[...panelHead('Hold, swipe, turn · zone '+n+' ('+ZONES[n-1]+')',(pairName(b,'sector_'+n+'_turn')||'Unbound')+' mode',
-      (P().zone_hold_ms??300)>0?'Rest a finger still until the zone menu opens, swipe '+ZONES[n-1]+', then turn the knob. Lifting sends nothing else.':'Swipe '+ZONES[n-1]+', keep the finger down, then turn the knob. Lifting sends nothing else.'),
-      h('div',{class:'sec'},h('h3',null,'Turn mode'),pairEditor('sector_'+n+'_turn',TURN_PICKS)),
-      swapRow(selT)];
-  } else if(selT==='center'){
-    out=[...panelHead('Center','Tap and double tap','Tap the middle of the screen. With a double tap bound, a single tap waits the tap window first.'),
-      h('div',{class:'sec'},h('h3',null,'Tap'),bindEditor('tap')),
-      h('div',{class:'sec'},h('h3',null,'Double tap'),bindEditor('double_tap')),
-      h('div',{class:'row'},h('button',{type:'button',class:'small',onclick:()=>{zonesOn=true;updZonesBtn();selectTarget('zones');}},'Tap window and numpad timing ›'))];
-  } else if(selT==='knob'){
-    out=[...panelHead('Knob','Turn, finger + turn, press','The rotary ring around the screen.'),
-      h('div',{class:'sec'},h('h3',null,'Turn (no finger on the screen)'),
-        chk('Autoscroll: each detent changes the scroll speed, tap or press to stop',p.knob_autoscroll!==false,v=>{p.knob_autoscroll=v;touch();}),
-        pairEditor('turn',null)),
-      h('div',{class:'sec'},h('h3',null,'Rest finger + turn'),pairEditor('touch_turn',TURN_PICKS)),
-      h('div',{class:'sec'},h('h3',null,'Press (click)'),bindEditor('click'))];
-  } else if(selT==='ring'){
-    const r=p.ring=p.ring||{mode:'scroll_v',sensitivity:1,inertia:2,direction:1,adaptive:true};
-    const sOut=h('span',{class:'mono'},(+r.sensitivity).toFixed(2));
-    const sens=h('input',{type:'range',min:0.25,max:4,step:0.05,value:r.sensitivity,'aria-label':'Ring sensitivity'});
-    sens.addEventListener('input',()=>{r.sensitivity=+sens.value;sOut.textContent=(+sens.value).toFixed(2);touch();});
-    const accV=r.adaptive===false?0:(r.accel??1), aTxt=v=>v>0?(+v).toFixed(2):'Off';
-    const aOut=h('span',{class:'mono'},aTxt(accV));
-    const accl=h('input',{type:'range',min:0,max:3,step:0.25,value:accV,'aria-label':'Ring acceleration'});
-    accl.addEventListener('input',()=>{const v=+accl.value;r.accel=v;r.adaptive=v>0;aOut.textContent=aTxt(v);touch();});
-    out=[...panelHead('Ring band','Ring scroll','Start a touch near the edge (outside the ring start radius) and slide around it.'),
-      h('div',{class:'sec'},
-        h('div',{class:'row'},lab('Mode',sel('Ring mode',[['scroll_v','Scroll vertical'],['scroll_h','Scroll horizontal'],['keys','Keys (ring left / right)'],['none','Off']],r.mode,v=>{r.mode=v;if(v==='keys'&&r.step_deg==null)r.step_deg=15;touch();renderPanel();}))),
-        h('div',{class:'row'},h('label',null,'Sensitivity',sens),sOut),
-        h('div',{class:'row'},h('label',{title:'Slow circling is always one notch per 10 degrees (at sensitivity 1); this sets how much faster spins speed up'},'Acceleration',accl),aOut),
-        h('div',{class:'row'},lab('Fling coast',sel('Ring fling coast',[['0','Off'],['1','Short'],['2','Medium'],['3','Long']],r.inertia,v=>{r.inertia=+v;touch();})),
-          lab('Direction',sel('Ring direction',[['1','Normal'],['-1','Reversed']],r.direction,v=>{r.direction=+v;touch();}))),
-        r.mode==='keys'?h('div',{class:'row'},lab('Step degrees',num('Ring step degrees',r.step_deg??15,1,90,1,v=>{r.step_deg=v;touch();}))):null),
-      r.mode==='keys'?h('div',{class:'sec'},h('h3',null,'Ring step left'),bindEditor('ring_l')):null,
-      r.mode==='keys'?h('div',{class:'sec'},h('h3',null,'Ring step right'),bindEditor('ring_r')):null];
-  }
+  pn.classList.toggle('full',!!sub);
+  if(selT==='zones') out=[panelTop('Classifier','Touch zones'),...zonesPanel().slice(2)];
+  else if(selT==='ring') out=ringPanel();
+  else if(isMode(selT)) out=sub?modePickerPanel(selT):modePanel(selT);
+  else out=actionPanel(selT);
   pn.replaceChildren(...out.filter(Boolean));
 }
 function swapRow(t){
-  const sw=/^swipe_/.test(t), list=sw?SWIPES.map(s=>[s[0],s[2]]):ZONES.map((z,i)=>['z'+(i+1),z+' zone']);
-  const opts=[['','Swap with…'],...list.filter(x=>x[0]!==t).map(([k,where])=>[k,where+': '+(sw?shortLabel(B()[k])||'unbound':pairName(B(),'sector_'+k[1]+'_turn')||'unbound')])];
+  const sw=isSwipe(t), list=sw?SWIPES.filter(s=>!swipeLocked(s[0])).map(s=>[s[0],s[2]]):ZONES.map((z,i)=>['z'+(i+1),'zone '+(i+1)+' ('+z+')']);
+  const opts=[['','Swap with…'],...list.filter(x=>x[0]!==t).map(([k,where])=>[k,where+': '+(sw?shortLabel(B()[k])||'unbound':modeInfo(k).name||'unbound')])];
   const s=sel('Swap this binding with another '+(sw?'swipe':'zone'),opts,'',()=>{});
-  return h('div',{class:'row'},lab('Swap',s),
+  return h('div',{class:'sec'},h('div',{class:'row'},lab('Swap',s),
     h('button',{type:'button',class:'small',onclick:()=>{if(s.value)swapTargets(t,s.value,true);}},'Swap'),
-    h('span',{class:'mut',style:'font-size:12.5px'},'or drag it onto another '+(sw?'swipe':'zone')+' on the dial'));
+    h('span',{class:'mut',style:'font-size:12.5px'},'or drag it onto another '+(sw?'swipe':'zone')+' on the dial')));
 }
 function updZonesBtn(){$('bZones').setAttribute('aria-pressed',zonesOn?'true':'false');}
+
+// ---------------------------------------------------------------- presets menu, export / import (Q3)
+function presetLabel(){return cfg.preset||'Custom';}
+function renderPresetUI(){
+  const ed=isEdited(),bt=$('bPreset');
+  put(bt,h('span',{class:'pk'},'Preset · '),presetLabel(),ed?h('span',{class:'ed'},'  (edited)'):null,' ▾');
+  bt.title='Preset: '+presetLabel()+(ed?' (edited)':'');
+}
+function renderPresetMenu(){
+  const m=$('pmenu'),ed=isEdited(),n=diffCount(cfg,presetCmp());
+  const item=(g,title,small,fn,o)=>h('button',Object.assign({type:'button',role:'menuitem',onclick:fn},o||{}),h('span',{class:'g'},g),h('b',null,title),
+    o&&o.tag?h('span',{class:'tag'},o.tag):h('span'),h('small',null,small));
+  m.replaceChildren(h('div',{class:'k'},'Presets'),
+    ...PRESETS.map(pr=>{const on=cfg.preset===pr.name;return item(on?'✓':'',pr.name,pr.sub,()=>choosePreset(pr),{'aria-current':on?'true':'false',tag:'shipped'});}),
+    h('hr'),
+    item('⇩','Export current as file…',presetFileName(),()=>{closeMenu();exportPreset();}),
+    item('⇧','Import preset file…','.json from a USB stick or email',()=>{closeMenu();$('fImport').click();}),
+    item('↺','Revert to '+presetLabel(),ed?'drop '+plural(n,'unsaved change'):'no changes to drop',()=>{closeMenu();revertPreset();},{disabled:!ed}));
+}
+function openMenu(){renderPresetMenu();$('pmenu').hidden=false;$('bPreset').setAttribute('aria-expanded','true');const f=$('pmenu').querySelector('button');if(f) f.focus();}
+function closeMenu(){if($('pmenu').hidden) return;$('pmenu').hidden=true;$('bPreset').setAttribute('aria-expanded','false');}
+function exportName(){const ed=isEdited(),base=(cfg.preset||'My setup').replace(/ edited$/,'');return ed?(base+' edited').slice(0,24):base.slice(0,24);}
+function presetFileName(){return 'radial-preset-'+(exportName().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'mine')+'.json';}
+function exportPreset(){
+  const name=exportName(),c=cleanConfig(cfg);c.preset=name;
+  const f={radial_preset:1,name,config:c};
+  if(userModes.length) f.library=clone(userModes);   // your library modes travel with the preset
+  download(JSON.stringify(f,null,2),presetFileName());
+  exportedClean=true;updateUI();
+  say('Exported '+presetFileName()+(userModes.length?' (with '+plural(userModes.length,'library mode')+')':'')+'.','ok');
+}
+function choosePreset(pr){
+  closeMenu();
+  if(isEdited()&&!exportedClean){
+    const n=diffCount(cfg,presetCmp());
+    $('dlgT').textContent='Switch to '+pr.name+'?';
+    $('dlgP').textContent='You have '+plural(n,'change')+' not exported. Live apply previews the new preset on the dial; it stays there only after Save to dial.';
+    pendingPreset=pr;$('dlg').showModal();$('dlgExp').focus();
+    return;
+  }
+  applyPreset(pr);
+}
+let pendingPreset=null;
+function applyPreset(pr){
+  loadConfig(presetOnto(pr.file.config,cfg),{keepSaved:true});
+  dirty=diffCount(cfg,savedSnap)>0;updateUI();scheduleLive();
+  say('Switched to '+pr.name+'.'+(conn?' Save to dial to keep it.':''),'ok');
+}
+function revertPreset(){
+  const snap=clone(cfg),name=presetLabel();
+  loadConfig(presetCmp(),{keepSaved:true,keepBase:true});
+  dirty=diffCount(cfg,savedSnap)>0;updateUI();scheduleLive();
+  toast('Reverted to '+name,snap);
+}
 
 // ---------------------------------------------------------------- More section
 function renderMore(){
   const p=P();
-  const f=(o,k,l,lo,hi,st,d)=>lab(l,num(l,o[k]??d,lo,hi,st||1,v=>{o[k]=v;touch();}));
+  const f=(o,k,l,lo,hi,st,d)=>lab(l,num(l,o[k]??d,lo,hi,st||1,v=>{o[k]=Math.round(v);touch();}));   // all whole-number settings
   const name=h('input',{type:'text','aria-label':'Profile name',value:p.name||'',maxlength:15,style:'width:9em'});
   name.addEventListener('input',()=>{p.name=name.value;touch();});
   const color=h('input',{type:'color','aria-label':'Profile color',value:HEX.test(p.color||'')?p.color:'#b6f23a'});
   color.addEventListener('input',()=>{p.color=color.value;touch();});
-  $('mDevice').replaceChildren(
+  put($('mDevice'),
     h('div',{class:'row'},lab('Host',sel('Host',[['win','Windows (primary = Ctrl)'],['mac','macOS (primary = Cmd)']],cfg.host,v=>{cfg.host=v;touch();renderPanel();}))),
     h('div',{class:'row'},f(cfg,'brightness','Screen brightness',1,100,1,80),f(cfg,'led_brightness','LED brightness',0,100,1,40)),
     h('div',{class:'row'},lab('Profile name',name),lab('Color',color)),
@@ -1346,7 +2156,7 @@ function renderMore(){
   const L=p.lighting||{}, fx=L.effect??'solid';
   const setL=(k,v)=>{(p.lighting=p.lighting||{})[k]=v;touch();};
   const colors=L.colors||Array(5).fill(p.color);
-  $('mLight').replaceChildren(
+  put($('mLight'),
     h('div',{class:'row'},lab('Effect',sel('Lighting effect',['solid','breathe','rainbow','chase','custom'],fx,v=>{
       setL('effect',v);if(v==='custom'&&!p.lighting.colors) p.lighting.colors=Array(5).fill(p.color);renderMore();})),
       lab('Speed',num('Lighting speed',L.speed??1,0.25,4,0.05,v=>setL('speed',v)))),
@@ -1364,21 +2174,40 @@ function renderOther(){
   const evs=Object.keys(b).filter(k=>!COVERED.has(k));
   const missing=ALL_EVENTS.filter(e=>!COVERED.has(e)&&!(e in b));
   const pick=sel('Event to bind',[['','Add a binding...'],...missing.map(e=>[e,e])],'',v=>{if(!v)return;b[v]=newAction('key');touch();renderOther();});
-  $('mOther').replaceChildren(
+  put($('mOther'),
     ...evs.map(ev=>h('div',null,h('div',{class:'ev'},ev),actionEditor(b[ev],n=>{b[ev]=n;touch();renderOther();},{}))),
     evs.length?null:h('div',{class:'mut',style:'font-size:13px'},'None.'),
     h('div',{class:'row'},pick));
 }
-function renderAll(){renderDial();renderPanel();renderMore();}
+function renderAll(){renderDial();renderPanel();renderMore();renderLib();}
 
 // ---------------------------------------------------------------- wiring
 document.body.append(h('datalist',{id:'keylist'},[...KEYSET].map(k=>h('option',{value:k}))));
 wireDial();
-document.querySelectorAll('[data-go]').forEach(bt=>bt.addEventListener('click',()=>selectTarget(bt.dataset.go,true)));
+document.querySelectorAll('[data-go]').forEach(bt=>bt.addEventListener('click',()=>selectTarget(bt.dataset.go,bt.dataset.go==='knob')));
+document.querySelectorAll('[data-layer]').forEach(bt=>bt.addEventListener('click',()=>setLayer(bt.dataset.layer)));
 $('bZones').addEventListener('click',()=>{
   zonesOn=!zonesOn;updZonesBtn();
-  if(zonesOn) selectTarget('zones'); else {if(selT==='zones') selT='center';renderDial();renderPanel();}
+  if(zonesOn) selectTarget('zones'); else {if(selT==='zones') selT=layer==='tap'?'center':'rest';renderDial();renderPanel();}
 });
+$('libQ').addEventListener('input',renderLib);
+$('placeCancel').onclick=stopPlacing;
+$('toastUndo').onclick=undo;
+$('sheetbg').onclick=closeSheet;
+$('bPreset').onclick=()=>$('pmenu').hidden?openMenu():closeMenu();
+document.addEventListener('click',e=>{if(!$('pmenu').hidden&&!e.target.closest('.pwrap')) closeMenu();});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  if(!$('pmenu').hidden){closeMenu();$('bPreset').focus();return;}
+  if(placing){stopPlacing();return;}
+  if(document.body.classList.contains('sheet')&&!$('dlg').open&&!(document.activeElement&&document.activeElement.closest('.rec'))) closeSheet();
+});
+$('dlgExp').onclick=()=>{const pr=pendingPreset;$('dlg').close();exportPreset();applyPreset(pr);};
+$('dlgGo').onclick=()=>{const pr=pendingPreset;$('dlg').close();applyPreset(pr);};
+$('dlgNo').onclick=()=>$('dlg').close();
+$('bExpPreset').onclick=exportPreset;
+$('bImpPreset').onclick=()=>$('fImport').click();
+$('bMenu').onclick=()=>{const o=$('top').classList.toggle('open');$('bMenu').setAttribute('aria-expanded',String(o));};
 $('bConnect').onclick=connect;$('bDisc').onclick=disconnect;$('bDemo').onclick=startDemo;
 $('bSave').onclick=save;$('bReload').onclick=()=>reloadFromDial(false);$('bReset').onclick=factoryReset;
 $('bExport').onclick=exportJson;$('bDfu').onclick=dfu;$('bFlash1').onclick=flashPrepare;$('bFlash2').onclick=flashWrite;loadFwInfo();
@@ -1389,8 +2218,10 @@ $('logClear').onclick=()=>$('log').replaceChildren();
 $('live').onchange=()=>{if($('live').checked&&dirty) scheduleLive();};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 renderAll();updateUI();
-say('serial' in navigator?'Editing the default swipe config. Connect to load and live-edit your dial, or try Demo.':
-  'This browser has no Web Serial. You can still edit and Export JSON; use desktop Chrome or Edge to talk to the dial.');
+say('serial' in navigator?'Editing the Plain HID preset. Connect to load and live-edit your dial, or try Demo.':
+  'This browser has no Web Serial. You can still edit and Export; use desktop Chrome or Edge to talk to the dial.');
 </script>
+<script src="drill.js"></script>
+<script src="cheatsheet.js"></script>
 </body>
 </html>

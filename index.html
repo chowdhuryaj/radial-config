@@ -63,6 +63,9 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 40px}
 .stage{display:grid;justify-items:center;gap:12px}
 svg.dial{width:100%;max-width:560px;aspect-ratio:1;display:block;user-select:none;-webkit-user-select:none;touch-action:none}
 .tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tools .trash{display:inline-flex;align-items:center;gap:5px}
+.dial.dragging~.tools .trash{border-color:var(--err);color:var(--err)}
+.tools .trash.drop,.dial.dragging~.tools .trash.drop{background:var(--err);border-color:var(--err);color:#fff}
 .tools button[aria-pressed=true]{background:var(--scr);color:var(--lime);border-color:var(--scr)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
@@ -170,6 +173,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
         <button type="button" data-go="knob">Knob</button>
         <button type="button" data-go="ring">Ring band</button>
         <button type="button" id="bZones" aria-pressed="false">Touch zones</button>
+        <button type="button" id="trash" class="trash" title="Drag a swipe or zone here to remove its mapping. Click right after to put it back." aria-label="Trash: drag a mapping here to remove it"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Remove</span></button>
       </div>
       <div class="legend" aria-hidden="true">
         <span><i style="background:var(--edit)"></i>Edit</span><span><i style="background:var(--nav)"></i>Navigate</span>
@@ -961,8 +965,27 @@ function swapTargets(a,b2,sel){
 }
 function targetName(t){const sw=SWIPES.find(s=>s[0]===t);return sw?sw[2]:ZONES[+t[1]-1]+' zone';}
 let drag=null, mv=null, noClick=false;   // drag: radius handle; mv: binding being dragged {from,x0,y0,on,ghost,over}
+// Trash: a swipe or zone dropped on it (or Delete on a focused one) loses its mapping; clicking the trash within
+// 10 s puts the last one back.
+let lastRemoved=null;
+function removeTarget(t){
+  const b=B(),keys=/^z\d$/.test(t)?['sector_'+t[1]+'_turn_l','sector_'+t[1]+'_turn_r']:[t];
+  if(keys.every(k=>b[k]===undefined||b[k].t==='none')){say(targetName(t)+' has no mapping to remove.');return;}
+  lastRemoved={t,at:Date.now(),v:keys.map(k=>[k,b[k]])};
+  for(const k of keys) delete b[k];
+  say('Removed '+targetName(t)+'. Click the trash can within 10 s to put it back.','ok');
+  touch();selectTarget(t,true);
+}
+function restoreRemoved(){
+  if(!lastRemoved||Date.now()-lastRemoved.at>10000){say('Drag a swipe or zone onto the trash can to remove its mapping.');return;}
+  const b=B();for(const [k,v] of lastRemoved.v) if(v!==undefined) b[k]=v;
+  say('Put back '+targetName(lastRemoved.t)+'.','ok');
+  const t=lastRemoved.t;lastRemoved=null;touch();selectTarget(t,true);
+}
 function dropTargetAt(e){
-  const el=document.elementFromPoint(e.clientX,e.clientY), g=el&&el.closest&&el.closest('#dial [data-t]');
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  if(el&&el.closest&&el.closest('#trash')) return 'trash';
+  const g=el&&el.closest&&el.closest('#dial [data-t]');
   const t=g&&g.getAttribute('data-t');return t&&swappable(mv.from,t)?t:null;
 }
 function endMove(e,drop){
@@ -971,12 +994,15 @@ function endMove(e,drop){
   noClick=true;   // the click that follows this pointerup is handled here (capture retargets it to the svg)
   if(!m.on){if(drop) selectTarget(m.from,false);return;}
   svg.classList.remove('dragging');
-  if(drop&&m.over) swapTargets(m.from,m.over,true);
+  $('trash').classList.remove('drop');
+  if(drop&&m.over==='trash') removeTarget(m.from);
+  else if(drop&&m.over) swapTargets(m.from,m.over,true);
   else{const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest&&el.closest('#dial [data-t]');
     if(drop&&g&&g.getAttribute('data-t')===m.from) selectTarget(m.from,false);else renderDial();}   // a sloppy tap still selects
 }
 function wireDial(){
   const svg=$('dial');
+  $('trash').addEventListener('click',restoreRemoved);
   svg.addEventListener('pointerdown',e=>{
     if(mv||drag) return;   // one pointer at a time
     noClick=false;
@@ -1002,7 +1028,8 @@ function wireDial(){
       const over=dropTargetAt(e);
       if(over!==mv.over){
         svg.querySelectorAll('.drop').forEach(n=>n.classList.remove('drop'));
-        mv.over=over;if(over){const n=svg.querySelector('[data-t="'+over+'"]');if(n) n.classList.add('drop');}
+        $('trash').classList.toggle('drop',over==='trash');
+        mv.over=over;if(over&&over!=='trash'){const n=svg.querySelector('[data-t="'+over+'"]');if(n) n.classList.add('drop');}
       }
       return;
     }
@@ -1019,6 +1046,7 @@ function wireDial(){
     if(e.key==='ArrowRight'||e.key==='ArrowDown') n=(i+1)%TARGETS.length;
     else if(e.key==='ArrowLeft'||e.key==='ArrowUp') n=(i-1+TARGETS.length)%TARGETS.length;
     else if(e.key==='Home') n=0; else if(e.key==='End') n=TARGETS.length-1;
+    else if((e.key==='Delete'||e.key==='Backspace')&&/^(swipe_|z\d$)/.test(TARGETS[i])){e.preventDefault();removeTarget(TARGETS[i]);return;}
     else if(e.key==='Enter'||e.key===' '){e.preventDefault();selectTarget(TARGETS[i],true);const f=$('panel').querySelector('select,input,button');if(f&&e.key==='Enter')f.focus();return;}
     if(n!=null){e.preventDefault();selectTarget(TARGETS[n],true);}
   });
@@ -1245,7 +1273,7 @@ function renderPanel(){
   const sw=SWIPES.find(s=>s[0]===selT);
   if(selT==='zones') out=zonesPanel();
   else if(sw){
-    out=[...panelHead('Swipe · '+sw[2],sw[1],'Start near the middle, swipe toward '+sw[2]+' and lift. Hold instead and turn the knob for that direction\'s zone mode.'),
+    out=[...panelHead('Swipe · '+sw[2],sw[1],'Start near the middle, swipe toward '+sw[2]+' and lift. Drag it onto the trash can to remove it.'),
       h('div',{class:'sec'},h('h3',null,'Action on lift'),bindEditor(sw[0])),
       swapRow(sw[0]),
       picksBlock(sw[0])];

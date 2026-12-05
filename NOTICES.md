@@ -1,7 +1,8 @@
 # Third-party notices
 
-RaDial uses the following third-party software and fonts. Each keeps its own licence; the RaDial page licence
-(LICENSE) does not change them. The RaDial firmware itself is private (see LICENSE, "Scope").
+RaDial uses the following third-party software and fonts. Each keeps its own licence. RaDial itself (firmware and
+config page) is private, all rights reserved (LICENSE).
+
 
 ## Shipped with the configuration page (public site)
 

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaDial editor</title>
 <!-- R5: this page talks to no server but the one it came from (fonts, firmware file); the dial is reached over USB only -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PjUw0e7ALEpkfjxDsElrgpcM704yhSn11hJpUL8GY1k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jR9dYb/Qy1/R+6WiKn/NbCd8989RClVBfccUSg8Zdos='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -795,7 +795,9 @@ const ALL_EVENTS=['turn_l','turn_r','press_turn_l','press_turn_r','touch_turn_l'
   'click_hold','hold','tap','double_tap','triple_tap','tap_hold','long_press',...SWIPES.map(s=>s[0]),'press_tap','touch_click',
   ...[1,2,3,4].flatMap(n=>['sector_'+n,'sector_'+n+'_double','sector_'+n+'_turn_l','sector_'+n+'_turn_r','sector_'+n+'_click']),'ring_l','ring_r'];
 
-const COL={edit:'#b6f23a',nav:'#62d0ff',media:'#ffb547',fn:'#c79bff',none:'#5d6455'};
+// category colours: the same design tokens as the dial (web/tokens.css, generated from design/tokens.json, R86)
+const TOKV=(n,d)=>{try{return getComputedStyle(document.documentElement).getPropertyValue('--rd-'+n).trim()||d;}catch(e){return d;}};
+const COL={edit:TOKV('cat-edit','#c6f432'),nav:TOKV('cat-nav','#62d0ff'),media:TOKV('cat-media','#ffa040'),fn:TOKV('cat-sys','#b98cff'),none:'#5d6455'};
 const K=(key,mods,label)=>{const a={t:'key'};if(mods)a.mods=mods;a.key=key;if(label)a.label=label;return a;};
 const PICKS=[
   ['Undo',K('Z',['primary'],'Undo')],
@@ -2383,7 +2385,7 @@ function tgAttrs(t,kind){
   return {class:'t '+kind+(s?' sel':'')+((placing||dnd&&dnd.on)&&dropOK(t)?' can':''),'data-t':t,tabindex:t===tabT?0:-1,role:'button','aria-pressed':s?'true':'false','aria-label':targetLabel(t)};
 }
 function renderDial(){
-  const svg=$('dial'), p=P(), b=B(), L='#b6f23a';
+  const svg=$('dial'), p=P(), b=B(), L=COL.edit;
   const focused=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#dial [data-t]');
   const focusT=focused?focused.getAttribute('data-t'):null;
   svg.textContent='';labelFloor(svg);
@@ -2406,7 +2408,7 @@ function renderDial(){
   // The band is still drawn as a target here: selecting it opens Ring scroll (slide around the rim, as on the dial's home screen).
   if(layer==='tap'){const rm=(p.ring&&p.ring.mode)||'none';
     svg.append(sv('g',tgAttrs('ring','z'),sv('path',{class:'sh',d:RING_D,'fill-rule':'evenodd'}),
-      txt(rm==='none'?'RING · OFF':rm==='keys'?'RING KEYS':'RING SCROLL',0,-100,7,rm==='none'?'#97a08c':'#ffb547',700,BODY,{'letter-spacing':1,class:'lbl'}),
+      txt(rm==='none'?'RING · OFF':rm==='keys'?'RING KEYS':'RING SCROLL',0,-100,7,rm==='none'?'#97a08c':COL.media,700,BODY,{'letter-spacing':1,class:'lbl'}),
       txt(rm==='none'?'ring scroll is off':'⟲  slide around the rim  ⟳',0,100,7,'#97a08c',500,BODY,{class:'lbl sm'})));}
   for(let i=0;i<4&&layer==='mode';i++){
     const n=i+1,a=i*90,t='z'+n,[x,y]=pt(a,103);   // content a bit outward: the chevron sits at the inner edge
@@ -2450,11 +2452,11 @@ function renderDial(){
   if(zonesOn){
     const sr=p.swipe_r??60, rr=p.ring_r??72;
     svg.append(sv('g',{'pointer-events':'none'},
-      sv('circle',{r:120,fill:'#62d0ff',opacity:.08}),sv('circle',{r:rr,fill:'#ffb547',opacity:.10}),sv('circle',{r:sr,fill:'#b6f23a',opacity:.10}),
-      sv('circle',{r:rr,fill:'none',stroke:'#ffb547','stroke-width':1}),sv('circle',{r:sr,fill:'none',stroke:'#b6f23a','stroke-width':1}),
+      sv('circle',{r:120,fill:COL.nav,opacity:.08}),sv('circle',{r:rr,fill:COL.media,opacity:.10}),sv('circle',{r:sr,fill:COL.edit,opacity:.10}),
+      sv('circle',{r:rr,fill:'none',stroke:COL.media,'stroke-width':1}),sv('circle',{r:sr,fill:'none',stroke:COL.edit,'stroke-width':1}),
       sv('circle',{r:p.arm_px??30,fill:'none',stroke:'#e9eee0','stroke-width':.8,'stroke-dasharray':'3 2'}),
       sv('circle',{r:p.cancel_px??15,fill:'none',stroke:'#ff8a80','stroke-width':.8,'stroke-dasharray':'2 2'})));
-    const hs=[['swipe_r',sr,135,'#b6f23a'],['ring_r',rr,45,'#ffb547'],['arm_px',p.arm_px??30,225,'#e9eee0'],['cancel_px',p.cancel_px??15,315,'#ff8a80']];
+    const hs=[['swipe_r',sr,135,COL.edit],['ring_r',rr,45,COL.media],['arm_px',p.arm_px??30,225,'#e9eee0'],['cancel_px',p.cancel_px??15,315,'#ff8a80']];
     for(const [k,rad,ang,col] of hs){
       const [x,y]=pt(ang,rad),[lx,ly]=pt(ang,rad+(ang===135||ang===45?-11:11));
       svg.append(sv('g',{class:'hd','data-h':k},
@@ -2476,7 +2478,7 @@ const mouseRingOn=()=>((P().ring&&P().ring.mode)||'none')!=='none';
 function renderMouseLayer(svg){
   const mv=mouseView(),ringOn=mouseRingOn();
   svg.append(sv('g',tgAttrs('m_ring','z'),sv('path',{class:'sh',d:RING_D,'fill-rule':'evenodd'}),
-    txt(ringOn?'RING SCROLL':'TRACKPAD · RING OFF',0,-100,7,ringOn?'#ffb547':'#62d0ff',700,BODY,{'letter-spacing':1,class:'lbl'}),
+    txt(ringOn?'RING SCROLL':'TRACKPAD · RING OFF',0,-100,7,ringOn?COL.media:COL.nav,700,BODY,{'letter-spacing':1,class:'lbl'}),
     txt(ringOn?'⟲  slide around the rim, as on home  ⟳':'ring scroll is off: the whole glass is the trackpad',0,100,7,'#97a08c',500,BODY,{class:'lbl sm'})));
   svg.append(sv('circle',{r:80,fill:'#0f120d',stroke:'#262b21','pointer-events':'none'}));
   for(const t of ['m_u','m_r','m_d','m_l']){
@@ -2489,7 +2491,7 @@ function renderMouseLayer(svg){
     svg.append(g);
   }
   svg.append(sv('g',tgAttrs('m_pad','c'),sv('circle',{class:'sh',r:22}),txt('PAD',0,-8,5.5,'#8a9380',700,BODY,{'letter-spacing':.8,class:'lbl'}),
-    txt('tap = click',0,1,5.2,'#62d0ff',600,BODY,{class:'lbl xs'}),txt('hold = right',0,9,5.2,'#62d0ff',600,BODY,{class:'lbl xs'})));
+    txt('tap = click',0,1,5.2,COL.nav,600,BODY,{class:'lbl xs'}),txt('hold = right',0,9,5.2,COL.nav,600,BODY,{class:'lbl xs'})));
   // the dial's mouse screen: small mouse icon at 12 o'clock
   if(ICONS.mouse) svg.append(iconG('mouse',0,-128,9,'#5f6857'));
 }
@@ -2533,7 +2535,7 @@ function renderUnder(){
 function dialMarks(svg){
   // P16 heat ring: last drill accuracy per wedge / zone, red (< 90%) to lime (98%+)
   if(window.Drill&&Drill.heatMarks) for(const m of Drill.heatMarks()){
-    const col=m.acc>=.98?'#b6f23a':m.acc>=.9?'#ffb547':'#ff5a4f';
+    const col=m.acc>=.98?COL.edit:m.acc>=.9?COL.media:'#ff5a4f';
     svg.append(sv('path',{d:ann(150,157,m.ang-m.w/2,m.ang+m.w/2),fill:col,'pointer-events':'none',class:'heat'},sv('title',null,Math.round(m.acc*100)+'% right')));
   }
   if(!window.Problems) return;
@@ -4868,7 +4870,7 @@ window.radialCheatSheet={open,close,keyText};
   const MOVE = 12, DECIDE = 12;   // home: TAP_MOVE_PX (a tap / zone menu rest moves less), ring/swipe decision travel (px)
   const M_STILL = 3, M_SLOP = 6, M_DRAG_MS = 200, RIM = 12;   // mouse mode: MOVE_PX before swipe_ms, HOLD_SLOP_PX after
   const M_TAP_MS = 180, M_TAP_SLOP = 8, M_DRAG_NEAR = 25;   // Mouse::TAP_MS / TAP_SLOP_PX (a short rolled tap clicks), DRAG_NEAR_PX
-  const LIME = '#b6f23a', AMB = '#ffb547', RED = '#ff8a80';
+  const LIME = COL.edit, AMB = COL.media, RED = '#ff8a80';
 
   const isMouse = () => layer === 'mouse';
   function prm() {

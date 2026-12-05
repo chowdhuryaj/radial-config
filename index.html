@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaDial editor</title>
 <!-- R5: this page talks to no server but the one it came from (fonts, firmware file); the dial is reached over USB only -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TtJMztUWy+/DpAAIAuUUAEnZKOgKAptHdbK68IBr1tw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PjUw0e7ALEpkfjxDsElrgpcM704yhSn11hJpUL8GY1k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -1554,7 +1554,8 @@ function callEv(obj,ev,plainOk,ms){
 // The picker shows only Espressif USB devices (vendor 0x303a; the dial's product id has changed before, so no product
 // filter, C-final 33), a granted dial reconnects with no prompt on load and after a replug, and a failed connect runs
 // six checks with one fix each (Maintenance › Connection check).
-const DIAL_VENDOR=0x303a, ROM_PID=0x1001;   // 0x1001 = the chip's own USB-Serial/JTAG: the dial is in update mode
+const DIAL_VENDOR=0x303a, ROM_PID=0x1001;   // 0x1001 = the chip's own USB-Serial/JTAG. The running dial AND its update loader both
+// use it (same VID/PID, only the product name differs), so the PID alone never means "update mode": no hello answer does.
 let hello={}, connFail=null /* {step, error} of the last failed connect */, autoTried=false;
 // 'dftc-0.30.0' -> 30000; demo and unknown builds count as current
 function fwNum(v){const m=/^dftc-(\d+)\.(\d+)(?:\.(\d+))?/.exec(v||'');return m?(+m[1]*1000+ +m[2])*100+(+m[3]||0):Infinity;}
@@ -1593,7 +1594,6 @@ async function connect(silentPort,tries){
     }
   }
   const info=p.getInfo();
-  if(info.usbProductId===ROM_PID){connFail={step:'update'};if(!silentPort) say('That port is the dial in update mode (blank screen). Finish the update in Maintenance › Firmware, or unplug and replug the dial.','err');updateUI();return;}
   try{await p.open({baudRate:115200});}
   catch(e){
     connFail={step:'busy',error:e.message};
@@ -1609,8 +1609,14 @@ async function connect(silentPort,tries){
   try{
     hello=await call({cmd:'hello'},3000);fw=hello.fw||'?';inputTo=hello.target||'';
   }catch(e){
-    connFail={step:'answer',error:e.message};
-    say('The port opened but the dial did not answer. Unplug and replug it; if it keeps happening see Maintenance › Connection check.','err');
+    if(info.usbProductId===ROM_PID&&Date.now()-dfuAt<120000){   // we sent dfu a moment ago: this is the update loader
+      connFail={step:'update'};
+      say('That port is the dial in update mode (blank screen). Finish the update in Maintenance › Firmware, or unplug and replug the dial.','err');
+    }else{
+      connFail={step:'answer',error:e.message};
+      say('The port opened but the dial did not answer. Unplug and replug it (a blank screen means it is in update mode); if it keeps happening see Maintenance › Connection check.','err');
+    }
+
     try{await reader.cancel();}catch(_){}
     return;
   }
@@ -1641,12 +1647,12 @@ if('serial' in navigator){
   navigator.serial.addEventListener('disconnect',()=>{if(Date.now()-dfuAt>5000&&conn==='serial') say('USB device unplugged. It reconnects by itself when you plug it back in.','err');});
   navigator.serial.addEventListener('connect',e=>{   // replug of a dial this page may use: reconnect with no prompt
     const p=e.target,i=p&&p.getInfo?p.getInfo():{};
-    if(conn!=='serial'&&!flashing&&i.usbVendorId===DIAL_VENDOR&&i.usbProductId!==ROM_PID) setTimeout(()=>connect(p),600);
+    if(conn!=='serial'&&!flashing&&i.usbVendorId===DIAL_VENDOR&&Date.now()-dfuAt>15000) setTimeout(()=>connect(p),600);
   });
 }
 async function autoConnect(){
   if(autoTried) return;autoTried=true;
-  try{const ps=(await dialPorts()).filter(p=>p.getInfo().usbProductId!==ROM_PID);if(ps.length===1&&!conn) await connect(ps[0]);}catch(e){}
+  try{const ps=await dialPorts();if(ps.length===1&&!conn&&!flashing&&Date.now()-dfuAt>15000) await connect(ps[0]);}catch(e){}
 }
 
 // ---------------------------------------------------------------- the one connection control (P15)
@@ -1679,7 +1685,7 @@ async function diagnose(){
   if(connFail&&connFail.step==='policy') policy=false;
   add(policy,'Allowed by your organisation','Your IT policy blocks USB serial for this site. Ask IT to allow it for this page (Chrome policy SerialAllowAllPortsForUrls or SerialAskForUrls); the IT sheet (Device tab) explains what the dial is.');
   let ports=[];try{ports=await dialPorts();}catch(e){}
-  const rom=ports.some(p=>p.getInfo().usbProductId===ROM_PID)||(connFail&&connFail.step==='update');
+  const rom=!!(connFail&&connFail.step==='update');   // PID 0x1001 is also the running dial: only a silent port after dfu counts
   add(!(connFail&&connFail.step==='busy'),'Port free','Another program holds the dial\'s port: the AHK link (tray menu: Release dial port), a serial monitor or a second tab of this page. Close it, then Connect.');
   add(!(connFail&&connFail.step==='answer'),'Dial answers','The port opened but nothing answered. Unplug the dial, wait 3 s, plug it in, then Connect. If it still does not answer, update the firmware (Maintenance › Firmware, step "Dial not showing up?").');
   add(!rom,'Not stuck in update mode','The dial is in update mode (blank screen). Finish the update in Maintenance › Firmware, or unplug and replug it to start normally.');

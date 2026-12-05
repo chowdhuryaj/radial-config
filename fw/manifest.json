@@ -1,1 +1,1 @@
-{"version":"dftc-0.20.2","commit":"77b82a9","branch":"radial-swipe","built":"2026-12-04T21:33Z","size":1210400,"sha256":"6d7de5b024f03bf533e47e21dc068422e9cd29f00791f92cccb43db7a4c5a5ba"}
+{"version":"dftc-0.30.0","commit":"e7d4f6b","branch":"v0.30","built":"2026-12-05T02:50Z","size":1351824,"sha256":"17ab43a69c9dc3375e2d7a848e8607af44213fbd2b6d3b2c1311b000a9c4853e","prev":{"version":"dftc-0.20.2","file":"radial-prev.bin","size":1210400,"sha256":"6d7de5b024f03bf533e47e21dc068422e9cd29f00791f92cccb43db7a4c5a5ba"}}

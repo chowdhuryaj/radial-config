@@ -4,7 +4,7 @@
 // LIMITS.bytes / set_max: AJ 2026-12-05 raised the config cap to 32 KB (contract 4.4 said 16 000 / 16 384; lane F
 // raises MAXLINE on the dial to match). The page blocks a Save over `bytes` and the set line may be `set_max` long.
 window.RADIAL_SCHEMA_040 = {
-  fw: 'dftc-0.40.0',
+  fw: 'dftc-0.40.1',
   LIMITS: {screens: 16, slots: 12, pages: 8, ways: [4, 8], stack: 4, recent: 8, id_max: 12, title_max: 12, name_max: 24,
            bytes: 32000, set_max: 32768},
   // key: [default, min, max, step]

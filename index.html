@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaDial editor</title>
 <!-- R5: this page talks to no server but the one it came from (fonts, firmware file); the dial is reached over USB only -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hfjeRxNszf5TEAu50SGXuDvo6A7UrKdUUO7W/LJaoYM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jhUSbURamF4OQl381r0edJGY+4N7a9iO15Tz0mstZkE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -1860,7 +1860,7 @@ window.Banners={
     else delete L.fallback;
   },
 };
-const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.40.1';
+const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.40.2';
 // 0.30 settings a 0.20 dial would ignore (R61 banner count)
 function settings030(c){
   const out=[];

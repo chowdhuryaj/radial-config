@@ -2,7 +2,7 @@
 // Feel panel, quick-settings row editor, inspector and validator. tools/check_factory.py checks READ and QUICK_ROWS
 // against src/engine/settings.cpp, so the names cannot drift from the firmware.
 window.RADIAL_SCHEMA_030 = {
-  fw: 'dftc-0.40.1',
+  fw: 'dftc-0.40.2',
   // Gesture-reading switches: config "read":{"<key>":true}. All default false (AJ Q16). Feel panel, "Reading changes".
   READ: [
     {key: 'lift_trim', item: 'R23', text: 'Ignore the finger roll at lift-off'},

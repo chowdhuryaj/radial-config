@@ -145,9 +145,25 @@
     zone: n => { try { return typeof modeInfo === 'function' ? modeInfo('z' + n) : null; } catch (e) { return null; } },
   };
   const bound = a => !!(a && a.t && a.t !== 'none');
+  // 0.40 deck (contract 12.2, risk 9): a config without 0.30 bindings shows the Home page's ring buttons; slot j of n
+  // sits at the nearest of the 8 directions (arm.dir is the slot, which is the direction on an 8-button Home)
+  function deckHome() {
+    try {
+      const d = typeof cfg !== 'undefined' && cfg && cfg.deck;
+      if (!d || !Array.isArray(d.screens) || !Array.isArray(d.pages)) return null;
+      const h = d.screens.find(x => x && x.id === d.pages[0]);
+      return h && Array.isArray(h.items) ? h : null;
+    } catch (e) { return null; }
+  }
   function layoutNow() {
     const b = pg.bind();
     const one = a => bound(a) ? { name: pg.label(a), keys: pg.keys(a), cat: pg.cat(a) } : null;
+    const h = DIRS.some(ev => bound(b[ev])) ? null : deckHome();
+    if (h) {
+      const sw = DIRS.map(() => null), n = h.items.length;
+      h.items.forEach((a, j) => { const k = Math.round(j * 8 / n) % 8; if (!sw[k] && bound(a)) sw[k] = one(a); });
+      return { swipes: sw, zones: [null, null, null, null], tap: one(h.center && h.center.tap) };
+    }
     return {
       swipes: DIRS.map(ev => one(b[ev])),
       zones: [1, 2, 3, 4].map(n => {

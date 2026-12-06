@@ -82,6 +82,11 @@
     if (EV_WORDS[ev]) return EV_WORDS[ev];
     let m = /^sector_(\d)_(turn_l|turn_r|click)$/.exec(ev);
     if (m) return 'zone ' + ZONE_WORD[m[1] - 1] + ' ' + { turn_l: 'turn left', turn_r: 'turn right', click: 'click' }[m[2]];
+    m = /^([a-z0-9_]+)\.(\d+|tap|dbl|hold|r\d)(?:\.(l|r|click))?$/.exec(ev);   // 0.40 deck slot
+    if (m && !/^mouse$/.test(m[1])) {
+      const sl = /^\d+$/.test(m[2]) ? 'button ' + (+m[2] + 1) : /^r\d$/.test(m[2]) ? 'hold way ' + (+m[2][1] + 1) : { tap: 'centre tap', dbl: 'centre double', hold: 'centre hold' }[m[2]];
+      return m[1] + ' ' + sl + (m[3] ? ' ' + { l: 'turn left', r: 'turn right', click: 'click' }[m[3]] : '');
+    }
     m = /^mouse\.(.*)$/.exec(ev);
     if (m) return 'mouse mode ' + evWords(m[1]);
     return ev.replace(/_/g, ' ');
@@ -107,6 +112,20 @@
       if (nm && !r.names.includes(nm)) r.names.push(nm);
     };
     if (p && p.bind) for (const [ev, a] of Object.entries(p.bind)) add(ev, a);
+    // 0.40 deck: every button (ring / pad items, centre tap / double / hold, radial ways, knob button parts), named
+    // "<screen>.<slot>" as the live stream names them (contract 12.2)
+    const dk = cfg && cfg.deck, ob = x => x && typeof x === 'object' && !Array.isArray(x);
+    const btn = (ev, b) => {
+      if (!ob(b)) return;
+      if (b.t === 'knob') { for (const k of ['l', 'r', 'click']) if (ob(b[k])) add(ev + '.' + k, Object.assign({ label: b.label }, b[k])); return; }
+      if (b.t === 'radial') { (Array.isArray(b.items) ? b.items : []).forEach((w, i) => btn(ev.replace(/hold$/, 'r' + i), w)); return; }
+      add(ev, b);
+    };
+    if (ob(dk) && Array.isArray(dk.screens)) for (const sc of dk.screens) {
+      if (!ob(sc)) continue;
+      (Array.isArray(sc.items) ? sc.items : []).forEach((b, i) => btn(sc.id + '.' + i, b));
+      if (ob(sc.center)) for (const k of ['tap', 'dbl', 'hold']) btn(sc.id + '.' + k, sc.center[k]);
+    }
     const mb = cfg && cfg.mouse && cfg.mouse.bind;
     if (mb) for (const [ev, a] of Object.entries(mb)) add('mouse.' + ev, a);
     const order = c => { const pc = parseChord(c); return pc ? FKEYS.indexOf(pc.key) * 16 + pc.mods.length : 999; };

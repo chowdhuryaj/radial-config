@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaDial editor</title>
 <!-- R5: this page talks to no server but the one it came from (fonts, firmware file); the dial is reached over USB only -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jhUSbURamF4OQl381r0edJGY+4N7a9iO15Tz0mstZkE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Vf5zN3QYQCUopaeKGjXnybhu8XqqLYH3HJOVerWDRlE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -2012,7 +2012,7 @@ async function connect(silentPort,tries){
   if(fromDemo){stopDemoTimer();$('mon').checked=false;}   // leaving demo: the dial's config replaces the demo copy below
   port=p;conn='serial';connFail=null;late=[];readLoop(p);updateUI();say('Connected, reading config...');
   try{
-    hello=await call({cmd:'hello'},3000);fw=hello.fw||'?';inputTo=hello.target||'';
+    hello=await call({cmd:'hello'},3000);fw=hello.fw||'?';inputTo=hello.target||'';if(hello.fw&&window.fwSetBoard) fwSetBoard(hello.board||'cp128');
   }catch(e){
     if(info.usbProductId===ROM_PID&&Date.now()-dfuAt<120000){   // we sent dfu a moment ago: this is the update loader
       connFail={step:'update'};
@@ -2363,10 +2363,21 @@ async function ledTest(i){
 // dial restarts and reconnects, and the page confirms the version. The previous firmware stays one click away when the
 // manifest names it.
 let fwMan=null, flashing=false;
+// 0.41: two dials, two images. fw/ = CrowPanel 1.28" (cp128), fw/cp21/ = CrowPanel 2.1" (cp21). The board comes from the
+// dial's hello ("board"; a hello without it is a 1.28 on older firmware), else the last one seen, else the picker.
+let fwBoard=(()=>{try{return localStorage.getItem('radial.board')||'cp128';}catch(e){return 'cp128';}})();
+const FW_BOARDS={cp128:'1.28" dial',cp21:'2.1" dial'};
+const fwBase=()=>fwBoard==='cp21'?'fw/cp21/':'fw/';
+function fwSetBoard(b){
+  if(!FW_BOARDS[b]||b===fwBoard) return;
+  fwBoard=b;try{localStorage.setItem('radial.board',b);}catch(e){}
+  fwMan=null;FW.pick=null;loadFwInfo();
+}
+const fwBoardKnown=()=>conn==='serial'&&!!hello.fw;   // a connected dial said which board it is
 const FW={step:0,msg:'',err:'',prog:0,checks:[],target:null,backup:false,pick:null /* {file, man}: the previous firmware */};
 const FW_STEPS=['Back up','Update mode','Pick port','Flashing','Done'];
 async function loadFwInfo(){
-  try{const r=await fetch('fw/manifest.json',{cache:'no-store'});if(!r.ok) throw new Error('HTTP '+r.status);fwMan=await r.json();}
+  try{const r=await fetch(fwBase()+'manifest.json',{cache:'no-store'});if(!r.ok) throw new Error('HTTP '+r.status);fwMan=await r.json();}
   catch(e){fwMan=null;}
   if(window.Fw) Fw.render();
 }
@@ -2419,7 +2430,9 @@ async function fwUpdateMode(){
 async function fwFlash(fileUrl,man){
   if(!fileUrl&&FW.pick){fileUrl=FW.pick.file;man=FW.pick.man;}   // the steps run for the previous firmware (Install it)
   man=man||fwMan;
-  if(!man){FW.err='No firmware is published next to this page (fw/manifest.json did not load).';Fw.render();return;}
+  if(!man){FW.err='No firmware is published next to this page for the '+FW_BOARDS[fwBoard]+' ('+fwBase()+'manifest.json did not load).';Fw.render();return;}
+  // 0.41: never write one board's image on the other
+  if((man.board||'cp128')!==fwBoard||(fwBoardKnown()&&(hello.board||'cp128')!==fwBoard)){FW.err='Nothing was changed: that firmware is for the '+(FW_BOARDS[man.board||'cp128']||man.board)+', not this '+FW_BOARDS[fwBoard]+'.';Fw.render();return;}
   FW.err='';
   let p, transport=null;
   try{p=await navigator.serial.requestPort({filters:[{usbVendorId:DIAL_VENDOR}]});}
@@ -2429,7 +2442,7 @@ async function fwFlash(fileUrl,man){
   let wrote=false;
   try{
     FW.msg='Downloading '+fwVer(man.version)+'...';Fw.render();
-    const res=await fetch((fileUrl||'fw/radial.bin')+'?'+String(man.sha256).slice(0,12),{cache:'no-store'});
+    const res=await fetch((fileUrl||fwBase()+'radial.bin')+'?'+String(man.sha256).slice(0,12),{cache:'no-store'});
     if(!res.ok) throw new Error('the download failed (HTTP '+res.status+')');
     const img=new Uint8Array(await res.arrayBuffer());
     const sum=await sha256hex(img);
@@ -2485,7 +2498,7 @@ async function fwFlash(fileUrl,man){
 // 0.30 review P6: going back runs the same steps (back up first); without a connected dial there is nothing to back up
 function fwInstallPrev(){
   const pv=fwMan&&fwMan.prev;if(!pv||!pv.file) return;
-  const pick={file:'fw/'+pv.file,man:pv};
+  const pick={file:fwBase()+pv.file,man:Object.assign({board:fwMan.board},pv)};
   if(conn==='serial'){FW.pick=pick;FW.step=0;FW.err='';FW.msg='';FW.checks=[];Fw.render();return;}
   if(!confirm('Install the previous firmware '+fwVer(pv.version)+'? The dial is not connected, so its config cannot be backed up first (Export it from the Layout tab when you can). Put the dial in update mode first (the boot button).')) return;
   FW.pick=pick;fwFlash();
@@ -2501,8 +2514,10 @@ window.Fw={
     const active=FW.step>0||flashing||!!FW.pick;
     const upToDate=fwMan&&cur&&!fwIsNewer()&&!active;
     const steps=h('ol',{class:'stepper','aria-label':'Update steps'},FW_STEPS.map((t,i)=>h('li',{class:i<FW.step||(i===4&&done)?'done':i===FW.step&&active?'now':''},t)));
+    const boardPick=h('p',{class:'small'},'Which dial: ',h('select',{'aria-label':'Which dial',disabled:fwBoardKnown()||flashing||FW.step>0,onchange:e=>fwSetBoard(e.target.value)},
+      Object.keys(FW_BOARDS).map(k=>h('option',{value:k,selected:k===fwBoard},FW_BOARDS[k]))),fwBoardKnown()?h('span',{class:'mut'},' (the connected dial said so)'):null);
     const recovery=h('details',{class:'adv'},h('summary',null,'Dial not showing up?'),
-      h('ol',{class:'mlist'},h('li',null,'Unplug the dial.'),h('li',null,'Push a toothpick into the left hole on the bottom and keep the boot button pressed.'),
+      h('ol',{class:'mlist'},h('li',null,'Unplug the dial.'),h('li',null,fwBoard==='cp21'?'Keep the BOOT button on the back pressed.':'Push a toothpick into the left hole on the bottom and keep the boot button pressed.'),
         h('li',null,'Plug the dial back in, then let go. The screen stays blank: it is in update mode.'),
         h('li',null,'Press Choose port and pick the port named USB JTAG or ESP32-S3.')),
       h('button',{type:'button',disabled:!fwMan||flashing,onclick:()=>fwFlash()},'Choose port'));
@@ -2522,7 +2537,7 @@ window.Fw={
       h('button',{type:'button',onclick:()=>{FW.step=0;FW.checks=[];FW.msg='';FW.pick=null;Fw.render();}},'Close')];
     const prev=fwMan&&fwMan.prev&&fwMan.prev.file?h('p',{class:'small mut'},'Previous firmware: '+fwVer(fwMan.prev.version)+' ',
       h('button',{type:'button',class:'small',disabled:flashing||FW.step>0,onclick:fwInstallPrev},'Install it')):null;
-    put(box,h('p',{class:'mut small'},head),fwIsNewer()||active?steps:null,body,FW.msg&&FW.step<3&&FW.step>0?h('p',{class:'mut small'},FW.msg):null,
+    put(box,boardPick,h('p',{class:'mut small'},head),fwIsNewer()||active?steps:null,body,FW.msg&&FW.step<3&&FW.step>0?h('p',{class:'mut small'},FW.msg):null,
       FW.err?h('p',{class:'err-inline',role:'alert'},FW.err):null,recovery,prev);
   },
   renderProg(){const p=$('fwProg');if(p) p.value=FW.prog;},

@@ -35,3 +35,10 @@ at the versions `platformio.ini` pins.
 |---|---|---|
 | Unity (ThrowTheSwitch.org) | host test runner | MIT |
 | playwright-core (Microsoft) | page robot and overlay tests (`test/page/`, `tools/ahk/`), installed by npm, not shipped | Apache License 2.0 |
+
+## ST7701S panel register sequence (src/hw21.cpp)
+
+The 2.1" dial's ST7701S register values are the "type 5" init sequence from Arduino_GFX
+(https://github.com/moononournation/Arduino_GFX, `st7701_type5_init_operations`), which Elecrow's
+CrowPanel 2.1" examples use. Arduino_GFX is released under the BSD license. Pin map, timings and the
+expander bring-up order follow Elecrow's CrowPanel 2.1" wiki, schematic and RotaryScreen_2_1.ino.

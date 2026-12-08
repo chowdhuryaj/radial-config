@@ -4,12 +4,13 @@
 // LIMITS.bytes / set_max: AJ 2026-12-05 raised the config cap to 32 KB (contract 4.4 said 16 000 / 16 384; lane F
 // raises MAXLINE on the dial to match). The page blocks a Save over `bytes` and the set line may be `set_max` long.
 window.RADIAL_SCHEMA_040 = {
-  fw: 'dftc-0.41.0',
+  fw: 'dftc-0.41.1',
   LIMITS: {screens: 16, slots: 12, pages: 8, ways: [4, 8], stack: 4, recent: 8, id_max: 12, title_max: 12, name_max: 24,
            bytes: 32000, set_max: 32768},
   // key: [default, min, max, step]
   TIMING: {hold_ms: [350, 200, 1000, 10], dbl_ms: [200, 100, 500, 10], rep_delay_ms: [400, 150, 1500, 10],
-           rep_ms: [90, 30, 500, 5], flick_mm: [6, 3, 15, 0.5], flick_ms: [260, 100, 600, 10]},
+           rep_ms: [90, 30, 500, 5], flick_mm: [6, 3, 15, 0.5], flick_ms: [260, 100, 600, 10],
+           ring_mm: [5, 2, 9, 0.5], ring_deg: [11.5, 5, 30, 0.5]},
   // geometry per panel: px across, mm across, then radii in px (deck.h DeckGeo, same order of meaning)
   GEO: {
     240: {px: 240, mm: 32.5, R: 120, rim: 106, rim_land: 96, rc: 40, rr: 82, rb: 22, ic: 24, fs: 0, big: 48, ring_max: 8},

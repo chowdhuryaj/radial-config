@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaDial editor</title>
 <!-- R5: this page talks to no server but the one it came from (fonts, firmware file); the dial is reached over USB only -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-21EAU4HzDTYxIMk4VKjDH9cDocTqEW9Yh5cNYFeFovw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ETypzXU34DXoiioGGHGJQkrAyQfzoEMwH6uJAM/90Ck='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -1261,7 +1261,7 @@ function validateStrict(c){
 const S40=(typeof window!=='undefined'&&window.RADIAL_SCHEMA_040)||{};
 const D40={
   LIM:S40.LIMITS||{screens:16,slots:12,pages:8,ways:[4,8],stack:4,recent:8,id_max:12,title_max:12,name_max:24,bytes:32000,set_max:32768},
-  TIMING:S40.TIMING||{hold_ms:[350,200,1000,10],dbl_ms:[200,100,500,10],rep_delay_ms:[400,150,1500,10],rep_ms:[90,30,500,5],flick_mm:[6,3,15,0.5],flick_ms:[260,100,600,10]},
+  TIMING:Object.assign({hold_ms:[350,200,1000,10],dbl_ms:[200,100,500,10],rep_delay_ms:[400,150,1500,10],rep_ms:[90,30,500,5],flick_mm:[6,3,15,0.5],flick_ms:[260,100,600,10],ring_mm:[5,2,9,0.5],ring_deg:[11.5,5,30,0.5]},S40.TIMING||{}),   // 0.41: an older cached schema040.js lacks the ring keys
   RESERVED:S40.RESERVED_IDS||['quick','recent'],
 };
 const DECK_ONLY=['page','folder','knob','back'];
@@ -1328,7 +1328,8 @@ function vDeck(d,E){
     if(!isObj(d.timing)) g('deck timing must be an object');
     else for(const [k,[,lo,hi]] of Object.entries(D40.TIMING)){
       const v=d.timing[k];
-      if(has(d.timing,k)&&!(k==='flick_mm'?isNum(v,lo,hi)&&Number.isInteger(v*2):isInt(v,lo,hi))) g('Timing '+k.replace(/_/g,' ')+' must be '+(k==='flick_mm'?'':'a whole number ')+lo+' to '+hi+(k==='flick_mm'?' in steps of 0.5':''));
+      const half=k==='flick_mm'||k==='ring_mm'||k==='ring_deg';   // 0.5-step decimals; the rest whole numbers
+      if(has(d.timing,k)&&!(half?isNum(v,lo,hi)&&Number.isInteger(v*2):isInt(v,lo,hi))) g('Timing '+k.replace(/_/g,' ')+' must be '+(half?'':'a whole number ')+lo+' to '+hi+(half?' in steps of 0.5':''));
     }
   }
   if(has(d,'migrated')){   // the "moved from 0.30" note (contract 6.13): from text <= 24 bytes, dropped 0-1000
@@ -1884,7 +1885,7 @@ window.Banners={
     else delete L.fallback;
   },
 };
-const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.41.0';
+const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.41.1';
 // 0.30 settings a 0.20 dial would ignore (R61 banner count)
 function settings030(c){
   const out=[];
@@ -3359,7 +3360,7 @@ window.Try=(function(){
     if(g.dead){draw();return;}
     if(isPad(s)){g.type='pad';padEval(p,s);}
     else if(r<q.rc){g.type='center';const c=isObj(s.center)?s.center:{};if(bound(c.hold)){g.ht=setTimeout(holdFire,T().hold_ms);holdAnim();}}
-    else{g.type='slice';g.rim=r>=q.rim_land;const n=items(s).length;g.pv=n?sliceAt(p.x,p.y,n):null;g.a=Math.atan2(p.y,p.x);g.acc=0;g.st=setTimeout(draw,SETTLE_MS+5);}
+    else{g.type='slice';g.rim=r>=q.rim_land;g.zone=r>=q.R-Math.round(T().ring_mm*U());const n=items(s).length;g.pv=n?sliceAt(p.x,p.y,n):null;g.a=Math.atan2(p.y,p.x);g.acc=0;g.st=setTimeout(draw,SETTLE_MS+5);}
     draw();
   }
   function holdAnim(){if(!g||g.type!=='center'||g.held||g.moved||g.done) return;g.holdP=Math.min(1,(now()-g.t0)/T().hold_ms);draw();if(g.holdP<1) requestAnimationFrame(holdAnim);}
@@ -3417,8 +3418,8 @@ window.Try=(function(){
     }
     if(g.type==='center'&&!g.held){if(d>MM.center_move*u){g.moved=true;clearTimeout(g.ht);g.holdP=null;}draw();return;}
     if(g.type==='slice'){
-      if(g.rim&&s.ring_scroll!==false){let a=Math.atan2(p.y,p.x),da=a-g.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;g.acc+=da;g.a=a;
-        if(Math.abs(g.acc)>SROT&&r>q.rim-MM.scroll_min_r*u){g.type='scroll';g.dir=Math.sign(g.acc);g.last=now();g.vel=0;g.sacc=0;}}
+      if(g.zone&&s.ring_scroll!==false){let a=Math.atan2(p.y,p.x),da=a-g.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;g.acc+=da;g.a=a;
+        if(Math.abs(g.acc)>T().ring_deg*Math.PI/180&&r>q.rim-MM.scroll_min_r*u){g.type='scroll';g.dir=Math.sign(g.acc);g.last=now();g.vel=0;g.sacc=0;}}
       if(g.type==='slice'){const n=items(s).length;g.pv=r<q.rc||!n?null:sliceAt(p.x,p.y,n);}
       draw();return;
     }
@@ -4428,7 +4429,7 @@ function deckPanel(){
   const nin=h('input',{type:'text',maxlength:L.name_max,value:d.name||'','aria-label':'Deck name (max '+L.name_max+' characters)'});
   nin.addEventListener('input',()=>{Hist.next('Deck name');d.name=nin.value.slice(0,L.name_max);touch();});
   const mig=isObj(d.migrated)?d.migrated:null;
-  const set=k=>v=>{const [,lo,hi,st]=D40.TIMING[k];v=Math.max(lo,Math.min(hi,Math.round(v/st)*st));v=k==='flick_mm'?+v.toFixed(1):v;
+  const set=k=>v=>{const [,lo,hi,st]=D40.TIMING[k];v=Math.max(lo,Math.min(hi,Math.round(v/st)*st));v=st<1?+v.toFixed(1):v;
     Hist.next('Timing: '+k.replace(/_/g,' '));(d.timing=isObj(d.timing)?d.timing:{})[k]=v;return v;};
   const kn=Object.assign({},MIG_KNOB_DEF,isObj(d.knob)?d.knob:{});
   const per=screens().map(s=>[s.title,utf8Len(JSON.stringify(s))]).sort((a,b)=>b[1]-a[1]),tot=cfgBytes(cfg);
@@ -4441,11 +4442,14 @@ function deckPanel(){
       ...TIMING_KEYS.map(([k,l,u,help])=>{const [,lo,hi,st]=D40.TIMING[k];return slider(k,l+' ('+u+')',help,t[k],lo,hi,st,set(k));})),
     h('div',{class:'sec'},h('h3',null,'Knob (stored in the config, read only here)'),
       h('ul',{class:'mlist'},[['press_turn_l','Press + turn left'],['press_turn_r','Press + turn right'],['double','Double press'],['triple','Triple press']].map(([k,l])=>h('li',null,h('b',null,l),' '+(shortLabel(kn[k])||'—')+' · '+capsText(kn[k])))),
-      h('p',{class:'hint'},'Press = back and turn = autoscroll or the active knob button are fixed. Edit deck.knob in an exported file to change these.')),
+      h('p',{class:'hint'},'Press = back is fixed. Plain turn is set per page or folder (its panel: Knob turn on this screen). Edit deck.knob in an exported file to change these.')),
     h('div',{class:'sec'},h('h3',null,'Size'),
       h('p',{class:tot>L.bytes?'ferr':'hint'},tot.toLocaleString('en-US')+' of '+L.bytes.toLocaleString('en-US')+' bytes'+(tot>L.bytes?': Save is blocked until it is smaller.':'.')+' Long macros, per-OS actions and labels take the most room.'),
       h('ul',{class:'share'},per.map(([n,b])=>h('li',null,h('span',null,n),h('span',{class:'bar'},h('i',{style:'width:'+Math.max(1,b*100/Math.max(1,per[0][1])).toFixed(0)+'%'})),h('span',{class:'mono'},b+' B')))))];
 }
+// 0.41: how big the ring scroll zone is and how soon circling starts a scroll (deck.timing; not part of the feel presets)
+const RING_ZONE=[['ring_mm','Ring zone width (mm)','Landings this close to the glass edge can start a ring scroll (and never flip the page). Wider = easier to start (0.40 used about 3.3). Buttons still flip the page from their outer half.'],
+  ['ring_deg','Circling to start (degrees)','Circle this far along the rim before scrolling starts. Lower = starts sooner but a sloppy button tap near the edge may scroll.']];
 function knobPanel(){
   const p=P(),r=p.ring=isObj(p.ring)?p.ring:{mode:'scroll_v',sensitivity:1,inertia:2,direction:1,adaptive:true};
   const sOut=h('span',{class:'mono'},(+r.sensitivity||1).toFixed(2));
@@ -4464,6 +4468,8 @@ function knobPanel(){
       h('div',{class:'row'},lab('Knob scroll',sel('Knob scroll',[['smooth','Smooth (speeds up, coasts)'],['precise','Precise: one notch, one wheel tick (CT stacks)']],cfg.knob_scroll||'smooth',v=>{cfg.knob_scroll=v;touch();}))),
       h('div',{class:'row'},lab('Press window ms',num('Knob press window ms',cfg.tap_window_ms??190,50,1000,10,v=>{cfg.tap_window_ms=Math.round(v);touch();})),h('span',{class:'mut small'},'a single press waits this long for a double press'))),
     h('div',{class:'sec'},h('h3',null,'Ring scroll feel'),h('p',{class:'hint'},'Land on the rim and circle. On or off per screen (each screen’s panel).'),
+      ...RING_ZONE.map(([k,l,help])=>{const [,lo,hi,st]=D40.TIMING[k];return slider(k,l,help,timing()[k],lo,hi,st,v=>{v=+Math.max(lo,Math.min(hi,Math.round(v/st)*st)).toFixed(1);
+        Hist.next('Ring scroll: '+l.toLowerCase());const d=DK();(d.timing=isObj(d.timing)?d.timing:{})[k]=v;return v;});}),
       h('div',{class:'row'},lab('Mode',sel('Ring mode',[['scroll_v','Scroll vertical'],['scroll_h','Scroll horizontal'],['none','Off everywhere']],['scroll_v','scroll_h','none'].includes(r.mode)?r.mode:'scroll_v',v=>{r.mode=v;touch();}))),
       h('div',{class:'row'},h('label',null,'Sensitivity',sens),sOut),
       h('div',{class:'row'},h('label',null,'Acceleration',accl),aOut),

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaDial editor</title>
 <!-- R5: this page talks to no server but the one it came from (fonts, firmware file); the dial is reached over USB only -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ETypzXU34DXoiioGGHGJQkrAyQfzoEMwH6uJAM/90Ck='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EDykmExg/gb+WJS+QzWiL1Mtibvv8Jy5nw3atpAlMcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -785,7 +785,7 @@ const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":60,"led_brightness":3,"t
 {"id":"edit","title":"Edit","kind":"ring","items":[{"t":"key","key":"F12","mods":[],"label":"Local","icon":"custom"},{"t":"key","key":"F8","mods":[],"label":"F8","icon":"custom"},{"t":"os","mac":{"t":"switcher","dir":1,"kind":"app"},"win":{"t":"key","mods":["ctrl"],"key":"F15"},"label":"Next","icon":"fwd"},{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},{"t":"os","mac":{"t":"switcher","dir":-1,"kind":"app"},"win":{"t":"key","mods":[],"key":"F14"},"label":"Prev","icon":"back"},{"t":"key","key":"F7","mods":[],"label":"F7","icon":"custom"}],"center":{"tap":{"t":"folder","to":"editpad","label":"Edit pad","icon":"folder"},"hold":{"t":"radial","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}}},
 {"id":"editpad","title":"Edit pad","kind":"pad","items":[{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"}]},
 {"id":"report","title":"Report","kind":"ring","items":[{"t":"knob","label":"Tab","icon":"field_next","l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs","icon":"tabs","div":2,"max_hz":8},"r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs","icon":"tabs","div":2,"max_hz":8}},{"t":"knob","label":"Fields","icon":"fields","l":{"t":"key","mods":[],"key":"F14","label":"Fields","icon":"fields"},"r":{"t":"key","key":"F15","mods":[],"label":"Fields","icon":"fields"}},{"t":"knob","label":"Tab","icon":"field_next","l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs","icon":"tabs","div":2,"max_hz":8},"r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs","icon":"tabs","div":2,"max_hz":8}},{"t":"knob","label":"Zoom","icon":"zoom","l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom","icon":"zoom"},"r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom","icon":"zoom"}},{"t":"knob","label":"Apps","icon":"apps","l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps","icon":"apps","div":2,"max_hz":8},"r":{"t":"switcher","dir":1,"kind":"app","label":"Apps","icon":"apps","div":2,"max_hz":8}},{"t":"knob","label":"Vol","icon":"volume","l":{"t":"consumer","key":"vol_down","label":"Vol","icon":"volume"},"r":{"t":"consumer","key":"vol_up","label":"Vol","icon":"volume"}}],"center":{"tap":{"t":"back","label":"Home","icon":"home"},"hold":{"t":"key","key":"Tab","label":"Next fld","icon":"field_next","repeat":true}}},
-{"id":"numpad","title":"Numpad","kind":"ring","one_shot":true,"ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
+{"id":"numpad","title":"Numpad","kind":"ring","one_shot":true,"ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"},"hold":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
 {"id":"symbols","title":"Symbols","kind":"ring","one_shot":true,"ring_scroll":false,"items":[{"t":"key","key":".","label":"."},{"t":"key","key":",","label":","},{"t":"key","key":"-","label":"-"},{"t":"key","key":"/","label":"/"},{"t":"key","key":"X","label":"x"},{"t":"key","mods":["shift"],"key":";","label":":"},{"t":"key","mods":["shift"],"key":"=","label":"+"},{"t":"key","mods":["shift"],"key":"5","label":"%"}],"center":{"tap":{"t":"back","label":"Back","icon":"back"}}},
 {"id":"tools","title":"Tools","kind":"ring","items":[{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"},{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},{"t":"key","mods":["primary"],"key":"A","label":"Sel all","icon":"select_all"},{"t":"key","mods":["primary"],"key":"F","label":"Find","icon":"find"},{"t":"key","mods":["primary"],"key":"S","label":"Save","icon":"save"},{"t":"macro","label":"Del line","icon":"dellin","steps":[{"t":"key","key":"Home"},{"t":"key","mods":["shift"],"key":"End"},{"t":"key","key":"Delete"}]},{"t":"os","label":"Snip","icon":"screenshot","mac":{"t":"key","mods":["gui","shift"],"key":"4"},"win":{"t":"key","mods":["gui","shift"],"key":"S"}},{"t":"tour","label":"Tour","icon":"tour"}],"center":{"tap":{"t":"quick","label":"Settings","icon":"gear"}}},
 {"id":"arrows","title":"Arrows","kind":"pad","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}]}};  // = configs/aj-ahk-deck.json "config" ("AJ + AHK deck", the factory; src/config.cpp FACTORY from F16)
@@ -1298,11 +1298,11 @@ function vMeta(a,add){
 function vButton(b,where,ids,add){
   if(b===null) return;
   if(!isObj(b)){add('not a button');return;}
-  const k=deckKind(b),nav=['ring','pad','tap','dbl'].includes(where);
+  const k=deckKind(b),nav=['ring','pad','tap','dbl','hold'].includes(where);   // 0.41.1: a centre hold may navigate
   const wn={hold:'a centre hold',way:'a radial way',pad:'a pad',tap:'the centre',dbl:'the centre'}[where]||'here';
   if(k==='page'||k==='folder'||k==='back'){
     vMeta(b,add);
-    if(!nav){add('a '+k+' button cannot be '+wn+' (holds and radial ways send actions)');return;}
+    if(!nav){add('a '+k+' button cannot be '+wn+' (radial ways send actions)');return;}
     if(k==='page'&&!isInt(b.to,0,7)) add('a page button needs a page number 0 to 7');
     if(k==='folder'&&!(typeof b.to==='string'&&ids.has(b.to))) add('folder button points at "'+(typeof b.to==='string'?b.to:'')+'": no such screen');
     return;
@@ -1561,7 +1561,7 @@ function deckMigrateCfg(c){
   const numpad={id:'numpad',title:'Numpad',kind:'ring',one_shot:true,ring_scroll:false,touch_turn:false,
     items:[...'0123456789'].map(d=>{const a={t:'key',key:kp?'KP'+d:d,label:d};return a;})
       .concat([KEY('Backspace','Bksp','backspace'),KEY(kp?'KPEnter':'Enter','Enter','enter')]),
-    center:{tap:{t:'folder',to:'symbols',label:'Symbols',icon:'text'}}};
+    center:{tap:{t:'folder',to:'symbols',label:'Symbols',icon:'text'},hold:{t:'folder',to:'symbols',label:'Symbols',icon:'text'}}};
   const sym=[['.','.'],[',',','],['-','-'],['/','/'],['x','x'],[';',':',['shift']],['=','+',['shift']],['5','%',['shift']]];
   const symbols={id:'symbols',title:'Symbols',kind:'ring',one_shot:true,ring_scroll:false,
     items:sym.map(([k,l,m])=>{const a={t:'key'};if(m)a.mods=m;a.key=k;a.label=l;return a;}),
@@ -1885,7 +1885,7 @@ window.Banners={
     else delete L.fallback;
   },
 };
-const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.41.1';
+const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.41.2';
 // 0.30 settings a 0.20 dial would ignore (R61 banner count)
 function settings030(c){
   const out=[];
@@ -2609,7 +2609,7 @@ const PLAIN_PRESET = {"radial_preset":1,"name":"Plain HID deck","config":
 {"id":"edit","title":"Edit","kind":"ring","items":[{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},{"t":"macro","label":"Del line","icon":"dellin","steps":[{"t":"key","key":"Home"},{"t":"key","mods":["shift"],"key":"End"},{"t":"key","key":"Delete"}]},{"t":"key","mods":["alt"],"key":"Right","label":"Fwd","icon":"fwd"},{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},{"t":"key","mods":["alt"],"key":"Left","label":"Back","icon":"back"},{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"}],"center":{"tap":{"t":"folder","to":"editpad","label":"Edit pad","icon":"folder"},"hold":{"t":"radial","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}}},
 {"id":"editpad","title":"Edit pad","kind":"pad","items":[{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"}]},
 {"id":"report","title":"Report","kind":"ring","items":[{"t":"knob","label":"Tabs","icon":"tabs","l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","div":2,"max_hz":8},"r":{"t":"key","mods":["ctrl"],"key":"Tab","div":2,"max_hz":8}},{"t":"knob","label":"Fields","icon":"fields","l":{"t":"key","mods":["shift"],"key":"Tab"},"r":{"t":"key","key":"Tab"}},{"t":"knob","label":"Zoom","icon":"zoom","l":{"t":"key","mods":["primary"],"key":"-"},"r":{"t":"key","mods":["primary"],"key":"="},"click":{"t":"key","mods":["primary"],"key":"0"}},{"t":"knob","label":"Apps","icon":"apps","l":{"t":"switcher","dir":-1,"kind":"app","div":2,"max_hz":8},"r":{"t":"switcher","dir":1,"kind":"app","div":2,"max_hz":8}},{"t":"knob","label":"Vol","icon":"volume","l":{"t":"consumer","key":"vol_down"},"r":{"t":"consumer","key":"vol_up"},"click":{"t":"consumer","key":"mute"}},{"t":"knob","label":"Pages","icon":"pageud","l":{"t":"key","key":"PageUp"},"r":{"t":"key","key":"PageDown"}}],"center":{"tap":{"t":"back","label":"Home","icon":"home"},"hold":{"t":"key","key":"Tab","label":"Next fld","icon":"field_next","repeat":true}}},
-{"id":"numpad","title":"Numpad","kind":"ring","one_shot":true,"ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
+{"id":"numpad","title":"Numpad","kind":"ring","one_shot":true,"ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"},"hold":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
 {"id":"symbols","title":"Symbols","kind":"ring","one_shot":true,"ring_scroll":false,"items":[{"t":"key","key":".","label":"."},{"t":"key","key":",","label":","},{"t":"key","key":"-","label":"-"},{"t":"key","key":"/","label":"/"},{"t":"key","key":"X","label":"x"},{"t":"key","mods":["shift"],"key":";","label":":"},{"t":"key","mods":["shift"],"key":"=","label":"+"},{"t":"key","mods":["shift"],"key":"5","label":"%"}],"center":{"tap":{"t":"back","label":"Back","icon":"back"}}},
 {"id":"tools","title":"Tools","kind":"ring","items":[{"t":"key","mods":["primary"],"key":"F","label":"Find","icon":"find"},{"t":"key","mods":["primary"],"key":"S","label":"Save","icon":"save"},{"t":"key","mods":["primary"],"key":"A","label":"Sel all","icon":"select_all"},{"t":"os","label":"Snip","icon":"screenshot","mac":{"t":"key","mods":["gui","shift"],"key":"4"},"win":{"t":"key","mods":["gui","shift"],"key":"S"}},{"t":"key","mods":["gui"],"key":"Left","label":"Snap ←","icon":"snap_l"},{"t":"key","mods":["gui"],"key":"Right","label":"Snap →","icon":"snap_r"},{"t":"key","mods":["gui"],"key":"Up","label":"Max","icon":"max"},{"t":"key","mods":["gui"],"key":"D","label":"Desktop","icon":"monitor"}],"center":{"tap":{"t":"quick","label":"Settings","icon":"gear"}}},
 {"id":"arrows","title":"Arrows","kind":"pad","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}]}}};  // = configs/plain-hid-deck.json
@@ -2623,7 +2623,7 @@ const MY_PRESET = {"radial_preset":1,"name":"My deck","config":
 {"id":"edit","title":"Edit","kind":"ring","items":[{"t":"key","key":"F12","mods":[],"label":"Local","icon":"custom"},{"t":"key","key":"F8","mods":[],"label":"F8","icon":"custom"},{"t":"os","mac":{"t":"switcher","dir":1,"kind":"app"},"win":{"t":"key","mods":["ctrl"],"key":"F15"},"label":"Next","icon":"fwd"},{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},{"t":"os","mac":{"t":"switcher","dir":-1,"kind":"app"},"win":{"t":"key","mods":[],"key":"F14"},"label":"Prev","icon":"back"},{"t":"key","key":"F7","mods":[],"label":"F7","icon":"custom"}],"center":{"tap":{"t":"folder","to":"editpad","label":"Edit pad","icon":"arrows"},"hold":{"t":"radial","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}}},
 {"id":"editpad","title":"Edit pad","kind":"pad","items":[{"t":"key","key":"F12","mods":[],"label":"Local","icon":"custom"},{"t":"key","key":"F8","mods":[],"label":"F8","icon":"custom"},{"t":"os","mac":{"t":"switcher","dir":1,"kind":"app"},"win":{"t":"key","mods":["ctrl"],"key":"F15"},"label":"Next","icon":"fwd"},{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},{"t":"os","mac":{"t":"switcher","dir":-1,"kind":"app"},"win":{"t":"key","mods":[],"key":"F14"},"label":"Prev","icon":"back"},{"t":"key","key":"F7","mods":[],"label":"F7","icon":"custom"}]},
 {"id":"report","title":"Report","kind":"ring","items":[{"t":"knob","label":"Tabs","icon":"tabs","l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs","icon":"tabs"},"r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs","icon":"tabs"}},{"t":"knob","label":"Edit","icon":"fields","l":{"t":"key","mods":["shift"],"key":"Tab","label":"Edit","icon":"fields"},"r":{"t":"key","key":"Tab","label":"Edit","mods":[],"icon":"fields"},"click":{"t":"arrows","label":"Arrows","icon":"arrows"}},{"t":"knob","label":"Zoom","icon":"zoom","l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom","icon":"zoom"},"r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom","icon":"zoom"}},{"t":"knob","label":"Apps","icon":"apps","l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps","icon":"apps"},"r":{"t":"switcher","dir":1,"kind":"app","label":"Apps","icon":"apps"}},{"t":"knob","label":"Vol","icon":"volume","l":{"t":"consumer","key":"vol_down","label":"Vol","icon":"volume"},"r":{"t":"consumer","key":"vol_up","label":"Vol","icon":"volume"}},{"t":"knob","label":"Fields","icon":"fields","l":{"t":"key","mods":[],"key":"F14","label":"Fields","icon":"fields"},"r":{"t":"key","key":"F15","mods":[],"label":"Fields","icon":"fields"}}],"center":{"tap":{"t":"folder","to":"numpad","label":"Numpad","icon":"numpad"}}},
-{"id":"numpad","title":"Numpad","kind":"ring","one_shot":true,"ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
+{"id":"numpad","title":"Numpad","kind":"ring","one_shot":true,"ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"},"hold":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
 {"id":"symbols","title":"Symbols","kind":"ring","one_shot":true,"ring_scroll":false,"items":[{"t":"key","key":".","label":"."},{"t":"key","key":",","label":","},{"t":"key","key":"-","label":"-"},{"t":"key","key":"/","label":"/"},{"t":"key","key":"x","label":"x"},{"t":"key","mods":["shift"],"key":";","label":":"},{"t":"key","mods":["shift"],"key":"=","label":"+"},{"t":"key","mods":["shift"],"key":"5","label":"%"}],"center":{"tap":{"t":"back","label":"Back","icon":"back"}}},
 {"id":"tools","title":"Tools","kind":"ring","items":[]},
 {"id":"arrows","title":"Arrows","kind":"pad","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}],"migrated":{"from":"AJ + AHK","dropped":0}}}};  // = configs/my-deck.json
@@ -2964,7 +2964,7 @@ function whereOf(i,slot){
   return slot;   // tap | dbl | hold
 }
 const KINDS_AT={ring:['send','page','folder','knob','back','none'],pad:['send','page','folder','back','none'],tap:['send','page','folder','back','none'],
-  dbl:['send','page','folder','back','none'],hold:['send','none'],way:['send','none']};
+  dbl:['send','page','folder','back','none'],hold:['send','page','folder','back','none'],way:['send','none']};
 const kindOk=(b,where)=>(KINDS_AT[where]||[]).includes(deckKind(b));
 // a fresh button of a kind (send starts empty: the picker fills it)
 function newButton(kind,i){
@@ -3073,7 +3073,7 @@ function setCount(i,n){
   s.items=it;
 }
 // centre hold: none | single | repeat | radial (n ways)
-function holdType(i){const h=slotBtn0(i,'hold');if(!bound(h)) return 'none';if(h.t==='radial') return 'radial'+((h.items||[]).length===8?8:4);return h.repeat===true?'repeat':'single';}
+function holdType(i){const h=slotBtn0(i,'hold');if(!bound(h)) return 'none';if(h.t==='radial') return 'radial'+((h.items||[]).length===8?8:4);return h.repeat===true&&deckKind(h)==='send'?'repeat':'single';}
 function setHoldType(i,type){
   const s=scrAt(i);if(!s||isPad(s)) return;
   const h=slotBtn0(i,'hold');
@@ -3083,7 +3083,7 @@ function setHoldType(i,type){
     setSlotBtn(i,'hold',{t:'radial',items:Array.from({length:n},(_,k)=>old[k]&&isObj(old[k])?old[k]:{t:'none'})});return;
   }
   if(!bound(h)||h.t==='radial') return;   // single / repeat need an action: the picker writes it (holdWant)
-  const n=clone(h);if(type==='repeat') n.repeat=true;else delete n.repeat;setSlotBtn(i,'hold',n);
+  const n=clone(h);if(type==='repeat'&&deckKind(h)==='send') n.repeat=true;else delete n.repeat;setSlotBtn(i,'hold',n);
 }
 // ---- slots: clear, copy / paste, swap, move
 let clip=null;   // a copied button
@@ -3368,6 +3368,7 @@ window.Try=(function(){
     if(!g||g.moved||g.turnN||g.done) return;
     const s=scr(),hd=s.center.hold;g.held=true;g.holdP=null;clearTimeout(pendTap&&pendTap.t);pendTap=null;
     if(hd.t==='radial'){g.radial=true;g.ox=g.x0;g.oy=g.y0;note('radial','open');}
+    else if(['page','folder','back'].includes(deckKind(hd))) fire(hd);   // 0.41.1 hold navigates
     else if(hd.repeat===true){fireSend(hd);g.reps=0;const tick=()=>{if(!g||!g.held) return;fireSend(hd,null);g.reps++;g.rt=setTimeout(tick,T().rep_ms);};g.rt=setTimeout(tick,T().rep_delay_ms);g.repEnd=setTimeout(()=>endRepeat(),REPMAX);}
     else fireSend(hd);
     draw();
@@ -3802,7 +3803,7 @@ function metaFields(i,slot,b){
     iconPicker(b.icon||'',n=>{Hist.next('Icon of '+slotWords(i,slot));if(n) b.icon=n;else delete b.icon;touch();renderPanel();})];
 }
 const accSlot=(i,slot)=>({name:slotWords(i,slot).toLowerCase(),get:()=>slotBtn0(i,slot),
-  set:n=>{Hist.next('Set '+slotWords(i,slot));if(slot==='hold'&&bound(n)&&(holdWant==='repeat'||(holdWant==null&&holdType(i)==='repeat'))) n.repeat=true;setSlotBtn(i,slot,bound(n)?n:null);holdWant=null;kindWant=null;}});
+  set:n=>{Hist.next('Set '+slotWords(i,slot));if(slot==='hold'&&bound(n)&&deckKind(n)==='send'&&(holdWant==='repeat'||(holdWant==null&&holdType(i)==='repeat'))) n.repeat=true;setSlotBtn(i,slot,bound(n)?n:null);holdWant=null;kindWant=null;}});
 // the body for one button: kind, then what the kind needs, then label and icon
 function slotBody(i,slot){
   const w=whereOf(i,slot),b=slotBtn0(i,slot),k=deckKind(b),out=[];
@@ -3811,12 +3812,12 @@ function slotBody(i,slot){
     h('div',{class:'seg kinds',role:'group','aria-label':'Button kind'},kinds.filter(x=>x!=='none').map(x=>h('button',{type:'button','aria-pressed':String(shown===x),
       onclick:()=>{
         if(x===shown) return;
-        if(x==='send'){kindWant='send';if(k!=='none'){Hist.next('Make '+slotWords(i,slot)+' a send button');setSlotBtn(i,slot,null);touch();}renderPanel();return;}
+        if(x==='send'){kindWant='send';if(slot==='hold') holdWant='single';if(k!=='none'){Hist.next('Make '+slotWords(i,slot)+' a send button');setSlotBtn(i,slot,null);touch();}renderPanel();return;}
         let n=newButton(x,i);
         if(x==='folder'&&!n){const f=addScreen(false);if(f<0) return;const s=scrAt(f);n={t:'folder',to:s.id,label:s.title,icon:'folder'};say('Made a new folder, '+s.title+'.','ok');}
         Hist.next('Make '+slotWords(i,slot)+' a '+KIND_NAME[x].toLowerCase()+' button');
         if(b&&b.label&&k===x) n.label=b.label;
-        setSlotBtn(i,slot,n);kindWant=null;touch();renderPanel();}},KIND_NAME[x])))));
+        setSlotBtn(i,slot,n);kindWant=null;holdWant=null;touch();renderPanel();}},KIND_NAME[x])))));
   const cur=slotBtn0(i,slot),ck=deckKind(cur);
   if(shown==='send'){
     if(w==='hold'&&holdType(i)==='none'&&!holdWant) holdWant='single';
@@ -3927,9 +3928,9 @@ function centrePanel(i,part){
   if(part==='dbl') out.push(h('p',{class:'hint'},'Second tap lifted within '+timing().dbl_ms+' ms of the first. Setting it makes the single tap wait that long.'));
   if(part==='hold'){
     const ht=holdWant||holdType(i);
-    out.push(h('p',{class:'hint'},'Finger still on the centre for '+timing().hold_ms+' ms. Repeat: fires, waits '+timing().rep_delay_ms+' ms, then every '+timing().rep_ms+' ms until you lift. Radial: slide out and lift = once, stay = repeat like a joystick.'),
+    out.push(h('p',{class:'hint'},'Finger still on the centre for '+timing().hold_ms+' ms. Single can also open a folder or page, or go back. Repeat: fires, waits '+timing().rep_delay_ms+' ms, then every '+timing().rep_ms+' ms until you lift. Radial: slide out and lift = once, stay = repeat like a joystick.'),
       h('div',{class:'seg holds',role:'group','aria-label':'Hold type'},HOLD_NAMES.map(([v,l])=>h('button',{type:'button','aria-pressed':String(ht===v),onclick:()=>{
-        if(v===ht) return;Hist.next('Centre hold: '+l);
+        if(v===ht||(v==='repeat'&&bound(c.hold)&&c.hold.t!=='radial'&&deckKind(c.hold)!=='send')) return;Hist.next('Centre hold: '+l);
         const has=bound(c.hold)&&c.hold.t!=='radial';
         if((v==='single'||v==='repeat')&&!has){holdWant=v;setSlotBtn(i,'hold',null);touch();renderPanel();return;}
         holdWant=null;setHoldType(i,v);touch();renderPanel();}},l))));

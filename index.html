@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaDial editor</title>
 <!-- R5: this page talks to no server but the one it came from (fonts, firmware file); the dial is reached over USB only -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EDykmExg/gb+WJS+QzWiL1Mtibvv8Jy5nw3atpAlMcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KVBJE3RQK6WLZexfB+NBzqPz2YUNfkGs+w0Qr/0tB5M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -1885,7 +1885,7 @@ window.Banners={
     else delete L.fallback;
   },
 };
-const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.41.2';
+const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.41.3';
 // 0.30 settings a 0.20 dial would ignore (R61 banner count)
 function settings030(c){
   const out=[];
@@ -3174,7 +3174,7 @@ function mRing(q,s,o,L){
   const lit=pv!=null||cOn||turn||(o.edit&&['tap','dbl','hold'].includes(o.sel));
   // 0.40.5: at rest the caption sits under the centre disc as on the dial ("2x Numpad"); it used to run across the disc's edge
   const rest=pv==null&&!turn&&!cOn,gap=(it.length?q.rr-rb:q.rim)-q.rc;
-  const sub=pv!=null?(bound(it[pv])?'lift to send':'empty'):turn?'release to stay':cOn?(bound(c.hold)?'hold for more':''):bound(c.dbl)?'2x '+btnName(c.dbl):s.title;
+  const sub=pv!=null?(bound(it[pv])?'lift to send':'empty'):turn?'release to stay':cOn?'':s.title;   // 0.41.3 (AJ): no "2x" / "hold for more" hints
   let g=`<circle${o.edit?' class="sh"':''} cx="${R}" cy="${R}" r="${q.rc}" fill="${lit?tint(col,22):'#141812'}" stroke="${lit?col:'#3a4334'}" stroke-width="2"/>`;
   if(L.holdP!=null) g+=mArc(R,q.rc-3,-Math.PI/2,-Math.PI/2+Math.max(.01,L.holdP)*2*Math.PI*.999,LIME,4);
   else if(o.edit&&bound(c.hold)) g+=`<circle cx="${R}" cy="${R}" r="${q.rc-3}" fill="none" stroke="${LIME}" stroke-width="1.5" stroke-dasharray="2 4" opacity=".6"/>`;

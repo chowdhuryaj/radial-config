@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaDial editor</title>
 <!-- R5: this page talks to no server but the one it came from (fonts, firmware file); the dial is reached over USB only -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Vf5zN3QYQCUopaeKGjXnybhu8XqqLYH3HJOVerWDRlE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-21EAU4HzDTYxIMk4VKjDH9cDocTqEW9Yh5cNYFeFovw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -527,7 +527,8 @@ pre.mono{white-space:pre-wrap;background:var(--scr);border:1px solid var(--line)
 details.raw{margin:6px 0}
 details summary{cursor:pointer;color:var(--muted);font-size:12.5px;padding:4px 0}
 .readl{list-style:none;margin:4px 0;padding:0;display:grid;gap:2px}
-.readl li{font-size:12.5px}
+.readl li{font-size:12.5px;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+.readl li small{white-space:nowrap}
 .qgrp{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0}
 .qgrp .k{width:100%;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .qgrp label{font-size:12.5px}
@@ -756,7 +757,6 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px;padding:4px 0
   </div>
   <div class="col">
     <section class="card"><h2>Usage</h2><div id="mUsage"></div></section>
-    <section class="card"><h2>Recorded touches</h2><div id="mRaw"></div></section>
   </div>
 </section>
 
@@ -785,8 +785,8 @@ const DEFAULT_CONFIG = {"v":1,"host":"win","brightness":60,"led_brightness":3,"t
 {"id":"edit","title":"Edit","kind":"ring","items":[{"t":"key","key":"F12","mods":[],"label":"Local","icon":"custom"},{"t":"key","key":"F8","mods":[],"label":"F8","icon":"custom"},{"t":"os","mac":{"t":"switcher","dir":1,"kind":"app"},"win":{"t":"key","mods":["ctrl"],"key":"F15"},"label":"Next","icon":"fwd"},{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},{"t":"os","mac":{"t":"switcher","dir":-1,"kind":"app"},"win":{"t":"key","mods":[],"key":"F14"},"label":"Prev","icon":"back"},{"t":"key","key":"F7","mods":[],"label":"F7","icon":"custom"}],"center":{"tap":{"t":"folder","to":"editpad","label":"Edit pad","icon":"folder"},"hold":{"t":"radial","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}}},
 {"id":"editpad","title":"Edit pad","kind":"pad","items":[{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"}]},
 {"id":"report","title":"Report","kind":"ring","items":[{"t":"knob","label":"Tab","icon":"field_next","l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs","icon":"tabs","div":2,"max_hz":8},"r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs","icon":"tabs","div":2,"max_hz":8}},{"t":"knob","label":"Fields","icon":"fields","l":{"t":"key","mods":[],"key":"F14","label":"Fields","icon":"fields"},"r":{"t":"key","key":"F15","mods":[],"label":"Fields","icon":"fields"}},{"t":"knob","label":"Tab","icon":"field_next","l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs","icon":"tabs","div":2,"max_hz":8},"r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs","icon":"tabs","div":2,"max_hz":8}},{"t":"knob","label":"Zoom","icon":"zoom","l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom","icon":"zoom"},"r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom","icon":"zoom"}},{"t":"knob","label":"Apps","icon":"apps","l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps","icon":"apps","div":2,"max_hz":8},"r":{"t":"switcher","dir":1,"kind":"app","label":"Apps","icon":"apps","div":2,"max_hz":8}},{"t":"knob","label":"Vol","icon":"volume","l":{"t":"consumer","key":"vol_down","label":"Vol","icon":"volume"},"r":{"t":"consumer","key":"vol_up","label":"Vol","icon":"volume"}}],"center":{"tap":{"t":"back","label":"Home","icon":"home"},"hold":{"t":"key","key":"Tab","label":"Next fld","icon":"field_next","repeat":true}}},
-{"id":"numpad","title":"Numpad","kind":"ring","ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
-{"id":"symbols","title":"Symbols","kind":"ring","ring_scroll":false,"items":[{"t":"key","key":".","label":"."},{"t":"key","key":",","label":","},{"t":"key","key":"-","label":"-"},{"t":"key","key":"/","label":"/"},{"t":"key","key":"X","label":"x"},{"t":"key","mods":["shift"],"key":";","label":":"},{"t":"key","mods":["shift"],"key":"=","label":"+"},{"t":"key","mods":["shift"],"key":"5","label":"%"}],"center":{"tap":{"t":"back","label":"Back","icon":"back"}}},
+{"id":"numpad","title":"Numpad","kind":"ring","one_shot":true,"ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
+{"id":"symbols","title":"Symbols","kind":"ring","one_shot":true,"ring_scroll":false,"items":[{"t":"key","key":".","label":"."},{"t":"key","key":",","label":","},{"t":"key","key":"-","label":"-"},{"t":"key","key":"/","label":"/"},{"t":"key","key":"X","label":"x"},{"t":"key","mods":["shift"],"key":";","label":":"},{"t":"key","mods":["shift"],"key":"=","label":"+"},{"t":"key","mods":["shift"],"key":"5","label":"%"}],"center":{"tap":{"t":"back","label":"Back","icon":"back"}}},
 {"id":"tools","title":"Tools","kind":"ring","items":[{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"},{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},{"t":"key","mods":["primary"],"key":"A","label":"Sel all","icon":"select_all"},{"t":"key","mods":["primary"],"key":"F","label":"Find","icon":"find"},{"t":"key","mods":["primary"],"key":"S","label":"Save","icon":"save"},{"t":"macro","label":"Del line","icon":"dellin","steps":[{"t":"key","key":"Home"},{"t":"key","mods":["shift"],"key":"End"},{"t":"key","key":"Delete"}]},{"t":"os","label":"Snip","icon":"screenshot","mac":{"t":"key","mods":["gui","shift"],"key":"4"},"win":{"t":"key","mods":["gui","shift"],"key":"S"}},{"t":"tour","label":"Tour","icon":"tour"}],"center":{"tap":{"t":"quick","label":"Settings","icon":"gear"}}},
 {"id":"arrows","title":"Arrows","kind":"pad","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}]}};  // = configs/aj-ahk-deck.json "config" ("AJ + AHK deck", the factory; src/config.cpp FACTORY from F16)
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1274,6 +1274,22 @@ function deckKind(b){
   if(b.t==='none') return 'none';
   return DECK_ONLY.includes(b.t)?b.t:'send';
 }
+// 0.41: a send button repeats while held: "repeat" / "hold" decide when set, else the auto list (deckRepeats in C)
+function autoRepeat(a){
+  const R=(window.RADIAL_SCHEMA_040||{}).REPEAT_AUTO;
+  if(!isObj(a)||!R) return false;
+  if(a.t==='os') return autoRepeat(a.mac)||autoRepeat(a.win);
+  if(a.t==='consumer') return R.consumer.includes(a.key);
+  if(a.t!=='key') return false;
+  if(R.keys.includes(a.key)) return true;
+  return R.zoom_keys.includes(a.key)&&Array.isArray(a.mods)&&a.mods.some(m=>R.zoom_mods.includes(m));
+}
+function deckRepeats(b){
+  if(deckKind(b)!=='send') return false;
+  if(b.hold==='repeat'||(!b.hold&&b.repeat===true)) return true;
+  if(b.hold==='none'||b.repeat===false) return false;
+  return autoRepeat(b);
+}
 function vMeta(a,add){
   if(has(a,'label')&&!(typeof a.label==='string'&&utf8Len(a.label)<=12)) add('label must be text of at most 12 bytes (accented letters count 2)');
   if(has(a,'icon')&&!(typeof a.icon==='string'&&ICON_NAME.test(a.icon))) add('icon must be 1-16 characters a-z 0-9 _');
@@ -1338,11 +1354,18 @@ function vDeck(d,E){
     if(has(s,'kind')&&!['ring','pad'].includes(s.kind)) add('kind must be ring or pad');
     const pad=s.kind==='pad';
     if(has(s,'ring_scroll')&&!isBool(s.ring_scroll)) add('ring scroll must be on or off');
+    if(has(s,'one_shot')&&!isBool(s.one_shot)) add('return after one press must be on or off');
     if(has(s,'touch_turn')){
       const t=s.touch_turn;
       if(t===false){}
       else if(!isObj(t)||!has(t,'l')||!has(t,'r')) add('touch + turn must be off or a turn left and a turn right action','tt_l');
       else{vAction(t.l,false,false,m=>add('touch + turn left: '+m,'tt_l'));vAction(t.r,false,false,m=>add('touch + turn right: '+m,'tt_r'));}
+    }
+    if(has(s,'turn')){   // 0.41 plain knob turn on this screen (pads too)
+      const t=s.turn;
+      if(t===false){}
+      else if(!isObj(t)||!has(t,'l')||!has(t,'r')) add('knob turn must be off or a turn left and a turn right action','turn_l');
+      else{vAction(t.l,false,false,m=>add('knob turn left: '+m,'turn_l'));vAction(t.r,false,false,m=>add('knob turn right: '+m,'turn_r'));}
     }
     if(pad){
       if(!Array.isArray(s.items)||!L.ways.includes(s.items.length)) add('a pad needs exactly 4 or 8 ways');
@@ -1400,6 +1423,7 @@ function deckActions(d){
     if(isObj(c.hold)&&c.hold.t==='radial') (Array.isArray(c.hold.items)?c.hold.items:[]).forEach((b,j)=>put(b,'r'+j));
     else put(c.hold,'hold');
     if(isObj(s.touch_turn)){if(isObj(s.touch_turn.l)) out.push({a:s.touch_turn.l,scr:i,slot:'tt_l'});if(isObj(s.touch_turn.r)) out.push({a:s.touch_turn.r,scr:i,slot:'tt_r'});}
+    if(isObj(s.turn)){if(isObj(s.turn.l)) out.push({a:s.turn.l,scr:i,slot:'turn_l'});if(isObj(s.turn.r)) out.push({a:s.turn.r,scr:i,slot:'turn_r'});}
   });
   if(isObj(d.knob)) for(const k of KNOB_KEYS) if(isObj(d.knob[k])) out.push({a:d.knob[k],knob:k,slot:k});
   return out;
@@ -1533,12 +1557,12 @@ function deckMigrateCfg(c){
   const report={id:'report',title:'Report',kind:'ring',items:knobs,center:{tap:{t:'folder',to:'numpad',label:'Numpad',icon:'numpad'}}};
   // 5. Numpad, 6. Symbols
   const kp=c.profiles.some(p=>isObj(p)&&migAnyIn(p.bind,'numpad','keypad'))||(isObj(c.mouse)&&migAnyIn(c.mouse.bind,'numpad','keypad'));
-  const numpad={id:'numpad',title:'Numpad',kind:'ring',ring_scroll:false,touch_turn:false,
+  const numpad={id:'numpad',title:'Numpad',kind:'ring',one_shot:true,ring_scroll:false,touch_turn:false,
     items:[...'0123456789'].map(d=>{const a={t:'key',key:kp?'KP'+d:d,label:d};return a;})
       .concat([KEY('Backspace','Bksp','backspace'),KEY(kp?'KPEnter':'Enter','Enter','enter')]),
     center:{tap:{t:'folder',to:'symbols',label:'Symbols',icon:'text'}}};
   const sym=[['.','.'],[',',','],['-','-'],['/','/'],['x','x'],[';',':',['shift']],['=','+',['shift']],['5','%',['shift']]];
-  const symbols={id:'symbols',title:'Symbols',kind:'ring',ring_scroll:false,
+  const symbols={id:'symbols',title:'Symbols',kind:'ring',one_shot:true,ring_scroll:false,
     items:sym.map(([k,l,m])=>{const a={t:'key'};if(m)a.mods=m;a.key=k;a.label=l;return a;}),
     center:{tap:{t:'back',label:'Back',icon:'back'}}};
   // 7. Tools: leftovers in contract order, 8 at most
@@ -1735,7 +1759,7 @@ function renderSaveChip(){
 function jumpTo(x){
   closeMenus();
   if(x.key==='deck'||x.scr!=null){showTab('deck');if(Overview.on) Overview.toggle(false);
-    if(x.scr==null) selectView('deck');else selectScreen(x.scr,/^tt_/.test(String(x.slot))||x.slot==null||KNOB_KEYS.includes(x.slot)?null:x.slot);return;}
+    if(x.scr==null) selectView('deck');else selectScreen(x.scr,/^(tt|turn)_/.test(String(x.slot))||x.slot==null||KNOB_KEYS.includes(x.slot)?null:x.slot);return;}
   if(x.mouse||x.key==='mouse'){showTab('deck');selectView('mouse');return;}
   if(x.key==='undo'){showTab('deck');return;}
   if(x.key==='size'){showTab('deck');selectView('deck');return;}
@@ -1761,7 +1785,7 @@ window.Problems={
   errs:[],w:[],
   marks(errs,w){this.errs=errs;this.w=w;},
   slotMarks(i){
-    const o={},put=(x,lvl)=>{if(x.scr!==i||x.slot==null) return;let k=String(x.slot);if(/^tt_/.test(k)) return;if(/^\d+$/.test(k)) k=+k;if(o[k]!=='bad') o[k]=lvl;};
+    const o={},put=(x,lvl)=>{if(x.scr!==i||x.slot==null) return;let k=String(x.slot);if(/^(tt|turn)_/.test(k)) return;if(/^\d+$/.test(k)) k=+k;if(o[k]!=='bad') o[k]=lvl;};
     this.w.forEach(x=>put(x,'warn'));this.errs.forEach(x=>put(x,'bad'));return o;
   },
   screenDot(i){return this.errs.some(x=>x.scr===i)?'bad':this.w.some(x=>x.scr===i)?'warn':null;},
@@ -1860,7 +1884,7 @@ window.Banners={
     else delete L.fallback;
   },
 };
-const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.40.2';
+const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.41.0';
 // 0.30 settings a 0.20 dial would ignore (R61 banner count)
 function settings030(c){
   const out=[];
@@ -2584,8 +2608,8 @@ const PLAIN_PRESET = {"radial_preset":1,"name":"Plain HID deck","config":
 {"id":"edit","title":"Edit","kind":"ring","items":[{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},{"t":"macro","label":"Del line","icon":"dellin","steps":[{"t":"key","key":"Home"},{"t":"key","mods":["shift"],"key":"End"},{"t":"key","key":"Delete"}]},{"t":"key","mods":["alt"],"key":"Right","label":"Fwd","icon":"fwd"},{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},{"t":"key","mods":["alt"],"key":"Left","label":"Back","icon":"back"},{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"}],"center":{"tap":{"t":"folder","to":"editpad","label":"Edit pad","icon":"folder"},"hold":{"t":"radial","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}}},
 {"id":"editpad","title":"Edit pad","kind":"pad","items":[{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"os","label":"Redo","icon":"redo","mac":{"t":"key","mods":["gui","shift"],"key":"Z"},"win":{"t":"key","mods":["ctrl"],"key":"Y"}},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"Z","label":"Undo","icon":"undo"}]},
 {"id":"report","title":"Report","kind":"ring","items":[{"t":"knob","label":"Tabs","icon":"tabs","l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","div":2,"max_hz":8},"r":{"t":"key","mods":["ctrl"],"key":"Tab","div":2,"max_hz":8}},{"t":"knob","label":"Fields","icon":"fields","l":{"t":"key","mods":["shift"],"key":"Tab"},"r":{"t":"key","key":"Tab"}},{"t":"knob","label":"Zoom","icon":"zoom","l":{"t":"key","mods":["primary"],"key":"-"},"r":{"t":"key","mods":["primary"],"key":"="},"click":{"t":"key","mods":["primary"],"key":"0"}},{"t":"knob","label":"Apps","icon":"apps","l":{"t":"switcher","dir":-1,"kind":"app","div":2,"max_hz":8},"r":{"t":"switcher","dir":1,"kind":"app","div":2,"max_hz":8}},{"t":"knob","label":"Vol","icon":"volume","l":{"t":"consumer","key":"vol_down"},"r":{"t":"consumer","key":"vol_up"},"click":{"t":"consumer","key":"mute"}},{"t":"knob","label":"Pages","icon":"pageud","l":{"t":"key","key":"PageUp"},"r":{"t":"key","key":"PageDown"}}],"center":{"tap":{"t":"back","label":"Home","icon":"home"},"hold":{"t":"key","key":"Tab","label":"Next fld","icon":"field_next","repeat":true}}},
-{"id":"numpad","title":"Numpad","kind":"ring","ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
-{"id":"symbols","title":"Symbols","kind":"ring","ring_scroll":false,"items":[{"t":"key","key":".","label":"."},{"t":"key","key":",","label":","},{"t":"key","key":"-","label":"-"},{"t":"key","key":"/","label":"/"},{"t":"key","key":"X","label":"x"},{"t":"key","mods":["shift"],"key":";","label":":"},{"t":"key","mods":["shift"],"key":"=","label":"+"},{"t":"key","mods":["shift"],"key":"5","label":"%"}],"center":{"tap":{"t":"back","label":"Back","icon":"back"}}},
+{"id":"numpad","title":"Numpad","kind":"ring","one_shot":true,"ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
+{"id":"symbols","title":"Symbols","kind":"ring","one_shot":true,"ring_scroll":false,"items":[{"t":"key","key":".","label":"."},{"t":"key","key":",","label":","},{"t":"key","key":"-","label":"-"},{"t":"key","key":"/","label":"/"},{"t":"key","key":"X","label":"x"},{"t":"key","mods":["shift"],"key":";","label":":"},{"t":"key","mods":["shift"],"key":"=","label":"+"},{"t":"key","mods":["shift"],"key":"5","label":"%"}],"center":{"tap":{"t":"back","label":"Back","icon":"back"}}},
 {"id":"tools","title":"Tools","kind":"ring","items":[{"t":"key","mods":["primary"],"key":"F","label":"Find","icon":"find"},{"t":"key","mods":["primary"],"key":"S","label":"Save","icon":"save"},{"t":"key","mods":["primary"],"key":"A","label":"Sel all","icon":"select_all"},{"t":"os","label":"Snip","icon":"screenshot","mac":{"t":"key","mods":["gui","shift"],"key":"4"},"win":{"t":"key","mods":["gui","shift"],"key":"S"}},{"t":"key","mods":["gui"],"key":"Left","label":"Snap ←","icon":"snap_l"},{"t":"key","mods":["gui"],"key":"Right","label":"Snap →","icon":"snap_r"},{"t":"key","mods":["gui"],"key":"Up","label":"Max","icon":"max"},{"t":"key","mods":["gui"],"key":"D","label":"Desktop","icon":"monitor"}],"center":{"tap":{"t":"quick","label":"Settings","icon":"gear"}}},
 {"id":"arrows","title":"Arrows","kind":"pad","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}]}}};  // = configs/plain-hid-deck.json
 // "My deck" = the 0.30.1 factory (AJ + AHK) migrated by the rules of contract section 6 (test/page/fixtures.js)
@@ -2598,8 +2622,8 @@ const MY_PRESET = {"radial_preset":1,"name":"My deck","config":
 {"id":"edit","title":"Edit","kind":"ring","items":[{"t":"key","key":"F12","mods":[],"label":"Local","icon":"custom"},{"t":"key","key":"F8","mods":[],"label":"F8","icon":"custom"},{"t":"os","mac":{"t":"switcher","dir":1,"kind":"app"},"win":{"t":"key","mods":["ctrl"],"key":"F15"},"label":"Next","icon":"fwd"},{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},{"t":"os","mac":{"t":"switcher","dir":-1,"kind":"app"},"win":{"t":"key","mods":[],"key":"F14"},"label":"Prev","icon":"back"},{"t":"key","key":"F7","mods":[],"label":"F7","icon":"custom"}],"center":{"tap":{"t":"folder","to":"editpad","label":"Edit pad","icon":"arrows"},"hold":{"t":"radial","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}}},
 {"id":"editpad","title":"Edit pad","kind":"pad","items":[{"t":"key","key":"F12","mods":[],"label":"Local","icon":"custom"},{"t":"key","key":"F8","mods":[],"label":"F8","icon":"custom"},{"t":"os","mac":{"t":"switcher","dir":1,"kind":"app"},"win":{"t":"key","mods":["ctrl"],"key":"F15"},"label":"Next","icon":"fwd"},{"t":"key","mods":["primary"],"key":"V","label":"Paste","icon":"paste"},{"t":"key","mods":["primary"],"key":"C","label":"Copy","icon":"copy"},{"t":"key","mods":["primary"],"key":"X","label":"Cut","icon":"cut"},{"t":"os","mac":{"t":"switcher","dir":-1,"kind":"app"},"win":{"t":"key","mods":[],"key":"F14"},"label":"Prev","icon":"back"},{"t":"key","key":"F7","mods":[],"label":"F7","icon":"custom"}]},
 {"id":"report","title":"Report","kind":"ring","items":[{"t":"knob","label":"Tabs","icon":"tabs","l":{"t":"key","mods":["ctrl","shift"],"key":"Tab","label":"Tabs","icon":"tabs"},"r":{"t":"key","mods":["ctrl"],"key":"Tab","label":"Tabs","icon":"tabs"}},{"t":"knob","label":"Edit","icon":"fields","l":{"t":"key","mods":["shift"],"key":"Tab","label":"Edit","icon":"fields"},"r":{"t":"key","key":"Tab","label":"Edit","mods":[],"icon":"fields"},"click":{"t":"arrows","label":"Arrows","icon":"arrows"}},{"t":"knob","label":"Zoom","icon":"zoom","l":{"t":"key","mods":["primary"],"key":"-","label":"Zoom","icon":"zoom"},"r":{"t":"key","mods":["primary"],"key":"=","label":"Zoom","icon":"zoom"}},{"t":"knob","label":"Apps","icon":"apps","l":{"t":"switcher","dir":-1,"kind":"app","label":"Apps","icon":"apps"},"r":{"t":"switcher","dir":1,"kind":"app","label":"Apps","icon":"apps"}},{"t":"knob","label":"Vol","icon":"volume","l":{"t":"consumer","key":"vol_down","label":"Vol","icon":"volume"},"r":{"t":"consumer","key":"vol_up","label":"Vol","icon":"volume"}},{"t":"knob","label":"Fields","icon":"fields","l":{"t":"key","mods":[],"key":"F14","label":"Fields","icon":"fields"},"r":{"t":"key","key":"F15","mods":[],"label":"Fields","icon":"fields"}}],"center":{"tap":{"t":"folder","to":"numpad","label":"Numpad","icon":"numpad"}}},
-{"id":"numpad","title":"Numpad","kind":"ring","ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
-{"id":"symbols","title":"Symbols","kind":"ring","ring_scroll":false,"items":[{"t":"key","key":".","label":"."},{"t":"key","key":",","label":","},{"t":"key","key":"-","label":"-"},{"t":"key","key":"/","label":"/"},{"t":"key","key":"x","label":"x"},{"t":"key","mods":["shift"],"key":";","label":":"},{"t":"key","mods":["shift"],"key":"=","label":"+"},{"t":"key","mods":["shift"],"key":"5","label":"%"}],"center":{"tap":{"t":"back","label":"Back","icon":"back"}}},
+{"id":"numpad","title":"Numpad","kind":"ring","one_shot":true,"ring_scroll":false,"touch_turn":false,"items":[{"t":"key","key":"0","label":"0"},{"t":"key","key":"1","label":"1"},{"t":"key","key":"2","label":"2"},{"t":"key","key":"3","label":"3"},{"t":"key","key":"4","label":"4"},{"t":"key","key":"5","label":"5"},{"t":"key","key":"6","label":"6"},{"t":"key","key":"7","label":"7"},{"t":"key","key":"8","label":"8"},{"t":"key","key":"9","label":"9"},{"t":"key","key":"Backspace","label":"Bksp","icon":"backspace"},{"t":"key","key":"Enter","label":"Enter","icon":"enter"}],"center":{"tap":{"t":"folder","to":"symbols","label":"Symbols","icon":"text"}}},
+{"id":"symbols","title":"Symbols","kind":"ring","one_shot":true,"ring_scroll":false,"items":[{"t":"key","key":".","label":"."},{"t":"key","key":",","label":","},{"t":"key","key":"-","label":"-"},{"t":"key","key":"/","label":"/"},{"t":"key","key":"x","label":"x"},{"t":"key","mods":["shift"],"key":";","label":":"},{"t":"key","mods":["shift"],"key":"=","label":"+"},{"t":"key","mods":["shift"],"key":"5","label":"%"}],"center":{"tap":{"t":"back","label":"Back","icon":"back"}}},
 {"id":"tools","title":"Tools","kind":"ring","items":[]},
 {"id":"arrows","title":"Arrows","kind":"pad","items":[{"t":"key","key":"Up","label":"Up","icon":"arrows"},{"t":"key","key":"Right","label":"Right","icon":"arrows"},{"t":"key","key":"Down","label":"Down","icon":"arrows"},{"t":"key","key":"Left","label":"Left","icon":"arrows"}]}],"migrated":{"from":"AJ + AHK","dropped":0}}}};  // = configs/my-deck.json
 const PRESETS=[
@@ -2645,7 +2669,7 @@ function flatCfg(c){
 }
 // the button a deck row stands for (rows carry scr / slot)
 function slotOfRow(c,r){const s=c.deck.screens[r.scr];if(typeof r.slot==='number') return (s.items||[])[r.slot];const ce=isObj(s.center)?s.center:{};
-  if(/^r\d$/.test(r.slot)) return ((ce.hold&&ce.hold.items)||[])[+r.slot[1]];if(/^tt_/.test(r.slot)) return isObj(s.touch_turn)?s.touch_turn[r.slot[3]]:null;return ce[r.slot];}
+  if(/^r\d$/.test(r.slot)) return ((ce.hold&&ce.hold.items)||[])[+r.slot[1]];if(/^tt_/.test(r.slot)) return isObj(s.touch_turn)?s.touch_turn[r.slot[3]]:null;if(/^turn_/.test(r.slot)) return isObj(s.turn)?s.turn[r.slot[5]]:null;return ce[r.slot];}
 function diffCount(a,b){const x=flatCfg(a),y=flatCfg(b);let n=0;for(const k of new Set([...Object.keys(x),...Object.keys(y)])) if(stable(x[k])!==stable(y[k])) n++;return n;}
 const isEdited=()=>diffCount(cfg,presetCmp())>0;
 // review P6: the only config a preset may replace without asking: a shipped preset, unmodified. A deck migrated from a
@@ -2887,7 +2911,7 @@ function btnKeys(b){
   return capsText(b);
 }
 const KIND_NAME={send:'Send',page:'Page',folder:'Folder',knob:'Knob',back:'Back',none:'Empty'};
-const SLOT_WORD={tap:'centre tap',dbl:'centre double tap',hold:'centre hold',tt:'touch + turn'};
+const SLOT_WORD={tap:'centre tap',dbl:'centre double tap',hold:'centre hold',tt:'touch + turn',tt_l:'touch + turn left',tt_r:'touch + turn right',turn_l:'knob turn left',turn_r:'knob turn right'};
 function slotWords(i,slot){
   const s=scrAt(i);if(!s) return '';
   if(slot==null) return s.title;
@@ -2918,6 +2942,7 @@ function deckRows(c,base){
       row(j,s.title+', '+(isPad(s)?'way ':'button ')+(j+1)+' ('+clockOf(j,items.length)+')',b);
       if(isObj(b)&&b.t==='knob') for(const p of ['l','r','click']) if(bound(b[p])) row(j,s.title+', '+(b.label||'knob')+' '+{l:'turn left',r:'turn right',click:'click'}[p],b[p],p);
     });
+    if(isObj(s.turn)){row('turn_l',s.title+', knob turn left',s.turn.l);row('turn_r',s.title+', knob turn right',s.turn.r);}   // 0.41
     if(isPad(s)) return;
     const c=isObj(s.center)?s.center:{};
     row('tap',s.title+', centre tap',c.tap);
@@ -3017,7 +3042,7 @@ function makePage(i,on){
   if(on){if(pageNo(i)>=0) return true;   // already a page (never listed twice)
     if(isPad(s)){say('A pad cannot be a page: make it a ring of buttons first.','err');return false;}
     if(d.pages.length>=D40.LIM.pages){say('A deck has '+D40.LIM.pages+' pages at most.','err');return false;}
-    d.pages.push(s.id);return true;}
+    delete s.one_shot;d.pages.push(s.id);return true;}
   const p=pageNo(i);if(p<0) return false;
   if(d.pages.length<=1){say('A deck needs at least one page.','err');return false;}
   eachButton(b=>{if(!isObj(b)||b.t!=='page') return null;if(b.to===p) return {t:'folder',to:s.id,label:b.label,icon:b.icon};if(b.to>p) return Object.assign(clone(b),{to:b.to-1});return null;});
@@ -3146,7 +3171,9 @@ function mRing(q,s,o,L){
   const cur=pv!=null?it[pv]:tap;
   const col=pv!=null?btnColor(it[pv]):turn?VIOLET:bound(tap)?btnColor(tap):GLYPH;
   const lit=pv!=null||cOn||turn||(o.edit&&['tap','dbl','hold'].includes(o.sel));
-  const sub=pv!=null?(bound(it[pv])?'lift to send':'empty'):turn?'release to stay':cOn?(bound(c.hold)?'hold for more':''):bound(c.dbl)?'2 taps: '+btnName(c.dbl):s.title;
+  // 0.40.5: at rest the caption sits under the centre disc as on the dial ("2x Numpad"); it used to run across the disc's edge
+  const rest=pv==null&&!turn&&!cOn,gap=(it.length?q.rr-rb:q.rim)-q.rc;
+  const sub=pv!=null?(bound(it[pv])?'lift to send':'empty'):turn?'release to stay':cOn?(bound(c.hold)?'hold for more':''):bound(c.dbl)?'2x '+btnName(c.dbl):s.title;
   let g=`<circle${o.edit?' class="sh"':''} cx="${R}" cy="${R}" r="${q.rc}" fill="${lit?tint(col,22):'#141812'}" stroke="${lit?col:'#3a4334'}" stroke-width="2"/>`;
   if(L.holdP!=null) g+=mArc(R,q.rc-3,-Math.PI/2,-Math.PI/2+Math.max(.01,L.holdP)*2*Math.PI*.999,LIME,4);
   else if(o.edit&&bound(c.hold)) g+=`<circle cx="${R}" cy="${R}" r="${q.rc-3}" fill="none" stroke="${LIME}" stroke-width="1.5" stroke-dasharray="2 4" opacity=".6"/>`;
@@ -3154,7 +3181,10 @@ function mRing(q,s,o,L){
   if(bound(cur)&&!turn) g+=mGlyph(cur,R,R-q.rc*.28,pv!=null?q.big:q.big*.7,col);
   else if(turn) g+=mIcon('apps',R,R-q.rc*.28,q.big*.7,col);
   g+=mText(name,R,R+q.rc*.42,q.rc*.27,'#eef2e8');
-  if(sub&&sub!==name) g+=mText(sub,R,R+q.rc*.7,q.rc*.19,'#8f9a86',{f:'Inter',w:400});
+  if(sub&&sub!==name){
+    if(rest&&gap>=q.rc*.3){const fs=Math.max(q.rc*.17,Math.min(gap*.55,q.rc*.27,q.rc*1.45/(.62*sub.length)));g+=mText(sub,R,R+q.rc+Math.min(gap,q.rc*.5)/2+fs*.36,fs,'#8f9a86',{f:'Inter',w:500});}
+    else g+=mText(sub,R,R+q.rc*.7,q.rc*.19,'#8f9a86',{f:'Inter',w:400});
+  }
   const mk=o.marks&&(o.marks.tap||o.marks.dbl||o.marks.hold);
   if(mk) g+=`<circle class="pdot${mk==='warn'?' warn':''}" cx="${(R+q.rc*.75).toFixed(1)}" cy="${(R-q.rc*.75).toFixed(1)}" r="4"/>`;
   out+=o.edit?`<g class="t c${lit?' sel':''}" data-slot="tap" tabindex="0" role="button" aria-label="${esc(s.title+' centre: tap '+(bound(tap)?btnName(tap):'nothing')+(bound(c.dbl)?', double tap '+btnName(c.dbl):'')+(bound(c.hold)?', hold '+(c.hold.t==='radial'?'radial':btnName(c.hold)):''))}">${g}</g>`:g;
@@ -3644,7 +3674,7 @@ window.Overview={
     rows.sort((a,b)=>{const x=k==='order'?a.order-b.order:String(a[k]).localeCompare(String(b[k]));return x*dir||0;});
     const th=(key,label)=>h('th',{'aria-sort':k===key?(dir>0?'ascending':'descending'):'none'},h('button',{type:'button',onclick:()=>{this.sort=[key,k===key?-dir:1];this.render();}},label+(k===key?(dir>0?' ▲':' ▼'):'')));
     const n=rows.filter(r=>r.changed).length;
-    const go=r=>{this.toggle(false);if(r.layer==='mouse') selectView('mouse');else selectScreen(r.scr,/^tt_/.test(r.slot)?null:r.slot);};
+    const go=r=>{this.toggle(false);if(r.layer==='mouse') selectView('mouse');else selectScreen(r.scr,/^(tt|turn)_/.test(r.slot)?null:r.slot);};
     put($('overview'),
       h('div',{class:'ovhead'},h('h2',null,'Every gesture'),h('span',{class:'mut small'},plural(rows.filter(r=>r.name).length,'gesture')+' set'+(n?' · '+plural(n,'change')+' since the last save':'')),
         h('button',{type:'button',onclick:()=>this.toggle(false)},'Back to the dial')),
@@ -3790,6 +3820,7 @@ function slotBody(i,slot){
   if(shown==='send'){
     if(w==='hold'&&holdType(i)==='none'&&!holdWant) holdWant='single';
     out.push(picker(accSlot(i,slot),{}));
+    if((w==='ring'||w==='pad')&&bound(cur)&&['key','consumer','os'].includes(cur.t)) out.push(repeatRow(i,slot,cur,w));
   }else if(ck==='page'){
     const ps=pageIds();
     out.push(h('div',{class:'fgrp'},h('span',{class:'fl'},'Opens page'),
@@ -3810,6 +3841,37 @@ function slotBody(i,slot){
   else if(ck==='back') out.push(h('p',{class:'hint'},'Goes back one level: turns off an active knob button, closes the top folder, or returns to Home. The knob press does the same.'));
   if(bound(cur)) out.push(...metaFields(i,slot,cur));
   return out;
+}
+// 0.41 the plain knob turn on this screen: the global knob (autoscroll), off, or this screen's own left / right
+function turnSec(i,s){
+  const tn=s.turn,m=tn===false?'off':isObj(tn)?'custom':'default';
+  const knobs=(s.items||[]).filter(b=>isObj(b)&&b.t==='knob'&&(bound(b.l)||bound(b.r)));
+  const lib=[...LIBRARY.filter(x=>x.l&&x.r),...userModes.filter(x=>x.l&&x.r)];
+  const fill=(l,r,name)=>{Hist.next(s.title+': knob turn = '+name);s.turn={l:clone(l||{t:'none'}),r:clone(r||{t:'none'})};touch();renderPanel();};
+  return h('div',{class:'sec'},h('h3',null,'Knob turn on this screen'),
+    h('div',{class:'seg',role:'group','aria-label':'Knob turn on this screen'},[['default','Autoscroll'],['custom','Custom'],['off','Off']].map(([v,l])=>h('button',{type:'button','aria-pressed':String(m===v),onclick:()=>{
+      if(v===m) return;Hist.next(s.title+': knob turn '+l.toLowerCase());
+      if(v==='default') delete s.turn;else if(v==='off') s.turn=false;
+      else{const k=knobs[0];s.turn=k?{l:clone(k.l||{t:'none'}),r:clone(k.r||{t:'none'})}:{l:{t:'key',key:'Up',label:'Up'},r:{t:'key',key:'Down',label:'Down'}};}
+      touch();renderPanel();}},l))),
+    h('p',{class:'hint'},m==='default'?'The knob does what it does everywhere (autoscroll, or a wheel tick per notch with autoscroll off). Knob buttons and finger + turn still come first.':
+      m==='off'?'A plain turn does nothing on this screen. Press + turn, knob buttons and finger + turn still work.':
+      'Your two actions, one per notch, whenever no knob button is on and no finger is down. An autoscroll from another screen stops when you come here.'),
+    m==='custom'?h('div',{class:'slots'},['l','r'].map(k=>slotRow(k==='l'?'Turn left ⟲':'Turn right ⟳',tn[k],()=>{sub={kicker:s.title+' · knob turn',title:k==='l'?'Turn left':'Turn right',
+      acc:{name:s.title+' knob turn '+(k==='l'?'left':'right'),turn:true,get:()=>s.turn[k],set:n=>{s.turn[k]=bound(n)?n:{t:'none'};}}};pickQ='';renderPanel();},{probs:slotProblems(i,'turn_'+k),name:shortLabel(tn[k]),keys:capsText(tn[k])}))):null,
+    m==='custom'&&(knobs.length||lib.length)?h('div',{class:'fgrp'},h('span',{class:'fl'},'Fill from'),
+      h('div',{class:'cats libm'},[...knobs.map(b=>h('button',{type:'button',title:'This screen\'s knob button',onclick:()=>fill(b.l,b.r,b.label||'knob')},iconSvg(b.icon||'knob',14),' '+(b.label||'Knob'))),
+        ...lib.map(x=>h('button',{type:'button',title:x.d||'',onclick:()=>fill(x.l,x.r,x.n)},iconSvg(x.i||'knob',14),' '+x.n))])):null);
+}
+// 0.41 hold repeat switch: on by default for arrows, Backspace, Delete, Page Up / Down, Tab, Enter, volume, zoom
+function repeatRow(i,slot,b,w){
+  const on=deckRepeats(b),t=timing();
+  return h('div',{class:'fgrp'},h('div',{class:'row'},chk(' Repeat when held',on,v=>{
+      Hist.next(slotWords(i,slot)+': repeat '+(v?'on':'off'));
+      delete b.repeat;delete b.hold;
+      const auto=deckRepeats(b);if(v!==auto) b.repeat=v;
+      touch();renderPanel();})),
+    h('p',{class:'hint'},(w==='pad'?'Swipe to it and hold: ':'Keep your finger on it: ')+'sends after '+t.rep_delay_ms+' ms, then every '+t.rep_ms+' ms'+(w==='pad'?' (faster farther out)':'')+' until you lift. A quick tap still sends once.'+(!has(b,'repeat')&&!has(b,'hold')&&on?' (Automatic for this key.)':'')));
 }
 // knob button (decision 7): turn left, turn right, optional click; the library fills all three
 function knobBody(i,slot,b){
@@ -3896,7 +3958,9 @@ function screenPanel(i){
         disabled:v!=='ring'&&p>=0,title:v!=='ring'&&p>=0?'Pages are rings of buttons: untick "Swipe page" first':null,
         onclick:()=>{if(kind===v) return;Hist.next(s.title+': '+l);if(setScreenKind(i,v==='ring'?'ring':'pad',v==='ring'?8:+v.slice(3))){touch();renderPanel();}}},l))),
       pad?h('p',{class:'hint'},'Slide from the middle towards a way and lift ('+(n===4?'up, right, down, left':'8 directions')+'). Arms at 4 mm, cancels back inside 2 mm; a tap in the middle goes back.'):null),
-    h('div',{class:'row'},chk(' Swipe page (flick left / right reaches it)',p>=0,v=>{Hist.next(v?'Make '+s.title+' a page':'Make '+s.title+' a folder');if(makePage(i,v)) touch();renderPanel();renderStrip();}))];
+    h('div',{class:'row'},chk(' Swipe page (flick left / right reaches it)',p>=0,v=>{Hist.next(v?'Make '+s.title+' a page':'Make '+s.title+' a folder');if(makePage(i,v)) touch();renderPanel();renderStrip();})),
+    p<0?h('div',{class:'row'},chk(' Return after one press (one-shot)',s.one_shot===true,v=>{Hist.next(s.title+': one-shot '+(v?'on':'off'));if(v) s.one_shot=true;else delete s.one_shot;touch();renderPanel();})):null,
+    p<0&&s.one_shot?h('p',{class:'hint'},'Open it, press one button, and the dial goes back to where you opened it from. Back and folder buttons inside don\'t count; a held repeat goes back when you lift.'):null];
   if(!pad) out.push(h('div',{class:'fgrp'},h('span',{class:'fl'},'Buttons on the ring'),
     h('div',{class:'row'},h('button',{type:'button',class:'small','aria-label':'One button fewer',disabled:n<=0,onclick:()=>{Hist.next(s.title+': '+(n-1)+' buttons');setCount(i,n-1);touch();renderPanel();}},'−'),
       h('b',{class:'mono'},String(n)),
@@ -3923,6 +3987,7 @@ function screenPanel(i){
       ttm==='custom'?h('div',{class:'slots'},['l','r'].map(k=>slotRow(k==='l'?'Turn left ⟲':'Turn right ⟳',tt[k],()=>{sub={kicker:s.title+' · touch + turn',title:k==='l'?'Turn left':'Turn right',
         acc:{name:s.title+' touch + turn '+(k==='l'?'left':'right'),turn:true,get:()=>s.touch_turn[k],set:n=>{s.touch_turn[k]=bound(n)?n:{t:'none'};}}};pickQ='';renderPanel();},{probs:slotProblems(i,'tt_'+k),name:shortLabel(tt[k]),keys:capsText(tt[k])}))):null));
   }
+  out.push(turnSec(i,s));   // 0.41
   const rw=refs.map(r=>slotWords(r.scr,r.slot));
   out.push(h('div',{class:'sec'},h('h3',null,'Opened by'),
     p===0?h('p',{class:'hint'},'Home: the knob press and a page flick bring you here.'):null,
@@ -4034,13 +4099,13 @@ window.Checks={
       if(!isPg&&s.kind!=='pad'&&opened&&![...items,...(isObj(s.center)?[s.center.tap,s.center.dbl]:[])].some(b=>isObj(b)&&b.t==='back')) add(i,null,'no Back button: only the knob press leaves it (fine, for your information).');
       // 4. two buttons on one screen send the same thing
       const seen=new Map();
-      for(const x of acts.filter(x=>x.scr===i&&!x.part&&!/^tt_/.test(String(x.slot)))){const k=stable(bare(x.a));if(seen.has(k)) add(i,x.slot,(shortLabel(x.a)||capsText(x.a))+' twice on this screen ('+slotWords(i,seen.get(k)).replace(ttl(i)+', ','')+' too). Intended?');else seen.set(k,x.slot);}
+      for(const x of acts.filter(x=>x.scr===i&&!x.part&&!/^(tt|turn)_/.test(String(x.slot)))){const k=stable(bare(x.a));if(seen.has(k)) add(i,x.slot,(shortLabel(x.a)||capsText(x.a))+' twice on this screen ('+slotWords(i,seen.get(k)).replace(ttl(i)+', ','')+' too). Intended?');else seen.set(k,x.slot);}
       // 6. a knob button with one side empty
       items.forEach((b,j)=>{if(isObj(b)&&b.t==='knob'&&on(b.l)!==on(b.r)) add(i,j,(b.label||'knob button')+': only one direction is set; turning the other way does nothing.');});
     });
     // 5. destructive keys where one stray lift sends them, and destructive repeats
     for(const x of acts){
-      if(x.knob!=null||x.part||/^tt_/.test(String(x.slot))) continue;
+      if(x.knob!=null||x.part||/^(tt|turn)_/.test(String(x.slot))) continue;
       const k=chordOf(x.a,mac),rep=(x.slot==='hold'&&x.a.repeat===true)||/^r\d$/.test(String(x.slot));
       if(rep&&['Delete','Backspace','Enter','Ctrl+Backspace','Ctrl+Delete'].includes(k)) add(x.scr,x.slot,k+' repeats while held: a resting finger keeps sending it.');
       else if(DESTRUCTIVE.includes(k)&&x.slot!=='hold') add(x.scr,x.slot,k+' fires on lift: one stray touch sends it. Consider the centre hold or a folder.');
@@ -4505,7 +4570,7 @@ function renderMore(){
   name.addEventListener('input',()=>{p.name=name.value;touch();});
   const color=h('input',{type:'color','aria-label':'Profile color',value:HEX.test(p.color||'')?p.color:'#b6f23a'});
   color.addEventListener('input',()=>{p.color=color.value;touch();});
-  const owner=h('input',{type:'text','aria-label':'Owner name',value:cfg.owner||'',maxlength:24,placeholder:'shown on the boot card',style:'width:12em'});
+  const owner=h('input',{type:'text','aria-label':'Owner name',value:cfg.owner||'',maxlength:24,placeholder:'shown on the boot card',style:'width:15em'});
   owner.addEventListener('input',()=>{if(owner.value) cfg.owner=owner.value;else delete cfg.owner;touch();});
   put($('mDevice'),
     h('div',{class:'row'},lab('Host',sel('Host',[['win','Windows (primary = Ctrl)'],['mac','macOS (primary = Cmd)']],cfg.host,v=>{cfg.host=v;touch();}))),
@@ -4538,6 +4603,7 @@ function renderMore(){
 // ---------------------------------------------------------------- Feel (P13; 0.40 P6): timing presets, knob scroll, reading changes (R7)
 // The timing presets (Relaxed / Default / Fast) and the six deck timings live in 78-panels.js; the sliders are in
 // Deck › Timing and name. The swipe numbers of 0.30 are gone with the swipe layout (contract 10.5).
+const READ_SWIPE=['guard','arm_timeout','empty_noarm'],READ_RING=['lift_trim','rest_age','jump_guard','rim_park'];
 function renderFeel(){
   const box=$('mFeel');if(!box) return;
   const cur=feelName(cfg),R=(window.RADIAL_SCHEMA_030&&RADIAL_SCHEMA_030.READ)||[],rd=cfg.read&&typeof cfg.read==='object'?cfg.read:{};
@@ -4549,8 +4615,10 @@ function renderFeel(){
     h('div',{class:'row'},lab('Knob scroll',sel('Knob scroll',[['smooth','Smooth (speeds up, coasts)'],['precise','Precise: one notch, one wheel tick (CT stacks)']],cfg.knob_scroll||'smooth',v=>{cfg.knob_scroll=v;touch();}))),
     h('h3',null,'Reading changes'),
     h('p',{class:'mut small'},'Each change to how the dial reads turns has its own switch. All ship off. '+(on?'The dial reports '+(on.length?on.length+' on.':'all off.'):'Connect to see what the dial has on.')),
-    h('ul',{class:'readl'},R.map(r=>h('li',null,chk(' '+r.text,rd[r.key]===true,v=>{const o=Object.assign({},cfg.read||{});if(v) o[r.key]=true;else delete o[r.key];cfg.read=o;touch();}),
-      h('small',{class:'mut'},' '+r.item+(on?(on.includes(r.key)?' · on in the dial':' · off in the dial'):''))))));
+    // 0.40.5: on a deck the three swipe switches do nothing (no swipes left): shown only while one is still on, so it
+    // can be turned off. The four touch ones only reach mouse mode's scroll ring now, and say so.
+    h('ul',{class:'readl'},R.filter(r=>!READ_SWIPE.includes(r.key)||rd[r.key]===true).map(r=>h('li',null,chk(' '+r.text,rd[r.key]===true,v=>{const o=Object.assign({},cfg.read||{});if(v) o[r.key]=true;else delete o[r.key];cfg.read=o;touch();}),
+      h('small',{class:'mut'},r.item+(READ_SWIPE.includes(r.key)?' · no effect on a deck':READ_RING.includes(r.key)?' · mouse mode ring only':'')+(on?(on.includes(r.key)?' · on in the dial':' · off in the dial'):''))))));
 }
 // ---------------------------------------------------------------- quick settings rows (R40 quick_hide)
 const QUICK_NAMES={screen:'Screen brightness',leds:'LED brightness',lock:'Touch lock',night:'Night palette',practice:'Practice (sends nothing)',scroll:'Scroll speed',
@@ -5058,7 +5126,7 @@ window.radialCheatSheet={open,close,keyText};
       h('button', { type: 'button', class: 'small danger', disabled: !conn || busy, onclick: reset }, 'Erase counts'),
       chk(' Count usage on this dial', cfg.usage !== false, v => { if (v) delete cfg.usage; else cfg.usage = false; touch(); }));   // R92: usage:false counts nothing
     if (!last) {
-      put(box, h('p', { class: 'mut', style: 'margin:0 0 4px;font-size:13px' }, 'The dial counts every action it fires and every touch it cancels or rejects (0.17 firmware). ' + (conn ? '' : 'Connect or start Demo to read them.')),
+      put(box, h('p', { class: 'mut', style: 'margin:0 0 4px;font-size:13px' }, 'The dial counts every action it fires and every touch it cancels or rejects. ' + (conn ? '' : 'Connect or start Demo to read them.')),
         head, err ? h('p', { class: 'err-inline' }, err) : null);
       return;
     }

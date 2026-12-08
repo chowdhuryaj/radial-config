@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaDial editor</title>
 <!-- R5: this page talks to no server but the one it came from (fonts, firmware file); the dial is reached over USB only -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KVBJE3RQK6WLZexfB+NBzqPz2YUNfkGs+w0Qr/0tB5M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tvPDy5xml2gVFkROi/4QV1sh7bqnO2Gp08ENzTQabRo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -1885,7 +1885,7 @@ window.Banners={
     else delete L.fallback;
   },
 };
-const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.41.3';
+const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.41.4';
 // 0.30 settings a 0.20 dial would ignore (R61 banner count)
 function settings030(c){
   const out=[];
@@ -2074,13 +2074,26 @@ async function readDialConfig(keep){
   return ok;
 }
 // the dial's config becomes the saved copy; the page's edits stay on top (silent reconnect with a draft)
+// 0.41.2+ (AJ): a deck saved before 0.41 has no Numpad centre hold: add hold = Symbols once per browser
+function numpadHoldOnce(c){
+  try{if(localStorage.getItem('radial.numpadHold041')) return false;}catch(e){return false;}
+  const sc=c&&c.deck&&Array.isArray(c.deck.screens)?c.deck.screens:[];
+  const np=sc.find(s=>isObj(s)&&s.id==='numpad'&&s.kind!=='pad'),sy=sc.find(s=>isObj(s)&&s.id==='symbols');
+  try{localStorage.setItem('radial.numpadHold041','1');}catch(e){}
+  if(!np||!sy||(isObj(np.center)&&bound(np.center.hold))) return false;
+  if(!isObj(np.center)) np.center={};
+  np.center.hold={t:'folder',to:'symbols',label:'Symbols',icon:'text'};
+  return true;
+}
 async function adoptDialConfig(){
   try{
     const r=await call({cmd:'get'});
     if(!r.ok||!r.config) throw new Error(r.error||'bad reply');
     ensureDeck(r.config);   // review P11: a 0.30 dial's config compares as a deck, like loadConfig's
     savedSnap=clone(r.config);savedAt=Date.now();mergeOwn(cfg,r.config);
-    dirty=diffCount(cfg,savedSnap)>0;setUnread(false);renderAll();
+    dirty=diffCount(cfg,savedSnap)>0;setUnread(false);
+    if(numpadHoldOnce(cfg)){dirty=true;touch();renderAll();say('Numpad: holding the centre now opens Symbols (added once by 0.41). Save to dial to keep it.','ok');return true;}
+    renderAll();
     say('Connected to the dial. Your unsaved edits are kept: Save to dial to send them.','ok');
     return true;
   }catch(e){say('Connected, but reading the config failed: '+e.message,'err');return false;}

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaDial editor</title>
 <!-- R5: this page talks to no server but the one it came from (fonts, firmware file); the dial is reached over USB only -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tvPDy5xml2gVFkROi/4QV1sh7bqnO2Gp08ENzTQabRo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G1rkZxaLegLvaWeMresu2zHUEwZDbhw56rpU8+9siLs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -570,6 +570,20 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px;padding:4px 0
   body.print-it .cs-bar{display:none}
 }
 .dial .heat{opacity:.9}
+/* 0.50 hub: devices paired to the dial (js/89-devices.js) */
+.dvl{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px}
+.dvl li{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;gap:8px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:5px 8px}
+.dvk{display:flex;color:var(--muted)}
+.dvn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:13px}
+.dvn small{color:var(--muted);font-weight:400;margin-left:6px}
+.dvc{font-size:12px;color:var(--muted)}
+.dvc::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted);margin-right:5px;box-sizing:border-box}
+.dvc.on{color:var(--fg)}
+.dvc.on::before{background:var(--lime);border-color:var(--lime)}
+.dvs{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.dvs i{width:3px;background:var(--line);border-radius:1px}
+.dvs i:nth-child(1){height:4px}.dvs i:nth-child(2){height:8px}.dvs i:nth-child(3){height:12px}
+.dvs i.on{background:var(--lime)}
 /* medium: the page strip becomes a wrapping row above the mirror */
 @media (max-width:1100px) and (min-width:761px){
   main.ed{grid-template-columns:minmax(0,1fr) minmax(340px,400px)}
@@ -716,6 +730,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px;padding:4px 0
 <section id="tab-device" class="tabp cols" role="tabpanel" aria-labelledby="t-device" hidden>
   <div class="col">
     <section class="card"><h2>Computer and screen</h2><div id="mDevice"></div></section>
+    <section class="card" id="cDevices"><h2>Devices through the dial</h2><div id="mDevices"></div></section>
     <section class="card" id="cFeel"><h2>Feel</h2><div id="mFeel"></div></section>
     <section class="card"><h2>Lighting (5 LEDs)</h2><div id="mLight"></div></section>
   </div>
@@ -1885,7 +1900,7 @@ window.Banners={
     else delete L.fallback;
   },
 };
-const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.41.4';
+const PAGE_FW=(window.RADIAL_SCHEMA_040&&RADIAL_SCHEMA_040.fw)||'dftc-0.50.0';
 // 0.30 settings a 0.20 dial would ignore (R61 banner count)
 function settings030(c){
   const out=[];
@@ -2187,7 +2202,7 @@ window.radialSerial={
 // ---------------------------------------------------------------- demo
 function demoCall(o){
   switch(o.cmd){
-    case 'hello': return {ok:true,fw:'demo',host:demoStored.host,target:'usb',profiles:demoStored.profiles.length,deck:true,screens:((demoStored.deck||{}).screens||[]).length,read:Object.keys(demoStored.read||{}).filter(k=>demoStored.read[k]),fp:fingerprint(demoStored).slice(0,4),cfg_src:'saved',live:false};
+    case 'hello': return {ok:true,fw:'demo',host:demoStored.host,target:'usb',profiles:demoStored.profiles.length,deck:true,screens:((demoStored.deck||{}).screens||[]).length,read:Object.keys(demoStored.read||{}).filter(k=>demoStored.read[k]),fp:fingerprint(demoStored).slice(0,4),cfg_src:'saved',live:false,hub:1,dev_cap:3};
     case 'fp': {const c=fingerprint(demoStored);return {ok:true,fp:c.slice(0,4),crc:c,len:utf8Len(JSON.stringify(demoStored))};}
     case 'live': case 'practice': case 'trace': case 'raw': case 'keytest': return {ok:true};
     case 'guest': if(o.on){const e=validateConfig(o.config||{});if(e.length) return {ok:false,error:e[0]};demoGuest=clone(o.config);}else demoGuest=null;return {ok:true};
@@ -2200,6 +2215,7 @@ function demoCall(o){
     case 'led_test': return o.i>=0&&o.i<=4?{ok:true}:{ok:false,error:'i 0-4'};
     case 'events': o.on?startDemoTimer():stopDemoTimer();return {ok:true};
     case 'usage': return window.Usage?Usage.demo(o):{ok:false,error:'unknown cmd'};
+    case 'devices': case 'dev_scan': case 'dev_pair': case 'dev_forget': return window.Devices?Devices.demo(o):{ok:false,error:'unknown cmd'};   // 0.50 hub
     default: return {ok:false,error:'unknown cmd'};
   }
 }
@@ -4700,9 +4716,9 @@ function screenRows(){
       chk(' Tick sound',cfg.tick===true,v=>{cfg.tick=v;touch();}),
       chk(' Night palette (amber, dimmer)',cfg.night===true,v=>{cfg.night=v;touch();}),
       chk(' Dark while the computer sleeps or locks',!(cfg.sleep&&cfg.sleep.host_dark===false),v=>{cfg.sleep=Object.assign({},SLEEP_DEF,cfg.sleep||{});if(v) delete cfg.sleep.host_dark;else cfg.sleep.host_dark=false;touch();})),
-    h('p',{class:'note'},'Bluetooth (above): pair on the dial in quick settings › Pair a Mac. Click, then hold 2 s switches computers.'));
+    h('p',{class:'note'},'Bluetooth (above): pair on the dial in quick settings › Pair a Mac. Click, then hold 2 s switches computers. A Bluetooth mouse pairs under Devices (below) and keeps working with Bluetooth to the Mac off.'));
 }
-function renderAll(){renderDeck();renderMore();if(window.Backups) Backups.render();if(window.Usage) Usage.render();if(window.Overview) Overview.render();}
+function renderAll(){renderDeck();renderMore();if(window.Backups) Backups.render();if(window.Usage) Usage.render();if(window.Devices) Devices.render();if(window.Overview) Overview.render();}
 
 // ---------------------------------------------------------------- this dial (Maintenance): size meter, fingerprint, health report
 // P1 moved the byte counter here as a meter; 0.40 (P13): the config against the 32 000-byte cap (AJ raised it from 16 KB). R7: the health
@@ -4799,6 +4815,134 @@ window.Landing={
         h('button',{type:'button',class:'x','aria-label':'Hide the getting-started steps',onclick:()=>this.dismiss()},'✕')):null));
   },
 };
+// ---------------------------------------------------------------- devices through the dial (0.50 hub)
+// Bluetooth devices paired TO the dial (a mouse in 0.50): the dial relays them to the computer it sends to.
+// {"cmd":"devices"} -> {"ev":"devices","list":[{name,addr,kind,rssi,connected}],"scan":[...],"pair":"idle|scanning|
+// connecting|ok|failed","cap":N,"why"}; {"cmd":"dev_scan","on":bool}; {"cmd":"dev_pair","addr"}; {"cmd":"dev_forget","addr"}.
+// 0.50 pairs a mouse only: a keyboard is listed but its Pair is off ("Keyboards come later", also the dial's answer).
+// The panel (Device tab) lists the remembered devices with Forget, and Scan shows what the dial hears (strongest
+// first, polled once a second while the scan or a pairing runs) with Pair. Demo mode answers from a made-up room.
+(function () {
+  'use strict';
+  const POLL_MS = 1000;
+  let data = null, busy = false, err = '', timer = null, key = '', note = '', pairing = '';
+  const KIND = { mouse: 'Mouse', keyboard: 'Keyboard', unknown: 'Device' };
+  const LATER = 'Keyboards come later';
+  const supported = () => conn === 'demo' || (conn === 'serial' && !!(hello && hello.hub));
+  const live = () => !!data && (data.pair === 'scanning' || data.pair === 'connecting');
+
+  // demo: three devices in the room (one a keyboard: listed, not paired), one remembered
+  let demoSt = null;
+  function demo(o) {
+    if (!demoSt) demoSt = { list: [{ name: 'MX Master 3S', addr: 'D1:22:33:44:55:01', kind: 'mouse', rssi: -52, connected: true }], scan: [], pair: 'idle', polls: 0 };
+    const room = [{ name: 'MX Anywhere 3', addr: 'E0:00:00:00:00:01', kind: 'mouse', rssi: -48, connected: false },
+      { name: '', addr: 'E0:00:00:00:3A:7F', kind: 'unknown', rssi: -81, connected: false },
+      { name: 'Totem keyboard', addr: 'E0:00:00:00:00:09', kind: 'keyboard', rssi: -88, connected: false }];
+    const s = demoSt;
+    switch (o.cmd) {
+      case 'dev_scan': s.pair = o.on ? 'scanning' : 'idle'; s.scan = []; s.polls = 0; return { ok: true };
+      case 'dev_pair': {
+        const d = room.find(x => x.addr === o.addr);
+        if (!d) return { ok: false, error: 'cannot pair now' };
+        if (d.kind === 'keyboard') return { ok: false, error: LATER };
+        s.pair = 'connecting'; s.want = d; s.polls = 0; return { ok: true };
+      }
+      case 'dev_forget': {
+        const n = s.list.length; s.list = s.list.filter(x => x.addr !== o.addr);
+        return s.list.length < n ? { ok: true } : { ok: false, error: 'no such device' };
+      }
+      default:   // devices
+        s.polls++;
+        if (s.pair === 'scanning') s.scan = room.filter(x => !s.list.some(l => l.addr === x.addr)).slice(0, s.polls);
+        else if (s.pair === 'connecting' && s.polls > 1) {
+          s.list = s.list.filter(x => x.kind !== s.want.kind).concat(Object.assign({}, s.want, { connected: true }));
+          s.scan = []; s.pair = 'ok';
+        }
+        return { ev: 'devices', list: JSON.parse(JSON.stringify(s.list)), scan: JSON.parse(JSON.stringify(s.scan)), pair: s.pair, cap: 3 };
+    }
+  }
+
+  function stop() { clearInterval(timer); timer = null; }
+  function follow() {   // poll while the dial scans or pairs, stop when it is done
+    if (live() && !timer) timer = setInterval(read, POLL_MS);
+    else if (!live()) stop();
+  }
+  async function read() {
+    if (!supported() || busy) return;
+    busy = true;
+    try {
+      const r = await callEv({ cmd: 'devices' }, 'devices', true);
+      if (!r || !Array.isArray(r.list)) throw new Error((r && r.error) || 'bad reply');
+      const was = data && data.pair;
+      data = { list: r.list, scan: Array.isArray(r.scan) ? r.scan : [], pair: r.pair || 'idle', cap: r.cap, why: r.why || '' };
+      err = '';
+      if (was === 'connecting' && data.pair === 'ok') { note = 'Paired' + (pairing ? ': ' + pairing : '') + '.'; pairing = ''; }
+      else if (was === 'connecting' && data.pair === 'failed') { note = 'Pairing failed' + (pairing ? ': ' + pairing : '') + '. ' + (data.why ? data.why + '.' : 'Put the device in pairing mode and try again.'); pairing = ''; }
+      else if (was === 'scanning' && data.pair === 'idle') note = data.scan.length ? 'Scan ended.' : 'Scan ended: nothing found. Put the device in pairing mode and scan again.';
+    } catch (e) { err = e.message; stop(); }
+    busy = false;
+    follow(); render();
+  }
+  async function cmd(o, fail) {
+    if (!supported()) return false;
+    let r;
+    try { r = await call(o); } catch (e) { r = { ok: false, error: e.message }; }
+    if (!r || r.ok === false) { say(fail + ': ' + ((r && r.error) || 'no reply'), 'err'); await read(); return false; }
+    await read();
+    return true;
+  }
+  const scan = on => { note = ''; return cmd({ cmd: 'dev_scan', on }, on ? 'The dial could not start a scan' : 'The dial could not stop the scan'); };
+  const pair = d => { note = ''; pairing = nameOf(d); return cmd({ cmd: 'dev_pair', addr: d.addr }, 'The dial could not pair ' + nameOf(d)); };
+  async function forget(d) {
+    if (!confirm('Forget ' + nameOf(d) + '? The dial stops relaying it; pair it again from Scan.')) return;
+    note = '';
+    if (await cmd({ cmd: 'dev_forget', addr: d.addr }, 'The dial could not forget ' + nameOf(d))) say(nameOf(d) + ' forgotten.', 'ok');
+  }
+
+  const nameOf = d => d.name || (KIND[d.kind] || KIND.unknown) + ' ' + String(d.addr || '').slice(-5);
+  const bars = rssi => rssi >= -60 ? 3 : rssi >= -75 ? 2 : 1;
+  function row(d, found) {
+    const ic = d.kind === 'mouse' || d.kind === 'keyboard' ? iconSvg(d.kind, 16) : iconSvg('link', 16);
+    const st = found
+      ? h('span', { class: 'dvs', title: 'Signal ' + d.rssi + ' dBm' }, [0, 1, 2].map(i => h('i', { class: i < bars(d.rssi) ? 'on' : '' })))
+      : h('span', { class: 'dvc' + (d.connected ? ' on' : '') }, d.connected ? 'Connected' : 'Away');
+    const kb = found && d.kind === 'keyboard';   // 0.50: a mouse only
+    const b = kb ? h('span', { class: 'mut small dvlater' }, LATER)
+      : found
+      ? h('button', { type: 'button', class: 'small pri', disabled: data.pair === 'connecting', 'aria-label': 'Pair ' + nameOf(d), onclick: () => pair(d) }, 'Pair')
+      : h('button', { type: 'button', class: 'small', disabled: data.pair === 'connecting', 'aria-label': 'Forget ' + nameOf(d), onclick: () => forget(d) }, 'Forget');
+    return h('li', null, h('span', { class: 'dvk', title: KIND[d.kind] || KIND.unknown }, ic), h('span', { class: 'dvn' }, nameOf(d), h('small', null, KIND[d.kind] || KIND.unknown)), st, b);
+  }
+
+  function render() {
+    const box = $('mDevices'); if (!box) return;
+    const k = conn + '|' + ((hello && hello.fw) || '') + '|' + (hello && hello.hub ? 1 : 0);
+    if (k !== key) {   // another dial / demo / gone: start over
+      key = k; data = null; err = ''; note = ''; pairing = ''; stop();
+      if (supported()) read();
+    }
+    const intro = h('p', { class: 'mut small' }, 'A Bluetooth mouse paired to the dial works on the computer the dial sends to: one mouse for the workstation and the Mac. Pair here or on the dial (quick settings › Devices).');
+    if (!conn) { put(box, intro, h('p', { class: 'note' }, 'Connect the dial (or start the demo) to see its devices.')); return; }
+    if (!supported()) { put(box, intro, h('p', { class: 'note' }, 'This dial\'s firmware has no device relay yet: update it to 0.50 (Maintenance › Firmware).')); return; }
+    if (!data) { put(box, intro, h('p', { class: 'mut small', role: 'status' }, err ? 'Could not read the devices: ' + err : 'Reading…'),
+      err ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'small', onclick: read }, 'Try again')) : null); return; }
+    const scanning = data.pair === 'scanning', connecting = data.pair === 'connecting';
+    const status = connecting ? 'Connecting' + (pairing ? ' to ' + pairing : '') + '…' : scanning ? 'Scanning… put the device in pairing mode.' : note;
+    put(box, intro,
+      data.list.length ? h('ul', { class: 'dvl', 'aria-label': 'Paired devices' }, data.list.map(d => row(d, false)))
+        : h('p', { class: 'mut small' }, 'No device is paired to the dial yet.'),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'small', id: 'dvScan', disabled: connecting, onclick: () => scan(!scanning) }, scanning ? 'Stop scan' : 'Scan'),
+        h('button', { type: 'button', class: 'small', disabled: busy, onclick: read }, 'Refresh'),
+        h('span', { class: 'mut small', role: 'status', id: 'dvStatus' }, status)),
+      data.scan.length ? h('ul', { class: 'dvl', 'aria-label': 'Found devices' }, data.scan.map(d => row(d, true))) : null,
+      err ? h('p', { class: 'note' }, 'Could not read the devices: ' + err) : null,
+      data.cap ? h('p', { class: 'mut small' }, 'The dial\'s radio holds ' + data.cap + ' links (the Mac counts as one).') : null);
+  }
+
+  window.addEventListener('radial:tab', e => { if (e.detail && e.detail.tab === 'device' && supported() && !live()) read(); });
+  window.Devices = { render, read, demo, get last() { return data; } };
+})();
 // ---------------------------------------------------------------- flick drill (P11, extra X13): flick or slide, 20 prompts
 // Each prompt is "Flick to the next page" or "Slide to <button> and lift". A try is one trace line: from the dial in
 // record mode ({"cmd":"trace","on":true,"mute":true}: it sends nothing to the computer) or, without a dial, from the
